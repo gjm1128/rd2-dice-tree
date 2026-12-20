@@ -2069,12 +2069,13 @@ canvas#treeCanvas {
     AUTO_ROUTES.forEach(rt => {
       const p = computeUnlockPlan(rt.ids);
       const done = p.addedGold === 0 && p.addedCore === 0;
-      const blocked = p.blockedSpecial && p.blockedSpecial.length > 0;
+      const blockedNames = p.blockedSpecial || [];
+      const blocked = blockedNames.length > 0;
       let status = '';
       if (done && !blocked) {
         status = '<span style="color:#34D399;font-weight:700;">✓ 이미 열려 있어요</span>';
       } else if (blocked) {
-        status = '<span style="color:#F87171;">특수 해금 필요: ' + blocked.join(', ') + '</span>';
+        status = '<span style="color:#F87171;">특수 해금 필요: ' + blockedNames.join(', ') + '</span>';
       } else if (bn.g !== null || bn.c !== null) {
         const lack = [];
         if (bn.g !== null && p.addedGold > bn.g) lack.push('골드 ' + formatNum(p.addedGold - bn.g));
