@@ -776,19 +776,21 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
       const showLabel = onPath || cam.scale >= 0.13 || (n.t === 'DICE' && cam.scale >= 0.08);
       if (showLabel) {
         const name = nodeText(n).name || '';
+        const isKo = I.getLang() === 'ko';
         const fs = Math.max(11, Math.min(14, (n.t === 'DICE' ? 58 : 48) * cam.scale));
         ctx.font = `700 ${fs}px Pretendard, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         if (n.t === 'DICE' && unlocked && !drewIcon) {
           ctx.fillStyle = '#0B101B';
-          ctx.fillText(name.slice(0, 5), p.x, p.y);
+          ctx.fillText(name.slice(0, isKo ? 5 : 8), p.x, p.y);
         } else {
           ctx.lineWidth = 3;
           ctx.strokeStyle = 'rgba(11, 16, 27, 0.92)';
-          ctx.strokeText(name.slice(0, 8), p.x, p.y + sz + fs * 0.9);
+          const label = name.slice(0, isKo ? 8 : 12);
+          ctx.strokeText(label, p.x, p.y + sz + fs * 0.9);
           ctx.fillStyle = onPath ? '#FDE68A' : (unlocked ? '#F1F5F9' : '#CBD5E1');
-          ctx.fillText(name.slice(0, 8), p.x, p.y + sz + fs * 0.9);
+          ctx.fillText(label, p.x, p.y + sz + fs * 0.9);
         }
       }
 
