@@ -28,6 +28,7 @@
 | `data.js` | 트리 데이터. `window.RD2_DATA = { nodes, edges, version }` |
 | `icons/` | 주사위 47종 아이콘 PNG (`<노드 ID>.png`, rd2-wiki 아이콘 세트). `index.html` 캔버스·상세 시트·검색·덱과 `dice/` 페이지가 사용 |
 | `credits.html` | 출처·라이선스 안내 (직접 작성한 정적 페이지) |
+| `404.html` | GitHub Pages 404 폴백 — `/rd2-dice-tree/`로 이동 |
 | `THIRD_PARTY_NOTICES.md` · `licenses/` | 제3자 출처 고지, rd2-wiki MIT 전문(`rd2-wiki-MIT.txt`)·게임 자산 고지(`rd2-wiki-NOTICE.md`). 지우지 말 것 |
 | `guide.html` | 사용 가이드 · 5계열 소개 정적 페이지 |
 | `dice/` | 주사위 도감 정적 페이지 (`dice/index.html` + `dice/<id>.html` 47종) — `scripts/build_seo_pages.py`로 생성, 직접 편집 금지 |

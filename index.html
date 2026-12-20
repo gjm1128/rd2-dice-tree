@@ -823,6 +823,7 @@ canvas#treeCanvas {
         <button class="btn btn-sm search-trigger" id="btnOpenSearch" aria-label="검색">🔍</button>
         <button class="btn btn-gold btn-sm" id="btnDeck">덱</button>
         <button class="btn btn-sm" id="btnBudget">재화</button>
+        <button class="btn btn-sm" id="btnShare" aria-label="트리 공유" title="내 트리 공유 링크 복사">🔗</button>
         <button class="btn btn-danger btn-sm" id="btnReset" aria-label="초기화">↺</button>
       </div>
     </div>
@@ -2068,6 +2069,73 @@ canvas#treeCanvas {
 
   const verEl = document.getElementById('verLabel');
   if (verEl && DATA.version) verEl.textContent = 'v' + DATA.version;
+
+  // 내 트리 공유 링크 (?t=id:rank,...&sp=4008,...)
+  function buildShareUrl() {
+    const parts = [];
+    NODES.forEach(n => {
+      if (n.base) return;
+      const r = ranks[n.id] || 0;
+      if (r > 0) parts.push(n.id + ':' + r);
+    });
+    const sp = Object.keys(specialOwned).filter(id => specialOwned[id]);
+    const params = [];
+    if (parts.length) params.push('t=' + parts.join(','));
+    if (sp.length) params.push('sp=' + sp.join(','));
+    return location.origin + location.pathname + (params.length ? '?' + params.join('&') : '');
+  }
+  function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    return new Promise((resolve, reject) => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.top = '-1000px';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error('copy failed'));
+      } catch (e) { reject(e); }
+    });
+  }
+  const btnShare = document.getElementById('btnShare');
+  if (btnShare) btnShare.onclick = () => {
+    const url = buildShareUrl();
+    copyToClipboard(url).then(() => showToast('공유 링크를 복사했어요!')).catch(() => {
+      window.prompt('공유 링크를 복사해 주세요', url);
+    });
+  };
+
+  // 공유 링크(?t=…)로 들어오면 불러오기
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.has('t')) {
+      const shared = {};
+      NODES.forEach(n => { if (n.base) shared[n.id] = 1; });
+      q.get('t').split(',').forEach(pair => {
+        const seg = pair.split(':');
+        const n = NODE_MAP.get(seg[0]);
+        if (!n || n.base) return;
+        const r = Math.max(1, Math.min(n.mr || 1, parseInt(seg[1], 10) || 1));
+        shared[n.id] = r;
+      });
+      const sharedSp = { '4008': false, '5006': false, '5008': false };
+      if (q.get('sp')) q.get('sp').split(',').forEach(id => { if (id in sharedSp) sharedSp[id] = true; });
+      const curCount = NODES.filter(n => !n.base && (ranks[n.id] || 0) > 0).length;
+      const sameTree = JSON.stringify(ranks) === JSON.stringify(shared);
+      const sameSp = JSON.stringify(specialOwned) === JSON.stringify(sharedSp);
+      if (sameTree && sameSp) {
+        showToast('이미 같은 트리예요');
+      } else if (curCount > 0 && !window.confirm('공유된 트리를 불러올까요?\n지금 내 트리(' + curCount + '개 노드)가 이 트리로 바뀝니다.')) {
+        // 내 트리 유지
+      } else {
+        ranks = shared;
+        specialOwned = Object.assign({ '4008': false, '5006': false, '5008': false }, sharedSp);
+        saveRanks(); saveSpecial(); updateHUD(); renderDetail(); draw();
+        showToast('공유된 트리를 불러왔어요');
+      }
+      try { history.replaceState(null, '', location.pathname); } catch {}
+    }
+  } catch (err) {}
 
   // Deep link: ?node=3007 → 해당 노드로 이동 (정적 주사위 도감 페이지에서 연결)
   try {

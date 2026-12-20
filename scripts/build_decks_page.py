@@ -35,8 +35,49 @@ EXTRA_CSS = """
 .deck-links .cta{margin-top:0;padding:8px 12px;font-size:13px}
 .deck-src{font-size:12px;color:#94A3B8}
 .deck-src a{color:#94A3B8}
+.deck-cost{font-size:13px;color:#CBD5E1;margin:6px 0 0}
+.deck-cost b{color:#94A3B8;font-weight:600}
+.deck-fit{margin-left:6px;font-weight:700}
+.deck-fit.ok{color:#34D399}
+.deck-fit.lack{color:#F87171}
 </style>
 """
+
+
+def deck_unlock_total(ids):
+    """덱의 주사위들을 0에서 해금할 때 필요한 선행 노드 포함 총비용(유니온)."""
+    needed = {}
+    for tid in ids:
+        stack = [(tid, 1)]
+        while stack:
+            nid, r = stack.pop()
+            if needed.get(nid, 0) >= r:
+                continue
+            needed[nid] = r
+            n = B.NODE.get(nid)
+            if not n:
+                continue
+            for p in n.get("in", []):
+                stack.append((p, 1))
+            for req in n.get("rr") or []:
+                stack.append((req["node_id"], req["rank"]))
+    gold = core = 0
+    special = {}
+    blocked = []
+    for nid, r in needed.items():
+        n = B.NODE[nid]
+        if n.get("base"):
+            continue
+        if n.get("free"):
+            if n["name"] not in blocked:
+                blocked.append(n["name"])
+            continue
+        c = B.node_cost(n, max(1, r))
+        gold += c["gold"]
+        core += c["core"]
+        for k, v in c["special"].items():
+            special[k] = special.get(k, 0) + v
+    return gold, core, special, blocked
 
 
 def deck_card(deck):
@@ -73,12 +114,25 @@ def deck_card(deck):
         f'<a class="cta" href="./?deck={deck_param}">시뮬레이터에서 경로 계산 →</a>'
         if ids else ""
     )
+    cost_html = ""
+    if ids:
+        gold, core, special, blocked = deck_unlock_total(ids)
+        bits = [f"골드 {gold:,}", f"코어 {core:,}"]
+        for k, v in special.items():
+            bits.append(f"{B.SPECIAL.get(k, k)} {v:,}")
+        extra = (" · 특수 해금: " + ", ".join(blocked)) if blocked else ""
+        cost_html = (
+            f'<div class="deck-cost" data-gold="{gold}" data-core="{core}"'
+            f' data-special="{html.escape(",".join(blocked))}">'
+            f'<b>0에서 전부 해금:</b> {" · ".join(bits)}{extra}</div>'
+        )
     return (
         '<div class="card deck-card">'
         f'<div class="deck-head">{html.escape(deck.get("name", "덱"))}'
         f'<span class="role">{html.escape(deck.get("role", ""))}</span></div>'
         f'<div class="dice-row">{"".join(chips)}</div>'
         f'{note_html}'
+        f'{cost_html}'
         f'<div class="deck-links">{cta}{src_html}</div>'
         '</div>'
     )
@@ -96,7 +150,9 @@ def main():
         f'<p class="lead">디시인사이드 랜덤 다이스 2 마이너 갤러리에서 화제인 덱을 모았습니다 · '
         f'{html.escape(updated)} 정리 · 데이터 v{B.VERSION} 기준</p>',
         '<p class="lead" style="font-size:13px">갤러리 글에서 옮긴 것이라 패치에 따라 달라질 수 있어요. '
-        '각 덱의 원문 링크를 함께 확인하세요. 매일 오전 9시·오후 1시에 갤러리를 다시 보고 갱신합니다.</p>',
+        '각 덱의 원문 링크를 함께 확인하세요. 매일 오전 9시·오후 1시에 갤러리를 다시 보고 갱신합니다.</p>'
+        '<p class="lead" style="font-size:13px">각 덱 아래 <b>0에서 전부 해금</b> 비용은 선행 노드까지 포함한 총액이에요. '
+        '시뮬레이터 상단 ‘재화’에 보유 골드·코어를 입력해 두면 내 재화로 되는지도 함께 표시돼요.</p>',
     ]
     for role in roles:
         group = [d for d in decks if d.get("role") == role]
@@ -109,6 +165,26 @@ def main():
         parts.append(f'<h2>기타 ({len(other)})</h2>')
         parts += [deck_card(d) for d in other]
     parts.append('<p style="margin-top:24px"><a class="cta" href="./">시뮬레이터 열기 →</a></p>')
+    parts.append("""<script>
+(function(){
+  try{
+    var b=JSON.parse(localStorage.getItem('rd2_budget')||'{}');
+    var bg=(b.gold===''||b.gold==null||isNaN(+b.gold))?null:+b.gold;
+    var bc=(b.core===''||b.core==null||isNaN(+b.core))?null:+b.core;
+    if(bg===null&&bc===null)return;
+    document.querySelectorAll('.deck-cost').forEach(function(el){
+      if(el.dataset.special)return;
+      var g=+el.dataset.gold,c=+el.dataset.core,lack=[];
+      if(bg!==null&&g>bg)lack.push('골드 '+Math.round(g-bg).toLocaleString());
+      if(bc!==null&&c>bc)lack.push('코어 '+Math.round(c-bc).toLocaleString());
+      var s=document.createElement('span');
+      s.className='deck-fit '+(lack.length?'lack':'ok');
+      s.textContent=lack.length?('내 재화로 '+lack.join(' · ')+' 부족'):'✓ 내 재화로 가능';
+      el.appendChild(s);
+    });
+  }catch(e){}
+})();
+</script>""")
 
     title = "랜덤다이스2 추천덱 · 뜨는덱 (디시 갤러리 정리)"
     desc = ("랜덤다이스2(랜다2) 디시인사이드 마이너 갤러리에서 화제인 추천덱·뜨는덱을 모은 목록입니다. "
