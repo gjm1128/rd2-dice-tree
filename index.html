@@ -310,6 +310,14 @@ html, body {
   color: var(--gold);
   margin-top: 3px;
 }
+.search-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #16203a;
+  flex-shrink: 0;
+}
 .budget-hint {
   font-size: 13px;
   font-weight: 600;
@@ -463,6 +471,15 @@ canvas#treeCanvas {
   font-family: var(--font-display);
   font-size: 20px;
   line-height: 1.25;
+}
+.detail-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  object-fit: contain;
+  background: #16203a;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
 .detail-close {
@@ -682,6 +699,13 @@ canvas#treeCanvas {
   background: var(--bg-card);
   color: var(--text);
 }
+.deck-slot-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: contain;
+  margin-bottom: 2px;
+}
 
 .dice-grid {
   display: grid;
@@ -713,6 +737,12 @@ canvas#treeCanvas {
 }
 .dice-pick-btn.unlocked {
   box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.45);
+}
+.dice-pick-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: contain;
 }
 
 /* Toast */
@@ -1214,6 +1244,26 @@ canvas#treeCanvas {
   let activeBranch = 0;
   let selectedId = null;
 
+  // Dice icons (rd2-wiki icon set, one per DICE node)
+  const ICONS = {};
+  let iconRedrawQueued = false;
+  function queueIconRedraw() {
+    if (iconRedrawQueued) return;
+    iconRedrawQueued = true;
+    requestAnimationFrame(() => { iconRedrawQueued = false; draw(); });
+  }
+  NODES.filter(n => n.t === 'DICE').forEach(n => {
+    const im = new Image();
+    im.decoding = 'async';
+    im.onload = queueIconRedraw;
+    im.src = `icons/${n.id}.png`;
+    ICONS[n.id] = im;
+  });
+  function iconImg(id) {
+    const im = ICONS[id];
+    return im && im.complete && im.naturalWidth ? im : null;
+  }
+
   // Compute ancestor set & edges for selected node path highlight
   function getAncestorPath(targetId) {
     const nodeSet = new Set();
@@ -1416,6 +1466,22 @@ canvas#treeCanvas {
         ctx.stroke();
       }
 
+      // Dice artwork for DICE nodes once they are big enough to read
+      let drewIcon = false;
+      if (n.t === 'DICE' && sz >= 13) {
+        const im = iconImg(n.id);
+        if (im) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(p.x - sz, p.y - sz, sz * 2, sz * 2, sz * 0.28);
+          ctx.clip();
+          if (!unlocked) ctx.globalAlpha *= 0.55;
+          ctx.drawImage(im, p.x - sz, p.y - sz, sz * 2, sz * 2);
+          ctx.restore();
+          drewIcon = true;
+        }
+      }
+
       // Labels with outline for high readability
       const showLabel = onPath || cam.scale >= 0.13 || (n.t === 'DICE' && cam.scale >= 0.08);
       if (showLabel) {
@@ -1424,7 +1490,7 @@ canvas#treeCanvas {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const label = n.name.slice(0, 8);
-        if (n.t === 'DICE' && unlocked) {
+        if (n.t === 'DICE' && unlocked && !drewIcon) {
           ctx.fillStyle = '#0B101B';
           ctx.fillText(n.name.slice(0, 5), p.x, p.y);
         } else {
@@ -1572,6 +1638,7 @@ canvas#treeCanvas {
 
     let html = `
       <div class="detail-header">
+        ${n.t === 'DICE' ? `<img class="detail-icon" src="icons/${n.id}.png" alt="${n.name} 주사위" width="56" height="56" loading="lazy">` : ''}
         <div>
           <div class="detail-badges">
             <span class="badge" style="background:${bInfo.color}22; color:${bInfo.color}">${bInfo.name}</span>
@@ -1824,8 +1891,10 @@ canvas#treeCanvas {
           costLine = `<div class="search-item-cost">경로 포함 · 골드 ${formatNum(pl.addedGold)} · 코어 ${formatNum(pl.addedCore)}</div>`;
         }
       }
+      const thumb = n.t === 'DICE' ? `<img class="search-thumb" src="icons/${n.id}.png" alt="" width="32" height="32" loading="lazy">` : '';
       return `
       <button class="search-item" data-id="${n.id}">
+        ${thumb}
         <div style="min-width:0; flex:1;">
           <div><strong style="color:${BRANCH_INFO[n.b].color}">${BRANCH_INFO[n.b].name}</strong> · ${n.name} ${isUnlocked(n.id) ? '<span style="color:var(--success);font-size:11px;">✓</span>' : ''}</div>
           ${n.desc ? `<div class="search-item-sub">${n.desc}</div>` : ''}
@@ -1918,7 +1987,7 @@ canvas#treeCanvas {
     for (let i = 0; i < 5; i++) {
       const id = pickedDeck[i];
       const n = id ? NODE_MAP.get(id) : null;
-      slotsHtml += `<div class="deck-slot ${n ? 'filled' : ''}" data-slot="${i}">${n ? `<span style="color:${BRANCH_INFO[n.b].color}">${n.name}</span>` : `슬롯 ${i+1}`}</div>`;
+      slotsHtml += `<div class="deck-slot ${n ? 'filled' : ''}" data-slot="${i}">${n ? `<img class="deck-slot-icon" src="icons/${n.id}.png" alt="" width="24" height="24" loading="lazy"><span style="color:${BRANCH_INFO[n.b].color}">${n.name}</span>` : `슬롯 ${i+1}`}</div>`;
     }
     slotsEl.innerHTML = slotsHtml;
     slotsEl.querySelectorAll('.deck-slot').forEach(el => {
@@ -1946,6 +2015,7 @@ canvas#treeCanvas {
       const unl = isUnlocked(n.id);
       return `
         <button class="dice-pick-btn ${sel ? 'selected' : ''} ${unl ? 'unlocked' : ''}" data-dice="${n.id}">
+          <img class="dice-pick-icon" src="icons/${n.id}.png" alt="" width="36" height="36" loading="lazy">
           <span style="font-size:10px; color:${BRANCH_INFO[n.b].color}">${BRANCH_INFO[n.b].name}</span>
           <span>${n.name}</span>
         </button>

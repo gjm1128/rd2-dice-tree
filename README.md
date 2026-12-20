@@ -5,6 +5,7 @@
 - 사이트: https://gjm1128.github.io/rd2-dice-tree/
 - 게임 데이터 기준: **v1.2.4** (258개 노드 · 270개 엣지)
 - 데이터 출처: [rd2-lab.com](https://rd2-lab.com) 공개 데이터셋
+- 주사위 아이콘: [rd2-wiki](https://github.com/NatsuYukiowob/rd2-wiki) `data/icons` (파일명은 노드 ID, 원저작권 111percent)
 - 111percent(111%)와는 무관한 비공식 팬 프로젝트입니다.
 
 ## 주요 기능
@@ -23,6 +24,7 @@
 | --- | --- |
 | `index.html` | 시뮬레이터 본체. CSS · JS 인라인, 프레임워크 · 빌드 도구 없음 |
 | `data.js` | 트리 데이터 (`window.RD2_DATA = { nodes, edges, version }`). **자동 생성 파일 — 직접 수정 금지** |
+| `icons/` | 주사위 47종 아이콘 PNG (파일명 = 노드 ID, rd2-wiki 아이콘 세트) |
 | `guide.html` | 사용 가이드 · 5계열 소개 (애드센스 콘텐츠용 정적 페이지) |
 | `dice/` | 주사위 도감 정적 페이지 47종 + `dice/index.html` (SEO용, `scripts/build_seo_pages.py`로 생성) |
 | `sitemap.xml` · `robots.txt` | 검색엔진 색인용 사이트맵 |

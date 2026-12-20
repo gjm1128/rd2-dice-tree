@@ -141,15 +141,18 @@ td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .cta{display:inline-block;margin-top:16px;padding:11px 16px;border-radius:10px;background:#FBBF24;color:#0B101B;font-weight:700}
 .post{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:12px 14px;margin-top:8px}
 .post .nm{font-weight:700}
+.post .nm img{width:26px;height:26px;border-radius:6px;object-fit:contain;vertical-align:-6px;margin-right:6px}
+.dice-art{float:right;width:92px;height:92px;border-radius:16px;border:1px solid #263450;background:#16203a;object-fit:contain;margin:0 0 8px 14px}
 .post .ds{font-size:13px;color:#94A3B8;margin-top:2px}
 footer{margin-top:40px;font-size:12px;color:#64748B}
 """
 
 
-def page_shell(title, desc, canonical, body, jsonld=None):
+def page_shell(title, desc, canonical, body, jsonld=None, og_image=None):
     ld = ""
     if jsonld:
         ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n'
+    og_img = f'<meta property="og:image" content="{esc(og_image)}">\n' if og_image else ""
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -164,7 +167,7 @@ def page_shell(title, desc, canonical, body, jsonld=None):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canonical}">
-<meta property="og:locale" content="ko_KR">
+{og_img}<meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
 {ld}<style>{CSS}</style>
 </head>
@@ -236,6 +239,7 @@ def dice_page(n):
         next_html = f"<h2>이어지는 노드</h2><div class='card'>{''.join(next_links)}</div>"
 
     body = f"""<p class="crumb"><a href="../">시뮬레이터</a> › <a href="./">주사위 도감</a> › {name}</p>
+<img class="dice-art" src="../icons/{n['id']}.png" alt="{name} 주사위" width="92" height="92" loading="lazy">
 <h1>{name} <span class="sub">주사위</span></h1>
 <p class="lead"><span class="branch" style="color:{bcolor}">{bname} 계열</span> · 랜덤다이스2 데이터 v{VERSION}</p>
 <h2>설명</h2>
@@ -266,7 +270,7 @@ def dice_page(n):
             {"@type": "ListItem", "position": 3, "name": txt(n["name"]), "item": canonical},
         ],
     }
-    return page_shell(title, meta_desc, canonical, body, jsonld)
+    return page_shell(title, meta_desc, canonical, body, jsonld, og_image=f"{SITE}/icons/{n['id']}.png")
 
 
 def dice_index_page(dice):
@@ -285,7 +289,7 @@ def dice_index_page(dice):
         for n in arr:
             p = unlock_plan(n["id"])
             cards.append(
-                f'<div class="post"><a class="nm" href="{n["id"]}.html">{esc(n["name"])}</a>'
+                f'<div class="post"><a class="nm" href="{n["id"]}.html"><img src="icons/{n["id"]}.png" alt="" width="26" height="26" loading="lazy">{esc(n["name"])}</a>'
                 f'<span class="tag" style="margin-left:6px">골드 {num(p["gold"])} · 코어 {num(p["core"])}</span>'
                 f'<div class="ds">{esc(n["desc"])}</div></div>')
         parts.append(f'<h2 style="color:{BRANCH_COLOR[b]}">{BRANCH[b]} 계열 ({len(arr)})</h2>' + "".join(cards))

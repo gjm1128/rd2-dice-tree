@@ -26,6 +26,7 @@
 | --- | --- |
 | `index.html` | 시뮬레이터 본체 (약 57KB, CSS + JS 인라인). 캔버스 트리 렌더링, 검색 모달(`#searchModal`), 덱 모달(`#deckModal`), 재화 모달(`#budgetModal`), 초기화 모달(`#resetModal`) |
 | `data.js` | 트리 데이터. `window.RD2_DATA = { nodes, edges, version }` |
+| `icons/` | 주사위 47종 아이콘 PNG (`<노드 ID>.png`, rd2-wiki 아이콘 세트). `index.html` 캔버스·상세 시트·검색·덱과 `dice/` 페이지가 사용 |
 | `guide.html` | 사용 가이드 · 5계열 소개 정적 페이지 |
 | `dice/` | 주사위 도감 정적 페이지 (`dice/index.html` + `dice/<id>.html` 47종) — `scripts/build_seo_pages.py`로 생성, 직접 편집 금지 |
 | `scripts/build_seo_pages.py` | `data.js` → `dice/*.html` + `sitemap.xml` 생성 |
@@ -44,6 +45,8 @@
 - 딥링크: `?node=<id>`로 열면 `focusNode(id, 0.24)`로 해당 노드로 이동 (JS 마지막 부분)
 - 상세 시트: `selectNode(id)` · `renderDetail()` · `focusNode(id)` (모바일에서는 시트에 가리지 않게 카메라 오프셋)
 - 계열 색: 1자연 `#34D399` · 2공학 `#F59E0B` · 3마법 `#A78BFA` · 4질서 `#38BDF8` · 5혼돈 `#F43F5E`
+- 주사위 아이콘: `ICONS` 맵에 `icons/<id>.png`를 미리 불러 두고, 캔버스에서는 노드 크기가 충분할 때(짧은 변 13px 이상) 둥근 사각형 클립으로 그림. 아이콘이 있으면 이름은 노드 아래, 없으면 예전처럼 안쪽에 표시
+- 주사위가 새로 추가되면 `icons/<id>.png`를 추가하고 `dice/` 페이지를 다시 생성한다
 
 ## 작업 후 확인
 
