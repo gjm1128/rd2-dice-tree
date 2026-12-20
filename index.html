@@ -1438,7 +1438,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
       res.items.forEach(it => {
         const n = NODE_MAP.get(it.id);
         html += `<div class="wiz-item"><div class="wiz-item-main">`
-          + `<div class="wiz-item-title"><span>${esc(nodeText(n).name)}</span><span class="wiz-kind">${esc(t('sim.wiz.gain.' + it.kind))}</span></div>`
+          + `<div class="wiz-item-title"><span>${esc(branchName(n.b))} · ${esc(nodeText(n).name)}</span><span class="wiz-kind">${esc(t('sim.wiz.gain.' + it.kind))}</span></div>`
           + `<div class="wiz-item-sub">${esc(t('sim.wiz.rankFmt', { a: it.from, b: it.to }))} · <span class="wiz-item-gain">${esc(t('sim.wiz.gainFmt', { v: fmtPct(it.gain) }))}</span></div>`
           + `</div><div class="wiz-item-cost">${esc(t('unit.gold'))} ${formatNum(it.gold)}<br>${esc(t('unit.core'))} ${formatNum(it.core)}</div></div>`;
       });
