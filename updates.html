@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>랜덤다이스2 업데이트 기록 — 버전별 패치·밸런스 변화 요약</title>
-<meta name="description" content="랜덤다이스2 버전별 업데이트 기록을 한국어로 요약했습니다. 1.0 출시부터 v1.2.4(대공황·지옥 난이도)까지 새 주사위, 노드 수 변화, 밸런스 조정을 한눈에 확인하세요.">
+<title data-i18n="upd.title">랜덤다이스2 업데이트 기록 — 버전별 변화 요약</title>
+<meta name="description" content="랜덤다이스2 버전별 업데이트 기록. 1.0 출시부터 v1.2.4(대공황·지옥 난이도)까지 변화 요약." data-i18n-attr="content:upd.desc">
 <link rel="canonical" href="https://gjm1128.github.io/rd2-dice-tree/updates.html">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="랜덤다이스2 다이스트리 시뮬레이터">
-<meta property="og:title" content="랜덤다이스2 업데이트 기록 — 버전별 패치·밸런스 변화 요약">
-<meta property="og:description" content="랜덤다이스2 버전별 업데이트 기록을 한국어로 요약했습니다. 1.0 출시부터 v1.2.4(대공황·지옥 난이도)까지 새 주사위, 노드 수 변화, 밸런스 조정을 한눈에 확인하세요.">
+<meta property="og:title" content="랜덤다이스2 업데이트 기록 — 버전별 변화 요약">
+<meta property="og:description" content="랜덤다이스2 버전별 업데이트 기록. 1.0 출시부터 v1.2.4(대공황·지옥 난이도)까지 변화 요약.">
 <meta property="og:url" content="https://gjm1128.github.io/rd2-dice-tree/updates.html">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary">
@@ -18,65 +18,73 @@
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:#0B101B;color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Malgun Gothic',sans-serif;line-height:1.65}
+body{margin:0;background:#0B101B;color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Malgun Gothic',sans-serif;line-height:1.6}
 a{color:#38BDF8;text-decoration:none}
 a:hover{text-decoration:underline}
-.wrap{max-width:760px;margin:0 auto;padding:24px 18px 64px}
-nav.top{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:20px}
+.wrap{max-width:760px;margin:0 auto;padding:22px 18px 56px}
+nav.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px;margin-bottom:18px}
+nav.top .lang-switch{margin-left:auto}
 .crumb{font-size:13px;color:#94A3B8;margin:0 0 6px}
-h1{font-size:26px;margin:0 0 4px;line-height:1.3}
+h1{font-size:25px;margin:0 0 4px;line-height:1.3}
 h1 .sub{font-size:15px;color:#94A3B8;font-weight:600}
-h2{font-size:18px;color:#FBBF24;margin:28px 0 8px}
-.lead{color:#94A3B8;font-size:14px;margin:0 0 18px}
-.card{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:16px 18px;margin-top:10px}
+h2{font-size:18px;color:#FBBF24;margin:24px 0 8px}
+.lead{color:#94A3B8;font-size:14px;margin:0 0 14px}
+.card{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:14px 16px;margin-top:8px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.stat{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:10px 12px}
+.stat{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:8px 11px}
 .stat b{display:block;font-size:12px;color:#94A3B8;font-weight:600}
 .stat span{font-size:16px;font-weight:700}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-th,td{padding:8px 6px;border-bottom:1px solid rgba(148,163,184,.15);text-align:left}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th,td{padding:7px 6px;border-bottom:1px solid rgba(148,163,184,.15);text-align:left;vertical-align:top}
+th{font-size:12px;color:#94A3B8;font-weight:600}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .total{font-weight:700;color:#FBBF24}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.3);margin-right:6px}
-.branch{font-weight:700}
-.cta{display:inline-block;margin-top:16px;padding:11px 16px;border-radius:10px;background:#FBBF24;color:#0B101B;font-weight:700}
-.post{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:12px 14px;margin-top:8px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.3);margin:0 6px 6px 0}
+.cta{display:inline-block;margin-top:16px;padding:10px 15px;border-radius:10px;background:#FBBF24;color:#0B101B;font-weight:700}
+.post{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:11px 13px;margin-top:8px}
 .post .nm{font-weight:700}
 .post .nm img{width:26px;height:26px;border-radius:6px;object-fit:contain;vertical-align:-6px;margin-right:6px}
-.dice-art{float:right;width:92px;height:92px;border-radius:16px;border:1px solid #263450;background:#16203a;object-fit:contain;margin:0 0 8px 14px}
+.dice-art{float:right;width:88px;height:88px;border-radius:16px;border:1px solid #263450;background:#16203a;object-fit:contain;margin:0 0 8px 14px}
 .post .ds{font-size:13px;color:#94A3B8;margin-top:2px}
-footer{margin-top:40px;font-size:12px;color:#64748B}
+.desc{margin:0;white-space:pre-line}
+.note{font-size:12px;color:#94A3B8;margin:8px 0 0}
+.note-gold{font-size:13px;color:#FBBF24;margin:8px 0 0}
+.small{font-size:12px;color:#94A3B8}
+footer{margin-top:36px;font-size:12px;color:#64748B}
+footer a{color:inherit}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav class="top"><a href="./">← 시뮬레이터</a><a href="start.html">초보 가이드</a><a href="dice/">주사위 도감</a><a href="guide.html">가이드</a><a href="decks.html">추천덱</a><a href="tips.html">팁</a><a href="updates.html">업데이트</a><a href="credits.html">출처</a><a href="privacy.html">개인정보</a></nav>
+<nav class="top"><a href="./" data-i18n="nav.home">← 시뮬레이터</a><a href="start.html" data-i18n="nav.start">초보 가이드</a><a href="dice/" data-i18n="nav.dice">주사위 도감</a><a href="guide.html" data-i18n="nav.guide">가이드</a><a href="decks.html" data-i18n="nav.decks">추천덱</a><a href="tips.html" data-i18n="nav.tips">팁</a><a href="updates.html" data-i18n="nav.updates">업데이트</a><a href="credits.html" data-i18n="nav.credits">출처</a><a href="privacy.html" data-i18n="nav.privacy">개인정보</a><span class="lang-switch" id="langSwitch" role="group" aria-label="Language"></span></nav>
 
 <style>
-.upd{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:12px 14px;margin-top:10px}
+.upd{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:11px 14px;margin-top:8px}
 .upd-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .upd-head b{font-size:16px}
 .date{font-size:12px;color:#94A3B8;margin-left:auto}
 .badge{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:rgba(52,211,153,.15);color:#34D399;border:1px solid rgba(52,211,153,.4)}
 .badge.new{background:rgba(251,191,36,.15);color:#FBBF24;border-color:rgba(251,191,36,.4)}
-.upd-body{font-size:14px;margin-top:4px;color:#CBD5E1}
+.upd-body{font-size:14px;margin-top:3px;color:#CBD5E1}
 .nodes{font-size:12px;color:#94A3B8;margin-top:2px}
 .src{font-size:12px;margin-left:4px}
 </style>
-<p class="crumb"><a href="./">시뮬레이터</a> › 업데이트 기록</p>
-<h1>랜덤다이스2 업데이트 기록</h1>
-<p class="lead">rd2-lab의 버전별 데이터 변화 기록(changelog)을 한국어로 요약했습니다 · 데이터 스냅샷 v1.2.4 기준</p>
+<p class="crumb"><a href="./" data-i18n="nav.home">← 시뮬레이터</a> › <span data-i18n="upd.crumb">업데이트 기록</span></p>
+<h1 data-i18n="upd.h1">랜덤다이스2 업데이트 기록</h1>
+<p class="lead" data-i18n="upd.lead" data-var-ver="1.2.4">rd2-lab 버전별 변화 요약 · 데이터 스냅샷 v1.2.4</p>
 
 <div class="card" style="border-color:rgba(251,191,36,.35)">
-<p style="margin:0;font-size:14px"><b style="color:#FBBF24">버전 안내</b> — 게임 최신 버전은 <b>v1.2.5</b>(2026-12-19)이지만, 이 사이트가 쓰는 rd2-lab 데이터 스냅샷은 <b>v1.2.4</b>까지예요. rd2-lab에 v1.2.5 데이터가 올라오면 이 기록과 시뮬레이터도 함께 갱신됩니다.</p>
+<p style="margin:0;font-size:14px" data-i18n="upd.notice" data-var-ver="1.2.4">최신 게임 v1.2.5 · 사이트 데이터는 rd2-lab v1.2.4 스냅샷</p>
 </div>
 
-<h2>버전별 기록 (17개)</h2>
-<div class="upd"><div class="upd-head"><b>v1.2.4</b> <span class="badge">이 사이트 데이터</span><span class="date">2026-12-19</span></div><div class="upd-body">공포 초월 &#x27;대공황&#x27;(5502)과 룬 &#x27;공황 심화&#x27;(5602) 추가. 협동 &#x27;지옥(Beta)&#x27; 난이도와 지옥 보스 13종, 지옥 상점 42종·아레나 상점 67종. &#x27;몬스터 폭주&#x27;·&#x27;포커 타임&#x27; 비활성화. 노드 258개.</div><div class="nodes">노드 256 -&gt; 258</div></div><div class="upd"><div class="upd-head"><b>v1.2.3</b><span class="date">2026-12-12</span></div><div class="upd-body">버그 수정·안정성 개선. <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-12-12/AHVaTv0DxIlyDScHfpxPf.html" target="_blank" rel="noopener">공식 공지</a></div><div class="nodes">노드 256 -&gt; 256</div></div><div class="upd"><div class="upd-head"><b>v1.2.2</b><span class="date">2026-11-28</span></div><div class="upd-body">초월 버튼·주사위 표시 수정. 트리·밸런스 변화 없음.</div><div class="nodes">노드 256 -&gt; 256</div></div><div class="upd"><div class="upd-head"><b>v1.2.1</b><span class="date">2026-11-27</span></div><div class="upd-body">연금 초월 &#x27;무한 연성&#x27;과 룬 &#x27;연성 강화&#x27; 추가(노드 3507·3607). 연금·태양 수치 조정.</div><div class="nodes">노드 254 -&gt; 256</div></div><div class="upd"><div class="upd-head"><b>v1.2.0</b><span class="date">2026-11-12</span></div><div class="upd-body">신기·각성의 항아리 시스템 추가. 협동 일반·어려움에서 전술 &#x27;포커 타임&#x27; 제거.</div><div class="nodes">노드 254 -&gt; 254</div></div><div class="upd"><div class="upd-head"><b>v1.1.6</b><span class="date">2026-10-30</span></div><div class="upd-body">노드 254개로 확장(왜곡 주사위·전용 룬 3종, 스킬 파워 패시브 등). 어려움 협동·대전 몬스터 체력 성장 조정.</div><div class="nodes">노드 245 -&gt; 254</div></div><div class="upd"><div class="upd-head"><b>v1.1.5</b><span class="date">2026-10-20</span></div><div class="upd-body">4개 언어 문구와 아레나 적용 범위 수정 중심.</div><div class="nodes">노드 245 -&gt; 245</div></div><div class="upd"><div class="upd-head"><b>v1.1.4</b><span class="date">2026-10-16</span></div><div class="upd-body">초월 주사위 &#x27;극한&#x27;과 전용 룬 &#x27;극한 강화&#x27; 추가(노드 3505·3605). 어려움 협동 1라운드에 보스 균열 상점 전술 6종·보스 강화.</div><div class="nodes">노드 243 -&gt; 245</div></div><div class="upd"><div class="upd-head"><b>v1.1.3</b><span class="date">2026-10-01</span></div><div class="upd-body">데이터 변화 없음(클라이언트 스냅샷). <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-10-01/qp1rADZ5BMjZED2QDsEyr.html" target="_blank" rel="noopener">공식 공지</a></div><div class="nodes">노드 243 -&gt; 243</div></div><div class="upd"><div class="upd-head"><b>v1.1.2</b><span class="date">2026-09-18</span></div><div class="upd-body">기어 초월 각성 추가, 전 주사위 밸런스 조정. 노드 243개. <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-09-17/HJDXLLQhb7650S9ynb6C8.html" target="_blank" rel="noopener">공식 공지</a></div><div class="nodes">노드 241 -&gt; 243</div></div><div class="upd"><div class="upd-head"><b>v1.1.1</b><span class="date">2026-09-10</span></div><div class="upd-body">전술 모드에 &#x27;광폭화&#x27;·사후 스킬 어픽스 추가, 일부를 Final 단계로 이동. <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-09-09/NkCabVQ_jVr3yYg5B4k_n.html" target="_blank" rel="noopener">공식 공지</a></div><div class="nodes">노드 241 -&gt; 241</div></div><div class="upd"><div class="upd-head"><b>v1.1.0</b><span class="date">2026-09-05</span></div><div class="upd-body">어려움 협동·균열 상점 추가, 불 → 태양 초월 주사위와 14일 임무. 노드 241개. <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-09-04/3yPBGYYmCAyJHRnwhjuSW.html" target="_blank" rel="noopener">공식 공지</a></div><div class="nodes">노드 239 -&gt; 241</div></div><div class="upd"><div class="upd-head"><b>v1.0.3</b><span class="date">2026-08-21</span></div><div class="upd-body">협동·아레나 개선, 신고·프레임 설정 추가, 주사위 밸런스 조정. <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-08-21/57916mdspktwL9SETFWGI.html" target="_blank" rel="noopener">공식 공지</a></div><div class="nodes">노드 239 -&gt; 239</div></div><div class="upd"><div class="upd-head"><b>v1.0.2</b><span class="date">2026-08-19</span></div><div class="upd-body">서버 안정화·버그 수정, 다이스트리 노드 5개 가격 조정. <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-08-19/m3Mu3zClqhgG2AvL8zrQD.html" target="_blank" rel="noopener">공식 공지</a></div><div class="nodes">노드 239 -&gt; 239</div></div><div class="upd"><div class="upd-head"><b>v1.0.1</b><span class="date">2026-08-14</span></div><div class="upd-body">긴급 수정(핫픽스). 세부 내용은 비공개.</div></div><div class="upd"><div class="upd-head"><b>v1.0.0</b><span class="date">2026-08-12</span></div><div class="upd-body">정식 출시. <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-08-12/yUwB0UHD0xdj6nlHMoHwa.html" target="_blank" rel="noopener">공식 공지</a></div></div><div class="upd"><div class="upd-head"><b>v0.0.5</b><span class="date">2026-06-11</span></div><div class="upd-body">사전예약 버전.</div></div>
-<p class="small" style="font-size:12px;color:#94A3B8;margin-top:14px">출처: <a href="https://rd2-lab.com/data/changelog.json" target="_blank" rel="noopener">rd2-lab changelog.json</a> · 원문 요약은 게임 공식 공지와 데이터 표 비교에서 나온 것입니다. 자세한 내용은 각 버전의 공식 공지를 확인하세요.</p>
-<p style="margin-top:20px"><a class="cta" href="./">시뮬레이터 열기 →</a></p>
+<h2 data-i18n="upd.h2" data-var-n="17">버전별 기록 (17)</h2>
+<div class="upd"><div class="upd-head"><b>v1.2.4</b> <span class="badge" data-i18n="upd.badge.site">이 사이트 데이터</span><span class="date">2026-12-19</span></div><div class="upd-body"><span data-i18n="upd.v1_2_4">공포 초월 ‘대공황’(5502)·룬 ‘공황 심화’(5602). 협동 ‘지옥(Beta)’, 지옥 보스 13종, 지옥 상점 42·아레나 상점 67. ‘몬스터 폭주’·‘포커 타임’ 비활성. 노드 258개</span></div><div class="nodes" data-i18n="upd.nodes" data-var-n="256 -&gt; 258">노드 256 -&gt; 258</div></div><div class="upd"><div class="upd-head"><b>v1.2.3</b><span class="date">2026-12-12</span></div><div class="upd-body"><span data-i18n="upd.v1_2_3">버그 수정·안정성 개선</span> <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-12-12/AHVaTv0DxIlyDScHfpxPf.html" target="_blank" rel="noopener" data-i18n="upd.noticeLink">공식 공지</a></div><div class="nodes" data-i18n="upd.nodes" data-var-n="256 -&gt; 256">노드 256 -&gt; 256</div></div><div class="upd"><div class="upd-head"><b>v1.2.2</b><span class="date">2026-11-28</span></div><div class="upd-body"><span data-i18n="upd.v1_2_2">초월 버튼·주사위 표시 수정. 트리·밸런스 변화 없음</span></div><div class="nodes" data-i18n="upd.nodes" data-var-n="256 -&gt; 256">노드 256 -&gt; 256</div></div><div class="upd"><div class="upd-head"><b>v1.2.1</b><span class="date">2026-11-27</span></div><div class="upd-body"><span data-i18n="upd.v1_2_1">연금 초월 ‘무한 연성’·룬 ‘연성 강화’(3507·3607). 연금·태양 수치 조정</span></div><div class="nodes" data-i18n="upd.nodes" data-var-n="254 -&gt; 256">노드 254 -&gt; 256</div></div><div class="upd"><div class="upd-head"><b>v1.2.0</b><span class="date">2026-11-12</span></div><div class="upd-body"><span data-i18n="upd.v1_2_0">신기·각성의 항아리 추가. 협동 일반·어려움 전술 ‘포커 타임’ 제거</span></div><div class="nodes" data-i18n="upd.nodes" data-var-n="254 -&gt; 254">노드 254 -&gt; 254</div></div><div class="upd"><div class="upd-head"><b>v1.1.6</b><span class="date">2026-10-30</span></div><div class="upd-body"><span data-i18n="upd.v1_1_6">노드 254개(왜곡·전용 룬 3종, 스킬 파워 패시브 등). 어려움 협동·대전 몬스터 체력 성장 조정</span></div><div class="nodes" data-i18n="upd.nodes" data-var-n="245 -&gt; 254">노드 245 -&gt; 254</div></div><div class="upd"><div class="upd-head"><b>v1.1.5</b><span class="date">2026-10-20</span></div><div class="upd-body"><span data-i18n="upd.v1_1_5">4개 언어 문구와 아레나 적용 범위 수정 중심</span></div><div class="nodes" data-i18n="upd.nodes" data-var-n="245 -&gt; 245">노드 245 -&gt; 245</div></div><div class="upd"><div class="upd-head"><b>v1.1.4</b><span class="date">2026-10-16</span></div><div class="upd-body"><span data-i18n="upd.v1_1_4">초월 ‘극한’·룬 ‘극한 강화’(3505·3605). 어려움 협동 1라운드 보스 균열 상점 전술 6종·보스 강화</span></div><div class="nodes" data-i18n="upd.nodes" data-var-n="243 -&gt; 245">노드 243 -&gt; 245</div></div><div class="upd"><div class="upd-head"><b>v1.1.3</b><span class="date">2026-10-01</span></div><div class="upd-body"><span data-i18n="upd.v1_1_3">데이터 변화 없음(클라이언트 스냅샷)</span> <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-10-01/qp1rADZ5BMjZED2QDsEyr.html" target="_blank" rel="noopener" data-i18n="upd.noticeLink">공식 공지</a></div><div class="nodes" data-i18n="upd.nodes" data-var-n="243 -&gt; 243">노드 243 -&gt; 243</div></div><div class="upd"><div class="upd-head"><b>v1.1.2</b><span class="date">2026-09-18</span></div><div class="upd-body"><span data-i18n="upd.v1_1_2">기어 초월 각성 추가, 전 주사위 밸런스 조정. 노드 243개</span> <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-09-17/HJDXLLQhb7650S9ynb6C8.html" target="_blank" rel="noopener" data-i18n="upd.noticeLink">공식 공지</a></div><div class="nodes" data-i18n="upd.nodes" data-var-n="241 -&gt; 243">노드 241 -&gt; 243</div></div><div class="upd"><div class="upd-head"><b>v1.1.1</b><span class="date">2026-09-10</span></div><div class="upd-body"><span data-i18n="upd.v1_1_1">전술 ‘광폭화’·사후 스킬 어픽스 추가, 일부 Final로 이동</span> <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-09-09/NkCabVQ_jVr3yYg5B4k_n.html" target="_blank" rel="noopener" data-i18n="upd.noticeLink">공식 공지</a></div><div class="nodes" data-i18n="upd.nodes" data-var-n="241 -&gt; 241">노드 241 -&gt; 241</div></div><div class="upd"><div class="upd-head"><b>v1.1.0</b><span class="date">2026-09-05</span></div><div class="upd-body"><span data-i18n="upd.v1_1_0">어려움 협동·균열 상점, 불→태양 초월, 14일 임무. 노드 241개</span> <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-09-04/3yPBGYYmCAyJHRnwhjuSW.html" target="_blank" rel="noopener" data-i18n="upd.noticeLink">공식 공지</a></div><div class="nodes" data-i18n="upd.nodes" data-var-n="239 -&gt; 241">노드 239 -&gt; 241</div></div><div class="upd"><div class="upd-head"><b>v1.0.3</b><span class="date">2026-08-21</span></div><div class="upd-body"><span data-i18n="upd.v1_0_3">협동·아레나 개선, 신고·프레임 설정, 밸런스 조정</span> <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-08-21/57916mdspktwL9SETFWGI.html" target="_blank" rel="noopener" data-i18n="upd.noticeLink">공식 공지</a></div><div class="nodes" data-i18n="upd.nodes" data-var-n="239 -&gt; 239">노드 239 -&gt; 239</div></div><div class="upd"><div class="upd-head"><b>v1.0.2</b><span class="date">2026-08-19</span></div><div class="upd-body"><span data-i18n="upd.v1_0_2">서버 안정화·버그 수정, 노드 5개 가격 조정</span> <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-08-19/m3Mu3zClqhgG2AvL8zrQD.html" target="_blank" rel="noopener" data-i18n="upd.noticeLink">공식 공지</a></div><div class="nodes" data-i18n="upd.nodes" data-var-n="239 -&gt; 239">노드 239 -&gt; 239</div></div><div class="upd"><div class="upd-head"><b>v1.0.1</b><span class="date">2026-08-14</span></div><div class="upd-body"><span data-i18n="upd.v1_0_1">긴급 수정(핫픽스)</span></div></div><div class="upd"><div class="upd-head"><b>v1.0.0</b><span class="date">2026-08-12</span></div><div class="upd-body"><span data-i18n="upd.v1_0_0">정식 출시</span> <a class="src" href="https://notice.111percent.net/contents/prod/html/2026-08-12/yUwB0UHD0xdj6nlHMoHwa.html" target="_blank" rel="noopener" data-i18n="upd.noticeLink">공식 공지</a></div></div><div class="upd"><div class="upd-head"><b>v0.0.5</b><span class="date">2026-06-11</span></div><div class="upd-body"><span data-i18n="upd.v0_0_5">사전예약 버전</span></div></div>
+<p class="small" style="margin-top:12px"><span data-i18n="decks.source">출처:</span> <a href="https://rd2-lab.com/data/changelog.json" target="_blank" rel="noopener">rd2-lab changelog.json</a></p>
+<p style="margin-top:18px"><a class="cta" href="./" data-i18n="upd.cta">시뮬레이터 열기 →</a></p>
 
-<footer>비공식 팬메이드 사이트 · 데이터 기준 랜덤다이스2 v1.2.4 (<a href="https://rd2-lab.com" style="color:inherit" rel="noopener">rd2-lab.com</a>) · 아이콘 <a href="https://github.com/NatsuYukiowob/rd2-wiki" style="color:inherit" rel="noopener">rd2-wiki</a> (MIT) · <a href="credits.html" style="color:inherit">출처·라이선스</a> · 111percent와 무관</footer>
+<footer><span data-i18n="foot.unofficial">비공식 팬메이드</span> · <span data-i18n="foot.data">데이터</span> 랜덤다이스2 v1.2.4 (<a href="https://rd2-lab.com" rel="noopener">rd2-lab.com</a>) · <span data-i18n="foot.icons">아이콘</span> <a href="https://github.com/NatsuYukiowob/rd2-wiki" rel="noopener">rd2-wiki</a> (MIT) · <a href="credits.html" data-i18n="foot.credits">출처·라이선스</a> · <span data-i18n="foot.disclaimer">111percent 무관</span></footer>
 </div>
+<script src="i18n-data.js"></script>
+<script src="i18n.js"></script>
 </body>
 </html>

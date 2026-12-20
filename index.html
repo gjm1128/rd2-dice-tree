@@ -20,776 +20,141 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
 -->
 <style>
-/*
-  Look & Material Exploration (own-look.md):
-  1. 깊은 밤하늘 위의 별자리 천체도 — 짙은 남색 배경(#070B14) 위 금빛·보석빛 선으로 5개 계열이 뻗어 나가는 성좌도
-  2. 양피지 위의 연금술 룬 설계도 — 크림색 종이 위 먹선과 붉은 인장
-  3. 어두운 마법석판 위의 빛나는 주사위 회로 — 깊은 슬레이트-네이비(#0B101B) 석판 위에서 자연(에메랄드)·공학(앰버)·마법(바이올렛)·질서(스카이)·혼돈(로즈) 5원소 노드가 연결선과 함께 발광하는 전략 보드
-  -> 선택: #3 어두운 마법석판 위의 빛나는 주사위 회로. 258개 노드가 5방향으로 뻗어 나가는 랜덤다이스2 다이스트리의 정체성을 가장 직관적이고 시인성 높게 살리며, 해금/미해금 대비가 선명하다.
-*/
-
+/* Theme: dark board, glowing dice-circuit (#0B101B slate + 5 branch colors) */
 :root {
-  --bg: #0B101B;
-  --bg-elev: #121A2B;
-  --bg-card: #172136;
-  --bg-input: #0E1524;
-  --border: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(148, 163, 184, 0.3);
-  --text: #F1F5F9;
-  --text-dim: #94A3B8;
-  --text-muted: #64748B;
-  --gold: #FBBF24;
-  --core: #38BDF8;
-  --danger: #F87171;
-  --success: #34D399;
-
-  --b1: #34D399; /* 자연 */
-  --b2: #F59E0B; /* 공학 */
-  --b3: #A78BFA; /* 마법 */
-  --b4: #38BDF8; /* 질서 */
-  --b5: #F43F5E; /* 혼돈 */
-
+  --bg: #0B101B; --bg-elev: #121A2B; --bg-card: #172136; --bg-input: #0E1524;
+  --border: rgba(148, 163, 184, 0.16); --border-strong: rgba(148, 163, 184, 0.3);
+  --text: #F1F5F9; --text-dim: #94A3B8; --text-muted: #64748B;
+  --gold: #FBBF24; --core: #38BDF8; --danger: #F87171; --success: #34D399;
+  --b1: #34D399; --b2: #F59E0B; --b3: #A78BFA; --b4: #38BDF8; --b5: #F43F5E;
   --font-display: 'Do Hyeon', 'Pretendard', sans-serif;
   --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
-
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-}
-
-html, body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.45;
-  overscroll-behavior: none;
-}
-
-.app {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 14px; line-height: 1.45; overscroll-behavior: none; }
+.app { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; min-width: 0; }
 
 /* Top HUD */
-.hud {
-  position: relative;
-  z-index: 20;
-  background: rgba(11, 16, 27, 0.94);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
-  padding: max(8px, env(safe-area-inset-top)) 10px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.hud-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-width: 0;
-}
-
-.res-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  min-width: 0;
-  flex: 1;
-}
+.hud { position: relative; z-index: 20; background: rgba(11, 16, 27, 0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: max(8px, env(safe-area-inset-top)) 10px 8px; display: flex; flex-direction: column; gap: 6px; }
+.hud-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.res-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
 .res-bar::-webkit-scrollbar { display: none; }
-
-.res-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 4px 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.hud-actions {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.btn {
-  appearance: none;
-  border: 1px solid var(--border);
-  background: var(--bg-elev);
-  color: var(--text);
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 9px;
-  min-height: 34px;
-  border-radius: 9px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
-  white-space: nowrap;
-}
-
-.btn:active {
-  transform: scale(0.96);
-}
-
-.btn-primary {
-  background: #2563EB;
-  border-color: #3B82F6;
-  color: #FFFFFF;
-}
-
-.btn-gold {
-  background: rgba(251, 191, 36, 0.14);
-  border-color: rgba(251, 191, 36, 0.4);
-  color: var(--gold);
-}
-
-.btn-danger {
-  background: rgba(248, 113, 113, 0.12);
-  border-color: rgba(248, 113, 113, 0.35);
-  color: var(--danger);
-}
-
-.btn-sm {
-  min-height: 32px;
-  padding: 4px 9px;
-  font-size: 12px;
-  border-radius: 8px;
-}
-
-/* Resource bar */
-.res-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  min-width: 0;
-}
-.res-bar::-webkit-scrollbar { display: none; }
-
-.res-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.res-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
+.res-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 999px; padding: 4px 9px; font-family: var(--font-mono); font-size: 12px; white-space: nowrap; flex-shrink: 0; }
+.res-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .res-val { font-weight: 700; color: var(--text); }
 .res-diff { font-size: 11px; font-weight: 600; }
 .res-diff.lack { color: var(--danger); }
 .res-diff.ok { color: var(--success); }
+.hud-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.btn { appearance: none; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-family: var(--font-body); font-size: 12px; font-weight: 600; padding: 6px 9px; min-height: 34px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease; white-space: nowrap; }
+.btn:active { transform: scale(0.96); }
+.btn-primary { background: #2563EB; border-color: #3B82F6; color: #FFFFFF; }
+.btn-gold { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); color: var(--gold); }
+.btn-danger { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.35); color: var(--danger); }
+.btn-sm { min-height: 32px; padding: 4px 9px; font-size: 12px; border-radius: 8px; }
 
-/* Filter & Search bar */
-.controls-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.branch-chips {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  flex: 1;
-  min-width: 0;
-}
+/* Filter row */
+.controls-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.branch-chips { display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
 .branch-chips::-webkit-scrollbar { display: none; }
+.chip { appearance: none; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-dim); font-family: var(--font-body); font-size: 12px; font-weight: 600; padding: 5px 10px; min-height: 32px; border-radius: 999px; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; }
+.chip.active { color: #0B101B; border-color: transparent; font-weight: 700; }
 
-.chip {
-  appearance: none;
-  border: 1px solid var(--border);
-  background: var(--bg-elev);
-  color: var(--text-dim);
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 5px 10px;
-  min-height: 32px;
-  border-radius: 999px;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-.chip.active {
-  color: #0B101B;
-  border-color: transparent;
-  font-weight: 700;
-}
-
-/* Search Modal / Overlay */
-.search-trigger {
-  flex-shrink: 0;
-  gap: 4px;
-}
-
-.search-results-list {
-  display: flex;
-  flex-direction: column;
-  max-height: 55vh;
-  overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--bg-card);
-}
-
-.search-item {
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--border);
-  padding: 11px 13px;
-  color: var(--text);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 48px;
-}
+/* Search */
+.search-trigger { flex-shrink: 0; gap: 4px; }
+.search-results-list { display: flex; flex-direction: column; max-height: 55vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); }
+.search-item { width: 100%; text-align: left; background: transparent; border: none; border-bottom: 1px solid var(--border); padding: 11px 13px; color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; }
 .search-item:last-child { border-bottom: none; }
 .search-item:active { background: rgba(255,255,255,0.06); }
-.search-item-sub {
-  font-size: 12px;
-  color: var(--text-dim);
-  margin-top: 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.search-item-cost {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--gold);
-  margin-top: 3px;
-}
-.search-thumb {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  object-fit: contain;
-  background: #16203a;
-  flex-shrink: 0;
-}
-.budget-hint {
-  font-size: 13px;
-  font-weight: 600;
-  border-radius: 8px;
-  padding: 6px 9px;
-}
+.search-item-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-item-cost { font-family: var(--font-mono); font-size: 12px; color: var(--gold); margin-top: 3px; }
+.search-thumb { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; background: #16203a; flex-shrink: 0; }
+.budget-hint { font-size: 13px; font-weight: 600; border-radius: 8px; padding: 6px 9px; }
 .budget-hint.ok { background: rgba(52, 211, 153, 0.12); color: var(--success); }
 .budget-hint.lack { background: rgba(244, 63, 94, 0.12); color: var(--danger); }
 
-/* Main Workspace */
-.workspace {
-  position: relative;
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  overflow: hidden;
-}
-
-.canvas-wrap {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  touch-action: none;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.06) 0%, transparent 55%),
-    var(--bg);
-}
-
-canvas#treeCanvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Floating zoom controls */
-.zoom-controls {
-  position: absolute;
-  right: 12px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  z-index: 15;
-}
-
-.zoom-btn {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  border: 1px solid var(--border-strong);
-  background: rgba(18, 26, 43, 0.9);
-  backdrop-filter: blur(8px);
-  color: var(--text);
-  font-size: 18px;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+/* Workspace */
+.workspace { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; }
+.canvas-wrap { position: relative; flex: 1; min-width: 0; height: 100%; touch-action: none; background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.06) 0%, transparent 55%), var(--bg); }
+canvas#treeCanvas { display: block; width: 100%; height: 100%; }
+.zoom-controls { position: absolute; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; z-index: 15; }
+.zoom-btn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border-strong); background: rgba(18, 26, 43, 0.9); backdrop-filter: blur(8px); color: var(--text); font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .zoom-btn:active { transform: scale(0.94); }
+.legend-pill { position: absolute; left: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); background: rgba(18, 26, 43, 0.85); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; font-size: 12px; color: var(--text-dim); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; max-width: calc(100% - 72px); z-index: 10; pointer-events: none; }
+.legend-pill a { color: #94A3B8; text-decoration: underline; pointer-events: auto; }
 
-/* Legend */
-.legend-pill {
-  position: absolute;
-  left: 12px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  background: rgba(18, 26, 43, 0.85);
-  backdrop-filter: blur(8px);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 6px 10px;
-  font-size: 12px;
-  color: var(--text-dim);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  max-width: calc(100% - 72px);
-  z-index: 10;
-  pointer-events: none;
-}
-
-/* Node Detail Panel (Mobile bottom sheet / Desktop side panel) */
-.detail-panel {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 35;
-  background: var(--bg-elev);
-  border-top: 1px solid var(--border-strong);
-  border-radius: 18px 18px 0 0;
-  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.65);
-  transform: translateY(105%);
-  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-  max-height: 46vh;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-.detail-panel.open {
-  transform: translateY(0);
-}
-
-.detail-handle {
-  width: 36px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--border-strong);
-  margin: 8px auto 4px;
-  flex-shrink: 0;
-}
-
-.detail-scroll {
-  overflow-y: auto;
-  padding: 8px 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.detail-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.detail-badges {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 4px;
-}
-
-.badge {
-  font-size: 12px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(255,255,255,0.08);
-  color: var(--text-dim);
-}
-
-.detail-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 1.25;
-}
-.detail-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 12px;
-  object-fit: contain;
-  background: #16203a;
-  border: 1px solid var(--border);
-  flex-shrink: 0;
-}
-
-.detail-close {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text-dim);
-  font-size: 18px;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.detail-box {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 11px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.detail-desc {
-  margin: 0;
-  font-size: 15px;
-  color: var(--text);
-  white-space: pre-line;
-}
-
-.awaken-box {
-  background: rgba(251, 191, 36, 0.08);
-  border: 1px solid rgba(251, 191, 36, 0.25);
-  border-radius: 10px;
-  padding: 9px 11px;
-  font-size: 14px;
-}
-.awaken-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--gold);
-  margin-bottom: 2px;
-}
-
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.stat-cell {
-  background: var(--bg-input);
-  border-radius: 8px;
-  padding: 7px 9px;
-}
+/* Detail panel */
+.detail-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: var(--bg-elev); border-top: 1px solid var(--border-strong); border-radius: 18px 18px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.65); transform: translateY(105%); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 46vh; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
+.detail-panel.open { transform: translateY(0); }
+.detail-handle { width: 36px; height: 4px; border-radius: 999px; background: var(--border-strong); margin: 8px auto 4px; flex-shrink: 0; }
+.detail-scroll { overflow-y: auto; padding: 8px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.detail-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.badge { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--text-dim); }
+.detail-title { margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 1.25; }
+.detail-icon { width: 56px; height: 56px; border-radius: 12px; object-fit: contain; background: #16203a; border: 1px solid var(--border); flex-shrink: 0; }
+.detail-close { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-dim); font-size: 18px; cursor: pointer; flex-shrink: 0; }
+.detail-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
+.detail-desc { margin: 0; font-size: 15px; color: var(--text); }
+.awaken-box { background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.25); border-radius: 10px; padding: 9px 11px; font-size: 14px; }
+.awaken-label { font-size: 12px; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat-cell { background: var(--bg-input); border-radius: 8px; padding: 7px 9px; }
 .stat-k { font-size: 12px; color: var(--text-muted); }
 .stat-v { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text); }
+.prereq-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.prereq-chip { appearance: none; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-dim); font-size: 13px; padding: 5px 9px; border-radius: 8px; cursor: pointer; min-height: 36px; }
+.prereq-chip.met { border-color: rgba(52, 211, 153, 0.4); color: var(--success); }
+.rank-controls { display: flex; flex-direction: column; gap: 8px; }
+.rank-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rank-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.rank-btns .btn { padding: 6px 4px; min-height: 40px; font-family: var(--font-mono); }
+.cost-line { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-.prereq-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.prereq-chip {
-  appearance: none;
-  border: 1px solid var(--border);
-  background: var(--bg-input);
-  color: var(--text-dim);
-  font-size: 13px;
-  padding: 5px 9px;
-  border-radius: 8px;
-  cursor: pointer;
-  min-height: 36px;
-}
-.prereq-chip.met {
-  border-color: rgba(52, 211, 153, 0.4);
-  color: var(--success);
-}
-
-.rank-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.rank-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.rank-btns {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-}
-.rank-btns .btn {
-  padding: 6px 4px;
-  min-height: 40px;
-  font-family: var(--font-mono);
-}
-
-.cost-line {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--text-dim);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-/* Modal / Sheet */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(5, 8, 15, 0.72);
-  backdrop-filter: blur(4px);
-  z-index: 60;
-  display: none;
-  align-items: flex-end;
-  justify-content: center;
-}
+/* Modal / sheet */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.72); backdrop-filter: blur(4px); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
 .modal-backdrop.open { display: flex; }
-
-.modal-sheet {
-  width: 100%;
-  max-width: 560px;
-  max-height: 85vh;
-  background: var(--bg-elev);
-  border: 1px solid var(--border-strong);
-  border-radius: 18px 18px 0 0;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: env(safe-area-inset-bottom);
-  overflow: hidden;
-}
-
-.modal-head {
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.modal-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 18px;
-}
-.modal-body {
-  padding: 14px 16px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.field-group {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.field-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-dim);
-}
-.field-input {
-  width: 100%;
-  height: 42px;
-  background: var(--bg-input);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 15px;
-  padding: 0 12px;
-  outline: none;
-}
+.modal-sheet { width: 100%; max-width: 560px; max-height: 85vh; background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 18px 18px 0 0; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); overflow: hidden; }
+.modal-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-title { margin: 0; font-family: var(--font-display); font-size: 18px; }
+.modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.field-group { display: flex; flex-direction: column; gap: 5px; }
+.field-label { font-size: 12px; font-weight: 600; color: var(--text-dim); }
+.field-input { width: 100%; height: 42px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: var(--font-mono); font-size: 15px; padding: 0 12px; outline: none; }
 .field-input:focus { border-color: var(--core); }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; min-height: 48px; cursor: pointer; }
+.btn-row { display: flex; gap: 8px; margin-top: 4px; }
+.btn-row .btn { flex: 1; text-decoration: none; }
 
-.toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  min-height: 48px;
-  cursor: pointer;
-}
-
-/* Deck Picker Grid */
-.deck-slots {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
-}
-.deck-slot {
-  background: var(--bg-input);
-  border: 1px dashed var(--border-strong);
-  border-radius: 10px;
-  min-height: 54px;
-  padding: 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-.deck-slot.filled {
-  border-style: solid;
-  background: var(--bg-card);
-  color: var(--text);
-}
-.deck-slot-icon {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  object-fit: contain;
-  margin-bottom: 2px;
-}
-
-.dice-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-  gap: 7px;
-}
-.dice-pick-btn {
-  appearance: none;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 6px;
-  min-height: 48px;
-  color: var(--text);
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  text-align: center;
-}
-.dice-pick-btn.selected {
-  border-color: var(--gold);
-  background: rgba(251, 191, 36, 0.14);
-}
-.dice-pick-btn.unlocked {
-  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.45);
-}
-.dice-pick-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  object-fit: contain;
-}
+/* Deck picker */
+.deck-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.deck-slot { background: var(--bg-input); border: 1px dashed var(--border-strong); border-radius: 10px; min-height: 54px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 11px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.deck-slot.filled { border-style: solid; background: var(--bg-card); color: var(--text); }
+.deck-slot-icon { width: 24px; height: 24px; border-radius: 6px; object-fit: contain; margin-bottom: 2px; }
+.dice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 7px; }
+.dice-pick-btn { appearance: none; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; min-height: 48px; color: var(--text); font-family: var(--font-body); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; }
+.dice-pick-btn.selected { border-color: var(--gold); background: rgba(251, 191, 36, 0.14); }
+.dice-pick-btn.unlocked { box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.45); }
+.dice-pick-icon { width: 36px; height: 36px; border-radius: 8px; object-fit: contain; }
+.deck-preview { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); text-align: center; }
+.auto-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 6px; display: flex; gap: 10px; align-items: center; }
+.auto-box-main { flex: 1; min-width: 0; }
+.auto-box-title { font-size: 14px; font-weight: 700; }
+.auto-box-sub { font-size: 12px; color: var(--text-dim); }
+.auto-box-cost { font-size: 12px; color: #CBD5E1; margin-top: 2px; }
+.auto-sec { font-size: 12px; font-weight: 700; color: var(--gold); margin: 12px 0 2px; }
+.ok-txt { color: var(--success); font-weight: 700; }
+.lack-txt { color: var(--danger); }
 
 /* Toast */
-.toast {
-  position: fixed;
-  top: 70px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-10px);
-  background: rgba(23, 33, 54, 0.96);
-  border: 1px solid var(--border-strong);
-  color: var(--text);
-  padding: 9px 14px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  z-index: 80;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s, transform 0.2s;
-  max-width: 90vw;
-  text-align: center;
-}
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
+.toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%) translateY(-10px); background: rgba(23, 33, 54, 0.96); border: 1px solid var(--border-strong); color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; max-width: 90vw; text-align: center; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* Wide desktop layout */
 @media (min-width: 900px) {
-  .hud {
-    padding: 10px 20px;
-  }
-  .detail-panel {
-    position: static;
-    width: 360px;
-    max-height: none;
-    height: 100%;
-    border-top: none;
-    border-left: 1px solid var(--border);
-    border-radius: 0;
-    transform: none;
-    box-shadow: none;
-    display: none;
-  }
-  .detail-panel.open {
-    display: flex;
-  }
+  .hud { padding: 10px 20px; }
+  .detail-panel { position: static; width: 360px; max-height: none; height: 100%; border-top: none; border-left: 1px solid var(--border); border-radius: 0; transform: none; box-shadow: none; display: none; }
+  .detail-panel.open { display: flex; }
   .detail-handle { display: none; }
   .modal-backdrop { align-items: center; }
   .modal-sheet { border-radius: 18px; max-height: 80vh; }
@@ -800,7 +165,7 @@ canvas#treeCanvas {
 <div class="app">
   <header class="hud">
     <div class="hud-top">
-      <div class="res-bar" id="resBar">
+      <div class="res-bar">
         <div class="res-pill">
           <span class="res-dot" style="background: var(--gold)"></span>
           <span class="res-val" id="sumGold">0</span>
@@ -820,23 +185,24 @@ canvas#treeCanvas {
         </div>
       </div>
       <div class="hud-actions">
-        <button class="btn btn-sm search-trigger" id="btnOpenSearch" aria-label="검색">🔍</button>
-        <button class="btn btn-gold btn-sm" id="btnDeck">덱</button>
-        <button class="btn btn-sm" id="btnBudget">재화</button>
-        <button class="btn btn-sm" id="btnShare" aria-label="트리 공유" title="내 트리 공유 링크 복사">🔗</button>
-        <button class="btn btn-danger btn-sm" id="btnReset" aria-label="초기화">↺</button>
+        <button class="btn btn-sm search-trigger" id="btnOpenSearch" aria-label="검색" data-i18n-attr="aria-label:sim.search">🔍</button>
+        <button class="btn btn-gold btn-sm" id="btnDeck" data-i18n="sim.deck">덱</button>
+        <button class="btn btn-sm" id="btnBudget" data-i18n="sim.budget">재화</button>
+        <button class="btn btn-sm" id="btnShare" aria-label="트리 공유" title="내 트리 공유 링크 복사" data-i18n-attr="aria-label:sim.share;title:sim.shareTitle">🔗</button>
+        <button class="btn btn-danger btn-sm" id="btnReset" aria-label="초기화" data-i18n-attr="aria-label:sim.reset">↺</button>
       </div>
     </div>
 
     <div class="controls-row">
       <div class="branch-chips" id="branchChips">
-        <button class="chip active" data-branch="0" style="background:#E2E8F0">전체</button>
-        <button class="chip" data-branch="1"><span class="res-dot" style="background:var(--b1)"></span>자연</button>
-        <button class="chip" data-branch="5"><span class="res-dot" style="background:var(--b5)"></span>혼돈</button>
-        <button class="chip" data-branch="3"><span class="res-dot" style="background:var(--b3)"></span>마법</button>
-        <button class="chip" data-branch="2"><span class="res-dot" style="background:var(--b2)"></span>공학</button>
-        <button class="chip" data-branch="4"><span class="res-dot" style="background:var(--b4)"></span>질서</button>
+        <button class="chip active" data-b="0" style="background:#E2E8F0" data-i18n="branch.all">전체</button>
+        <button class="chip" data-b="1"><span class="res-dot" style="background:var(--b1)"></span><span data-i18n="branch.1">자연</span></button>
+        <button class="chip" data-b="5"><span class="res-dot" style="background:var(--b5)"></span><span data-i18n="branch.5">혼돈</span></button>
+        <button class="chip" data-b="3"><span class="res-dot" style="background:var(--b3)"></span><span data-i18n="branch.3">마법</span></button>
+        <button class="chip" data-b="2"><span class="res-dot" style="background:var(--b2)"></span><span data-i18n="branch.2">공학</span></button>
+        <button class="chip" data-b="4"><span class="res-dot" style="background:var(--b4)"></span><span data-i18n="branch.4">질서</span></button>
       </div>
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language"></div>
     </div>
   </header>
 
@@ -844,23 +210,23 @@ canvas#treeCanvas {
     <div class="canvas-wrap" id="canvasWrap">
       <canvas id="treeCanvas"></canvas>
       <div class="legend-pill">
-        <span>■ 주사위</span>
-        <span>◆ 룬</span>
-        <span>● 패시브</span>
-        <span><a href="./start.html" style="color:#94A3B8;text-decoration:underline;">👋 초보 가이드</a></span>
-        <span><a href="./guide.html" style="color:#94A3B8;text-decoration:underline;">가이드</a></span>
-        <span><a href="./dice/" style="color:#94A3B8;text-decoration:underline;">주사위 도감</a></span>
-        <span><a href="./decks.html" style="color:#94A3B8;text-decoration:underline;">추천덱</a></span>
-        <span><a href="./tips.html" style="color:#94A3B8;text-decoration:underline;">팁</a></span>
-        <span><a href="./updates.html" style="color:#94A3B8;text-decoration:underline;">업데이트</a></span>
-        <span><a href="./privacy.html" style="color:#94A3B8;text-decoration:underline;">개인정보</a></span>
-        <span><a href="./credits.html" style="color:#94A3B8;text-decoration:underline;">출처</a></span>
+        <span data-i18n="sim.legend.dice">■ 주사위</span>
+        <span data-i18n="sim.legend.rune">◆ 룬</span>
+        <span data-i18n="sim.legend.passive">● 패시브</span>
+        <span><a href="./start.html" data-i18n="sim.legend.start">👋 초보 가이드</a></span>
+        <span><a href="./guide.html" data-i18n="sim.legend.guide">가이드</a></span>
+        <span><a href="./dice/" data-i18n="sim.legend.diceIndex">주사위 도감</a></span>
+        <span><a href="./decks.html" data-i18n="sim.legend.decks">추천덱</a></span>
+        <span><a href="./tips.html" data-i18n="sim.legend.tips">팁</a></span>
+        <span><a href="./updates.html" data-i18n="sim.legend.updates">업데이트</a></span>
+        <span><a href="./privacy.html" data-i18n="sim.legend.privacy">개인정보</a></span>
+        <span><a href="./credits.html" data-i18n="sim.legend.credits">출처</a></span>
         <span id="verLabel" style="font-family:var(--font-mono); opacity:.8;">v1.2.4</span>
       </div>
       <div class="zoom-controls">
-        <button class="zoom-btn" id="btnZoomIn" aria-label="확대">+</button>
-        <button class="zoom-btn" id="btnZoomOut" aria-label="축소">−</button>
-        <button class="zoom-btn" id="btnCenter" aria-label="중앙으로">⌖</button>
+        <button class="zoom-btn" id="btnZoomIn" aria-label="확대" data-i18n-attr="aria-label:sim.zoomIn">+</button>
+        <button class="zoom-btn" id="btnZoomOut" aria-label="축소" data-i18n-attr="aria-label:sim.zoomOut">−</button>
+        <button class="zoom-btn" id="btnCenter" aria-label="중앙으로" data-i18n-attr="aria-label:sim.center">⌖</button>
       </div>
     </div>
 
@@ -875,11 +241,11 @@ canvas#treeCanvas {
 <div class="modal-backdrop" id="searchModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <h2 class="modal-title">🔍 주사위 · 노드 검색</h2>
+      <h2 class="modal-title" data-i18n="sim.search.title">🔍 주사위 · 노드 검색</h2>
       <button class="detail-close" data-close="searchModal">✕</button>
     </div>
     <div class="modal-body">
-      <input class="field-input" id="searchInput" type="search" placeholder="주사위 이름, 룬, 효과, 각성 검색 (예: 포식, 성장, 각성)" autocomplete="off">
+      <input class="field-input" id="searchInput" type="search" placeholder="이름·룬·효과·각성 검색 (예: 포식, 각성)" autocomplete="off" data-i18n-attr="placeholder:sim.search.ph">
       <div class="search-results-list" id="searchResults"></div>
     </div>
   </div>
@@ -889,36 +255,27 @@ canvas#treeCanvas {
 <div class="modal-backdrop" id="budgetModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <h2 class="modal-title">보유 재화 &amp; 특수 해금</h2>
+      <h2 class="modal-title" data-i18n="sim.budget.title">보유 재화 · 특수 해금</h2>
       <button class="detail-close" data-close="budgetModal">✕</button>
     </div>
     <div class="modal-body">
       <div class="field-group">
-        <label class="field-label" for="inputGold">보유 골드 (비워두면 부족량 미표시)</label>
-        <input class="field-input" id="inputGold" type="number" inputmode="numeric" placeholder="예: 150000">
+        <label class="field-label" for="inputGold" data-i18n="sim.budget.gold">보유 골드 (선택)</label>
+        <input class="field-input" id="inputGold" type="number" inputmode="numeric" placeholder="예: 150000" data-i18n-attr="placeholder:sim.budget.phGold">
       </div>
       <div class="field-group">
-        <label class="field-label" for="inputCore">보유 다이스 코어</label>
-        <input class="field-input" id="inputCore" type="number" inputmode="numeric" placeholder="예: 40">
+        <label class="field-label" for="inputCore" data-i18n="sim.budget.core">보유 다이스 코어 (선택)</label>
+        <input class="field-input" id="inputCore" type="number" inputmode="numeric" placeholder="예: 40" data-i18n-attr="placeholder:sim.budget.phCore">
       </div>
       <div class="field-group">
-        <span class="field-label">특수 해금 주사위 (재화 소모 없음 · 보유 시 체크)</span>
-        <label class="toggle-row">
-          <span>⚖️ 태극 주사위 (7일 임무 700점)</span>
-          <input type="checkbox" id="chk4008">
-        </label>
-        <label class="toggle-row">
-          <span>🌀 탐욕 주사위 (토벌 보상 2100)</span>
-          <input type="checkbox" id="chk5006">
-        </label>
-        <label class="toggle-row">
-          <span>🌀 공허 주사위 (아레나 패스 300)</span>
-          <input type="checkbox" id="chk5008">
-        </label>
+        <span class="field-label" data-i18n="sim.budget.special">특수 해금 주사위 (보유 시 체크)</span>
+        <label class="toggle-row"><span data-i18n="sim.budget.chk4008">⚖️ 태극 (7일 임무 700)</span><input type="checkbox" id="chk4008"></label>
+        <label class="toggle-row"><span data-i18n="sim.budget.chk5006">🌀 탐욕 (토벌 보상 2100)</span><input type="checkbox" id="chk5006"></label>
+        <label class="toggle-row"><span data-i18n="sim.budget.chk5008">🌀 공허 (아레나 패스 300)</span><input type="checkbox" id="chk5008"></label>
       </div>
-      <div style="display:flex; gap:8px; margin-top:4px;">
-        <button class="btn" id="btnSaveBudget" style="flex:1">저장</button>
-        <button class="btn btn-primary" id="btnOpenAuto" style="flex:2">✨ 자동 빌드 추천</button>
+      <div class="btn-row">
+        <button class="btn" id="btnSaveBudget" style="flex:1" data-i18n="sim.budget.save">저장</button>
+        <button class="btn btn-primary" id="btnOpenAuto" style="flex:2" data-i18n="sim.budget.auto">✨ 자동 빌드 추천</button>
       </div>
     </div>
   </div>
@@ -928,16 +285,16 @@ canvas#treeCanvas {
 <div class="modal-backdrop" id="deckModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <h2 class="modal-title">덱 빠른 경로 해금 (최대 5개)</h2>
+      <h2 class="modal-title" data-i18n="sim.deck.title">덱 해금 (최대 5개)</h2>
       <button class="detail-close" data-close="deckModal">✕</button>
     </div>
     <div class="modal-body">
       <div class="deck-slots" id="deckSlots"></div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn" id="btnClearDeck" style="flex:1">선택 비우기</button>
-        <button class="btn btn-primary" id="btnApplyDeck" style="flex:2">선택 덱 경로 일괄 해금</button>
+      <div class="btn-row">
+        <button class="btn" id="btnClearDeck" style="flex:1" data-i18n="sim.deck.clear">비우기</button>
+        <button class="btn btn-primary" id="btnApplyDeck" style="flex:2" data-i18n="sim.deck.apply">선택 덱 일괄 해금</button>
       </div>
-      <div id="deckCostPreview" style="font-family:var(--font-mono); font-size:12px; color:var(--text-dim); text-align:center;"></div>
+      <div id="deckCostPreview" class="deck-preview"></div>
       <div class="dice-grid" id="diceGrid"></div>
     </div>
   </div>
@@ -947,15 +304,15 @@ canvas#treeCanvas {
 <div class="modal-backdrop" id="resetModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <h2 class="modal-title">트리 초기화</h2>
+      <h2 class="modal-title" data-i18n="sim.reset.title">트리 초기화</h2>
       <button class="detail-close" data-close="resetModal">✕</button>
     </div>
     <div class="modal-body">
-      <p style="margin:0; color:var(--text-dim);">기본 지급 주사위(불·바람·얼음·철갑·전기)와 보유 체크한 특수 주사위를 제외한 모든 해금과 레벨을 초기화할까요?</p>
+      <p style="margin:0; color:var(--text-dim);" data-i18n="sim.reset.desc">기본 주사위 5종·체크한 특수 주사위 외의 해금과 랭크를 모두 지웁니다.</p>
       <p id="resetSummary" style="margin:4px 0 0; font-size:13px; color:var(--gold);"></p>
-      <div style="display:flex; gap:8px; margin-top:6px;">
-        <button class="btn" data-close="resetModal" style="flex:1">취소</button>
-        <button class="btn btn-danger" id="btnConfirmReset" style="flex:1">초기화하기</button>
+      <div class="btn-row">
+        <button class="btn" data-close="resetModal" style="flex:1" data-i18n="sim.reset.cancel">취소</button>
+        <button class="btn btn-danger" id="btnConfirmReset" style="flex:1" data-i18n="sim.reset.confirm">초기화</button>
       </div>
     </div>
   </div>
@@ -967,19 +324,19 @@ canvas#treeCanvas {
 <div class="modal-backdrop" id="welcomeModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <h2 class="modal-title">👋 처음 오셨나요?</h2>
+      <h2 class="modal-title" data-i18n="sim.welcome.title">👋 처음 오셨나요?</h2>
       <button class="detail-close" data-close="welcomeModal">✕</button>
     </div>
     <div class="modal-body">
-      <p style="margin:0 0 8px; font-size:14px;">이 화면은 <b>랜덤다이스2 다이스트리 시뮬레이터</b>예요. 258개 노드 중 내가 찍은 것만 계산해서 보여 줘요.</p>
+      <p style="margin:0 0 8px; font-size:14px;" data-i18n="sim.welcome.intro">랜덤다이스2 다이스트리 시뮬레이터 — 내 트리 기준으로 계산합니다.</p>
       <ul style="margin:0 0 10px; padding-left:18px; font-size:14px; color:var(--text-dim);">
-        <li>노드를 탭하면 선행 경로와 필요한 골드·코어를 계산해요.</li>
-        <li>상단 ‘재화’에 보유 재화를 넣으면 부족한 양과 다음 추천을 알려 줘요.</li>
-        <li>처음이시면 3분짜리 초보 가이드부터 보세요.</li>
+        <li data-i18n="sim.welcome.b1">노드 탭 → 선행 경로·골드·코어 계산</li>
+        <li data-i18n="sim.welcome.b2">재화 입력 → 부족량·다음 추천</li>
+        <li data-i18n="sim.welcome.b3">처음이면 3분 초보 가이드</li>
       </ul>
-      <div style="display:flex; gap:8px;">
-        <button class="btn" id="btnWelcomeClose" data-close="welcomeModal" style="flex:1">그냥 둘러보기</button>
-        <a class="btn btn-primary" id="btnWelcomeGuide" href="./start.html" style="flex:2; text-decoration:none;">초보 가이드 보기 →</a>
+      <div class="btn-row">
+        <button class="btn" id="btnWelcomeClose" data-close="welcomeModal" style="flex:1" data-i18n="sim.welcome.skip">둘러보기</button>
+        <a class="btn btn-primary" id="btnWelcomeGuide" href="./start.html" style="flex:2" data-i18n="sim.welcome.guide">초보 가이드 →</a>
       </div>
     </div>
   </div>
@@ -989,87 +346,70 @@ canvas#treeCanvas {
 <div class="modal-backdrop" id="autoModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <h2 class="modal-title">✨ 내 재화로 뭐 찍을까?</h2>
+      <h2 class="modal-title" data-i18n="sim.auto.title">✨ 내 재화로 뭐 찍을까?</h2>
       <button class="detail-close" data-close="autoModal">✕</button>
     </div>
     <div class="modal-body">
-      <div id="autoSummary" style="font-size:12px; color:var(--text-dim); margin-bottom:4px;"></div>
+      <div id="autoSummary" style="font-size:12px; color:var(--text-dim);"></div>
       <div id="autoResults"></div>
     </div>
   </div>
 </div>
 
+<script src="i18n-data.js"></script>
 <script src="data.js"></script>
+<script src="i18n.js"></script>
 <script>
 (function() {
   const DATA = window.RD2_DATA;
   const NODES = DATA.nodes;
   const EDGES = DATA.edges;
-  const NODE_MAP = new Map();
-  NODES.forEach(n => NODE_MAP.set(n.id, n));
+  const NODE_MAP = new Map(NODES.map(n => [n.id, n]));
 
-  const BRANCH_INFO = {
-    1: { name: '자연', color: '#34D399' },
-    2: { name: '공학', color: '#F59E0B' },
-    3: { name: '마법', color: '#A78BFA' },
-    4: { name: '질서', color: '#38BDF8' },
-    5: { name: '혼돈', color: '#F43F5E' }
-  };
+  const I = window.RD2I18N;
+  const t = I.t;
+  const nodeText = I.nodeText;
+  const branchName = I.branchName;
 
-  const TYPE_LABEL = {
-    DICE: '주사위',
-    DICE_RUNE: '룬',
-    PLAYER_PASSIVE: '패시브',
-    PERK: '특전'
-  };
+  const BRANCH_COLOR = { 1: '#34D399', 2: '#F59E0B', 3: '#A78BFA', 4: '#38BDF8', 5: '#F43F5E' };
+  const SPECIAL_KEYS = new Set(['CORE_SOLAR', 'CORE_GEAR_SECOND', 'CORE_EXTREME', 'CORE_TRANSMUTE', 'CORE_PANIC']);
+  const SPECIAL_IDS = ['4008', '5006', '5008'];
 
-  const SPECIAL_RES_LABEL = {
-    CORE_SOLAR: '태양 코어',
-    CORE_GEAR_SECOND: '기어세컨드 코어',
-    CORE_EXTREME: '극한 코어',
-    CORE_TRANSMUTE: '연성 코어',
-    CORE_PANIC: '대공황 코어'
-  };
-
-  // Persistent state keys
   const KEY_RANKS = 'rd2_ranks';
   const KEY_BUDGET = 'rd2_budget';
   const KEY_SPECIAL = 'rd2_special';
+  const KEY_WELCOME = 'rd2_welcome_seen';
 
   let ranks = {};
   let budget = { gold: '', core: '' };
   let specialOwned = { '4008': false, '5006': false, '5008': false };
 
+  function loadJSON(key, fallback) {
+    try { const raw = localStorage.getItem(key); return raw ? Object.assign(fallback, JSON.parse(raw) || {}) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function saveJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+  function saveRanks() { saveJSON(KEY_RANKS, ranks); }
+  function saveBudget() { saveJSON(KEY_BUDGET, budget); }
+  function saveSpecial() { saveJSON(KEY_SPECIAL, specialOwned); }
+
   function loadState() {
-    try {
-      const r = localStorage.getItem(KEY_RANKS);
-      if (r) ranks = JSON.parse(r) || {};
-    } catch {}
-    try {
-      const b = localStorage.getItem(KEY_BUDGET);
-      if (b) budget = Object.assign({ gold: '', core: '' }, JSON.parse(b) || {});
-    } catch {}
-    try {
-      const s = localStorage.getItem(KEY_SPECIAL);
-      if (s) specialOwned = Object.assign({ '4008': false, '5006': false, '5008': false }, JSON.parse(s) || {});
-    } catch {}
-    // Ensure base dice are always rank 1
-    NODES.forEach(n => {
-      if (n.base) ranks[n.id] = 1;
-    });
+    ranks = loadJSON(KEY_RANKS, {});
+    budget = loadJSON(KEY_BUDGET, { gold: '', core: '' });
+    specialOwned = loadJSON(KEY_SPECIAL, { '4008': false, '5006': false, '5008': false });
+    NODES.forEach(n => { if (n.base) ranks[n.id] = 1; });
   }
-
-  function saveRanks() {
-    try { localStorage.setItem(KEY_RANKS, JSON.stringify(ranks)); } catch {}
-  }
-  function saveBudget() {
-    try { localStorage.setItem(KEY_BUDGET, JSON.stringify(budget)); } catch {}
-  }
-  function saveSpecial() {
-    try { localStorage.setItem(KEY_SPECIAL, JSON.stringify(specialOwned)); } catch {}
-  }
-
   loadState();
+
+  function typeLabel(tp) { return t('type.' + tp); }
+  function specialLabel(cr) { return SPECIAL_KEYS.has(cr) ? t('special.' + cr) : t('unit.core'); }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // allow only <u>/<br> rich text; newlines → <br>
+  function rich(s) {
+    return esc(s).replace(/&lt;(\/?)(u|br)\s*\/?&gt;/gi, (m, close, tag) =>
+      tag.toLowerCase() === 'br' ? '<br>' : `<${close}${tag}>`).replace(/\n/g, '<br>');
+  }
+  function formatNum(num) { return Number(num || 0).toLocaleString('en-US'); }
 
   function getRank(id) {
     const n = NODE_MAP.get(id);
@@ -1078,12 +418,8 @@ canvas#treeCanvas {
     if (n.free && specialOwned[id]) return 1;
     return ranks[id] || 0;
   }
+  function isUnlocked(id) { return getRank(id) > 0; }
 
-  function isUnlocked(id) {
-    return getRank(id) > 0;
-  }
-
-  // Cost calculation for a node from rank 0 to targetRank
   function getNodeCost(n, targetRank) {
     if (targetRank <= 0 || n.base || n.free) return { gold: 0, core: 0, special: {} };
     let gold = 0, core = 0;
@@ -1091,10 +427,9 @@ canvas#treeCanvas {
     const gc = n.gc || [];
     const cc = n.cc || [];
     if (gc.length === 0 && cc.length === 0) {
-      // Single-rank node
       gold = n.ug || 0;
       if (n.cr === 'NODE_STONE') core = n.ucore || 0;
-      else if (n.ucore > 0) special[n.cr] = (special[n.cr] || 0) + n.ucore;
+      else if (n.ucore > 0) special[n.cr] = n.ucore;
     } else {
       for (let i = 0; i < Math.min(targetRank, n.mr); i++) {
         gold += (gc[i] || 0);
@@ -1116,83 +451,50 @@ canvas#treeCanvas {
         const c = getNodeCost(n, r);
         gold += c.gold;
         core += c.core;
-        for (const [k, v] of Object.entries(c.special)) {
-          special[k] = (special[k] || 0) + v;
-        }
+        for (const [k, v] of Object.entries(c.special)) special[k] = (special[k] || 0) + v;
       }
     });
     return { gold, core, special, count };
   }
 
-  // Check if a node's immediate prerequisites are met
   function arePrereqsMet(id, testRanks) {
     const n = NODE_MAP.get(id);
     if (!n) return false;
     if (n.base) return true;
     const getR = nid => testRanks ? (NODE_MAP.get(nid).base ? 1 : (NODE_MAP.get(nid).free && specialOwned[nid] ? 1 : (testRanks[nid] || 0))) : getRank(nid);
-    for (const pid of n.in) {
-      if (getR(pid) <= 0) return false;
-    }
-    if (n.rr && n.rr.length) {
-      for (const req of n.rr) {
-        if (getR(req.node_id) < req.rank) return false;
-      }
-    }
+    for (const pid of n.in) if (getR(pid) <= 0) return false;
+    for (const req of n.rr || []) if (getR(req.node_id) < req.rank) return false;
     return true;
   }
 
-  // Compute all ancestors needed to unlock targetIds (with rank requirements)
+  // All ancestors needed to unlock targetIds, with rank requirements
   function computeUnlockPlan(targetIds) {
     const plan = Object.assign({}, ranks);
-    const needed = new Map(); // id -> minRank
+    const needed = new Map();
     const queue = [];
-
     function requestNode(id, minRank) {
-      const prev = needed.get(id) || 0;
-      if (minRank > prev) {
-        needed.set(id, minRank);
-        queue.push(id);
-      }
+      if (minRank > (needed.get(id) || 0)) { needed.set(id, minRank); queue.push(id); }
     }
-
     targetIds.forEach(id => requestNode(id, 1));
-
     while (queue.length > 0) {
-      const cur = queue.shift();
-      const n = NODE_MAP.get(cur);
+      const n = NODE_MAP.get(queue.shift());
       if (!n) continue;
-      for (const pid of n.in) {
-        requestNode(pid, 1);
-      }
-      if (n.rr && n.rr.length) {
-        for (const req of n.rr) {
-          requestNode(req.node_id, req.rank);
-        }
-      }
+      for (const pid of n.in) requestNode(pid, 1);
+      for (const req of n.rr || []) requestNode(req.node_id, req.rank);
     }
-
     const blockedSpecial = [];
     for (const [id, minR] of needed.entries()) {
       const n = NODE_MAP.get(id);
-      if (n.free && !n.base && !specialOwned[id]) {
-        blockedSpecial.push(n.name);
-      }
-      if (!n.base && !n.free) {
-        plan[id] = Math.max(plan[id] || 0, minR);
-      }
+      if (n.free && !n.base && !specialOwned[id]) blockedSpecial.push(id);
+      if (!n.base && !n.free) plan[id] = Math.max(plan[id] || 0, minR);
     }
-
     const before = getTotalResources(ranks);
     const after = getTotalResources(plan);
-    return {
-      plan,
-      addedGold: after.gold - before.gold,
-      addedCore: after.core - before.core,
-      blockedSpecial
-    };
+    return { plan, addedGold: after.gold - before.gold, addedCore: after.core - before.core, blockedSpecial };
   }
+  function blockedNames(ids) { return ids.map(id => nodeText(NODE_MAP.get(id)).name); }
 
-  // Find all downstream nodes that depend on id
+  // Downstream nodes that depend on id (currently unlocked)
   function getDependents(id) {
     const visited = new Set();
     const queue = [id];
@@ -1201,16 +503,11 @@ canvas#treeCanvas {
       const n = NODE_MAP.get(cur);
       if (!n) continue;
       for (const nid of n.next) {
-        if (!visited.has(nid) && isUnlocked(nid)) {
-          visited.add(nid);
-          queue.push(nid);
-        }
+        if (!visited.has(nid) && isUnlocked(nid)) { visited.add(nid); queue.push(nid); }
       }
-      // Also check rank_requirements dependents
       NODES.forEach(other => {
         if (other.rr && other.rr.some(r => r.node_id === cur) && isUnlocked(other.id) && !visited.has(other.id)) {
-          visited.add(other.id);
-          queue.push(other.id);
+          visited.add(other.id); queue.push(other.id);
         }
       });
     }
@@ -1225,11 +522,6 @@ canvas#treeCanvas {
     el._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
-  function formatNum(num) {
-    return Number(num || 0).toLocaleString('ko-KR');
-  }
-
-  // 보유 재화(설정한 경우)로 이 해금이 가능한지 안내
   function budgetHint(addGold, addCore) {
     const hasG = budget.gold !== '' && !isNaN(Number(budget.gold));
     const hasC = budget.core !== '' && !isNaN(Number(budget.core));
@@ -1237,13 +529,20 @@ canvas#treeCanvas {
     const cur = getTotalResources();
     const lack = [];
     let remainG = null, remainC = null;
-    if (hasG) { remainG = Number(budget.gold) - cur.gold - addGold; if (remainG < 0) lack.push(`골드 ${formatNum(-remainG)}`); }
-    if (hasC) { remainC = Number(budget.core) - cur.core - addCore; if (remainC < 0) lack.push(`코어 ${formatNum(-remainC)}`); }
-    if (lack.length) return `<div class="budget-hint lack">보유 재화로 ${lack.join(' · ')} 부족</div>`;
+    if (hasG) { remainG = Number(budget.gold) - cur.gold - addGold; if (remainG < 0) lack.push(`${t('unit.gold')} ${formatNum(-remainG)}`); }
+    if (hasC) { remainC = Number(budget.core) - cur.core - addCore; if (remainC < 0) lack.push(`${t('unit.core')} ${formatNum(-remainC)}`); }
+    if (lack.length) return `<div class="budget-hint lack">${esc(t('sim.hint.lack', { lack: lack.join(' · ') }))}</div>`;
     const parts = [];
-    if (remainG !== null) parts.push(`골드 ${formatNum(remainG)}`);
-    if (remainC !== null) parts.push(`코어 ${formatNum(remainC)}`);
-    return `<div class="budget-hint ok">✓ 보유 재화로 해금 가능 (남음 ${parts.join(' · ')})</div>`;
+    if (remainG !== null) parts.push(`${t('unit.gold')} ${formatNum(remainG)}`);
+    if (remainC !== null) parts.push(`${t('unit.core')} ${formatNum(remainC)}`);
+    return `<div class="budget-hint ok">${esc(t('sim.hint.ok', { parts: parts.join(' · ') }))}</div>`;
+  }
+
+  function updateDocMeta() {
+    const ver = DATA.version;
+    document.title = t('sim.pageTitle', { ver });
+    const md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', t('sim.pageDesc', { ver, n: NODES.length }));
   }
 
   function updateHUD() {
@@ -1254,33 +553,23 @@ canvas#treeCanvas {
 
     const spSum = Object.values(res.special).reduce((a, b) => a + b, 0);
     const spPill = document.getElementById('specialCorePill');
-    if (spSum > 0) {
-      spPill.style.display = 'inline-flex';
-      document.getElementById('sumSpecialCore').textContent = formatNum(spSum);
-    } else {
-      spPill.style.display = 'none';
-    }
+    spPill.style.display = spSum > 0 ? 'inline-flex' : 'none';
+    if (spSum > 0) document.getElementById('sumSpecialCore').textContent = formatNum(spSum);
 
-    const diffGoldEl = document.getElementById('diffGold');
-    if (budget.gold !== '' && !isNaN(Number(budget.gold))) {
-      const d = Number(budget.gold) - res.gold;
-      diffGoldEl.textContent = d >= 0 ? `(+${formatNum(d)})` : `(${formatNum(d)})`;
-      diffGoldEl.className = 'res-diff ' + (d >= 0 ? 'ok' : 'lack');
-    } else {
-      diffGoldEl.textContent = '';
-    }
-
-    const diffCoreEl = document.getElementById('diffCore');
-    if (budget.core !== '' && !isNaN(Number(budget.core))) {
-      const d = Number(budget.core) - res.core;
-      diffCoreEl.textContent = d >= 0 ? `(+${formatNum(d)})` : `(${formatNum(d)})`;
-      diffCoreEl.className = 'res-diff ' + (d >= 0 ? 'ok' : 'lack');
-    } else {
-      diffCoreEl.textContent = '';
-    }
+    [['diffGold', 'gold', res.gold], ['diffCore', 'core', res.core]].forEach(([elId, key, used]) => {
+      const el = document.getElementById(elId);
+      const v = budget[key];
+      if (v !== '' && !isNaN(Number(v))) {
+        const d = Number(v) - used;
+        el.textContent = d >= 0 ? `(+${formatNum(d)})` : `(${formatNum(d)})`;
+        el.className = 'res-diff ' + (d >= 0 ? 'ok' : 'lack');
+      } else {
+        el.textContent = '';
+      }
+    });
   }
 
-  // Canvas & Camera
+  // Canvas & camera
   const canvasWrap = document.getElementById('canvasWrap');
   const canvas = document.getElementById('treeCanvas');
   const ctx = canvas.getContext('2d');
@@ -1289,7 +578,6 @@ canvas#treeCanvas {
   let activeBranch = 0;
   let selectedId = null;
 
-  // Dice icons (rd2-wiki icon set, one per DICE node)
   const ICONS = {};
   let iconRedrawQueued = false;
   function queueIconRedraw() {
@@ -1309,7 +597,6 @@ canvas#treeCanvas {
     return im && im.complete && im.naturalWidth ? im : null;
   }
 
-  // Compute ancestor set & edges for selected node path highlight
   function getAncestorPath(targetId) {
     const nodeSet = new Set();
     const edgeSet = new Set();
@@ -1320,22 +607,12 @@ canvas#treeCanvas {
       const cur = q.shift();
       const n = NODE_MAP.get(cur);
       if (!n) continue;
-      for (const pid of n.in) {
+      const add = pid => {
         edgeSet.add(pid + '->' + cur);
-        if (!nodeSet.has(pid)) {
-          nodeSet.add(pid);
-          q.push(pid);
-        }
-      }
-      if (n.rr) {
-        for (const req of n.rr) {
-          edgeSet.add(req.node_id + '->' + cur);
-          if (!nodeSet.has(req.node_id)) {
-            nodeSet.add(req.node_id);
-            q.push(req.node_id);
-          }
-        }
-      }
+        if (!nodeSet.has(pid)) { nodeSet.add(pid); q.push(pid); }
+      };
+      n.in.forEach(add);
+      (n.rr || []).forEach(req => add(req.node_id));
     }
     return { nodeSet, edgeSet };
   }
@@ -1348,30 +625,16 @@ canvas#treeCanvas {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     draw();
   }
-
   function worldToScreen(wx, wy) {
     const rect = canvasWrap.getBoundingClientRect();
-    return {
-      x: rect.width / 2 + (wx - cam.x) * cam.scale,
-      y: rect.height / 2 + (-wy - cam.y) * cam.scale
-    };
-  }
-
-  function screenToWorld(sx, sy) {
-    const rect = canvasWrap.getBoundingClientRect();
-    return {
-      x: cam.x + (sx - rect.width / 2) / cam.scale,
-      y: -(cam.y + (sy - rect.height / 2) / cam.scale)
-    };
+    return { x: rect.width / 2 + (wx - cam.x) * cam.scale, y: rect.height / 2 + (-wy - cam.y) * cam.scale };
   }
 
   function draw() {
     const rect = canvasWrap.getBoundingClientRect();
-    const w = rect.width;
-    const h = rect.height;
+    const w = rect.width, h = rect.height;
     ctx.clearRect(0, 0, w, h);
 
-    // Subtle grid
     const step = 600 * cam.scale;
     if (step > 24) {
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
@@ -1379,16 +642,11 @@ canvas#treeCanvas {
       const cx = (w / 2 - cam.x * cam.scale) % step;
       const cy = (h / 2 - cam.y * cam.scale) % step;
       ctx.beginPath();
-      for (let gx = cx; gx < w; gx += step) {
-        ctx.moveTo(gx, 0); ctx.lineTo(gx, h);
-      }
-      for (let gy = cy; gy < h; gy += step) {
-        ctx.moveTo(0, gy); ctx.lineTo(w, gy);
-      }
+      for (let gx = cx; gx < w; gx += step) { ctx.moveTo(gx, 0); ctx.lineTo(gx, h); }
+      for (let gy = cy; gy < h; gy += step) { ctx.moveTo(0, gy); ctx.lineTo(w, gy); }
       ctx.stroke();
     }
 
-    // Center CORE emblem
     const cPos = worldToScreen(0, 0);
     const coreR = Math.max(14, 150 * cam.scale);
     ctx.save();
@@ -1410,22 +668,17 @@ canvas#treeCanvas {
 
     const pathInfo = getAncestorPath(selectedId);
 
-    // Draw Edges
     EDGES.forEach(e => {
-      const a = NODE_MAP.get(e.from);
-      const b = NODE_MAP.get(e.to);
+      const a = NODE_MAP.get(e.from), b = NODE_MAP.get(e.to);
       if (!a || !b) return;
-      const pa = worldToScreen(a.x, a.y);
-      const pb = worldToScreen(b.x, b.y);
-      // Viewport culling
+      const pa = worldToScreen(a.x, a.y), pb = worldToScreen(b.x, b.y);
       if (Math.max(pa.x, pb.x) < -50 || Math.min(pa.x, pb.x) > w + 50 ||
           Math.max(pa.y, pb.y) < -50 || Math.min(pa.y, pb.y) > h + 50) return;
 
-      const ua = isUnlocked(a.id);
-      const ub = isUnlocked(b.id);
+      const ua = isUnlocked(a.id), ub = isUnlocked(b.id);
       const onPath = pathInfo.edgeSet.has(e.from + '->' + e.to);
       const dimmed = !onPath && activeBranch !== 0 && a.b !== activeBranch && b.b !== activeBranch;
-      const bColor = BRANCH_INFO[b.b].color;
+      const bColor = BRANCH_COLOR[b.b] || '#94A3B8';
 
       ctx.save();
       ctx.beginPath();
@@ -1454,7 +707,6 @@ canvas#treeCanvas {
       ctx.restore();
     });
 
-    // Draw Nodes
     NODES.forEach(n => {
       const p = worldToScreen(n.x, n.y);
       if (p.x < -80 || p.x > w + 80 || p.y < -80 || p.y > h + 80) return;
@@ -1464,7 +716,7 @@ canvas#treeCanvas {
       const isSel = selectedId === n.id;
       const onPath = pathInfo.nodeSet.has(n.id);
       const dimmed = !onPath && activeBranch !== 0 && n.b !== activeBranch;
-      const bColor = BRANCH_INFO[n.b].color;
+      const bColor = BRANCH_COLOR[n.b] || '#94A3B8';
       const baseSize = n.t === 'DICE' ? 115 : (n.big || n.t === 'PERK' ? 105 : 78);
       const sz = Math.max(7, baseSize * cam.scale);
 
@@ -1481,17 +733,12 @@ canvas#treeCanvas {
         ctx.stroke();
       }
 
-      // Shape by node type
       ctx.beginPath();
       if (n.t === 'DICE') {
-        const rad = sz * 0.28;
-        ctx.roundRect(p.x - sz, p.y - sz, sz * 2, sz * 2, rad);
+        ctx.roundRect(p.x - sz, p.y - sz, sz * 2, sz * 2, sz * 0.28);
       } else if (n.t === 'DICE_RUNE' || n.t === 'PERK') {
         const d = sz * 1.15;
-        ctx.moveTo(p.x, p.y - d);
-        ctx.lineTo(p.x + d, p.y);
-        ctx.lineTo(p.x, p.y + d);
-        ctx.lineTo(p.x - d, p.y);
+        ctx.moveTo(p.x, p.y - d); ctx.lineTo(p.x + d, p.y); ctx.lineTo(p.x, p.y + d); ctx.lineTo(p.x - d, p.y);
         ctx.closePath();
       } else {
         ctx.arc(p.x, p.y, sz * 0.9, 0, Math.PI * 2);
@@ -1511,7 +758,6 @@ canvas#treeCanvas {
         ctx.stroke();
       }
 
-      // Dice artwork for DICE nodes once they are big enough to read
       let drewIcon = false;
       if (n.t === 'DICE' && sz >= 13) {
         const im = iconImg(n.id);
@@ -1527,27 +773,25 @@ canvas#treeCanvas {
         }
       }
 
-      // Labels with outline for high readability
       const showLabel = onPath || cam.scale >= 0.13 || (n.t === 'DICE' && cam.scale >= 0.08);
       if (showLabel) {
+        const name = nodeText(n).name || '';
         const fs = Math.max(11, Math.min(14, (n.t === 'DICE' ? 58 : 48) * cam.scale));
         ctx.font = `700 ${fs}px Pretendard, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const label = n.name.slice(0, 8);
         if (n.t === 'DICE' && unlocked && !drewIcon) {
           ctx.fillStyle = '#0B101B';
-          ctx.fillText(n.name.slice(0, 5), p.x, p.y);
+          ctx.fillText(name.slice(0, 5), p.x, p.y);
         } else {
           ctx.lineWidth = 3;
           ctx.strokeStyle = 'rgba(11, 16, 27, 0.92)';
-          ctx.strokeText(label, p.x, p.y + sz + fs * 0.9);
+          ctx.strokeText(name.slice(0, 8), p.x, p.y + sz + fs * 0.9);
           ctx.fillStyle = onPath ? '#FDE68A' : (unlocked ? '#F1F5F9' : '#CBD5E1');
-          ctx.fillText(label, p.x, p.y + sz + fs * 0.9);
+          ctx.fillText(name.slice(0, 8), p.x, p.y + sz + fs * 0.9);
         }
       }
 
-      // Rank badge for multi-rank nodes
       if (unlocked && n.mr > 1 && cam.scale >= 0.11) {
         const bf = Math.max(8, Math.min(11, 44 * cam.scale));
         ctx.font = `700 ${bf}px JetBrains Mono, monospace`;
@@ -1556,16 +800,13 @@ canvas#treeCanvas {
         ctx.fillStyle = bColor;
         ctx.fillText(`${r}`, p.x, p.y);
       }
-
       ctx.restore();
     });
   }
 
-  // Pan & Zoom Interaction
-  let pointers = new Map();
-  let dragStart = null;
-  let moved = false;
-  let lastPinchDist = 0;
+  // Pan & zoom
+  const pointers = new Map();
+  let dragStart = null, moved = false, lastPinchDist = 0;
 
   canvasWrap.addEventListener('pointerdown', e => {
     canvasWrap.setPointerCapture(e.pointerId);
@@ -1578,13 +819,11 @@ canvas#treeCanvas {
       lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
     }
   });
-
   canvasWrap.addEventListener('pointermove', e => {
     if (!pointers.has(e.pointerId)) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1 && dragStart) {
-      const dx = e.clientX - dragStart.x;
-      const dy = e.clientY - dragStart.y;
+      const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
       if (Math.hypot(dx, dy) > 5) moved = true;
       cam.x = dragStart.camX - dx / cam.scale;
       cam.y = dragStart.camY - dy / cam.scale;
@@ -1593,55 +832,38 @@ canvas#treeCanvas {
       moved = true;
       const pts = Array.from(pointers.values());
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      if (lastPinchDist > 0) {
-        const factor = dist / lastPinchDist;
-        cam.scale = Math.max(0.05, Math.min(0.65, cam.scale * factor));
-        draw();
-      }
+      if (lastPinchDist > 0) cam.scale = Math.max(0.05, Math.min(0.65, cam.scale * dist / lastPinchDist));
       lastPinchDist = dist;
+      draw();
     }
   });
-
   canvasWrap.addEventListener('pointerup', e => {
     pointers.delete(e.pointerId);
     if (pointers.size === 0 && !moved) {
       const rect = canvasWrap.getBoundingClientRect();
-      const sx = e.clientX - rect.left;
-      const sy = e.clientY - rect.top;
-      hitTest(sx, sy);
+      hitTest(e.clientX - rect.left, e.clientY - rect.top);
     }
     if (pointers.size < 2) lastPinchDist = 0;
   });
-
   canvasWrap.addEventListener('pointercancel', e => {
     pointers.delete(e.pointerId);
     lastPinchDist = 0;
   });
-
   canvasWrap.addEventListener('wheel', e => {
     e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.12 : 0.89;
-    cam.scale = Math.max(0.05, Math.min(0.65, cam.scale * factor));
+    cam.scale = Math.max(0.05, Math.min(0.65, cam.scale * (e.deltaY < 0 ? 1.12 : 0.89)));
     draw();
   }, { passive: false });
 
   function hitTest(sx, sy) {
-    let best = null;
-    let bestDist = Infinity;
+    let best = null, bestDist = Infinity;
     NODES.forEach(n => {
       const p = worldToScreen(n.x, n.y);
       const d = Math.hypot(sx - p.x, sy - p.y);
       const hitR = Math.max(22, (n.t === 'DICE' ? 130 : 100) * cam.scale);
-      if (d <= hitR && d < bestDist) {
-        best = n;
-        bestDist = d;
-      }
+      if (d <= hitR && d < bestDist) { best = n; bestDist = d; }
     });
-    if (best) {
-      selectNode(best.id);
-    } else {
-      closeDetail();
-    }
+    if (best) selectNode(best.id); else closeDetail();
   }
 
   function focusNode(id, zoomMin = 0.22) {
@@ -1649,31 +871,33 @@ canvas#treeCanvas {
     if (!n) return;
     if (cam.scale < zoomMin) cam.scale = zoomMin;
     cam.x = n.x;
-    // On mobile, offset camera down so node appears above the bottom sheet
     const isMobile = window.innerWidth < 900;
-    const offsetWorld = isMobile ? (window.innerHeight * 0.18) / cam.scale : 0;
-    cam.y = -n.y + offsetWorld;
+    cam.y = -n.y + (isMobile ? (window.innerHeight * 0.18) / cam.scale : 0);
     selectNode(id);
   }
-
   function selectNode(id) {
     selectedId = id;
     renderDetail();
     document.getElementById('detailPanel').classList.add('open');
     draw();
   }
-
   function closeDetail() {
     selectedId = null;
     document.getElementById('detailPanel').classList.remove('open');
     draw();
   }
 
+  function prereqChip(nid, label) {
+    const met = isUnlocked(nid);
+    return `<button class="prereq-chip ${met ? 'met' : ''}" data-jump="${nid}">${met ? '✓ ' : ''}${esc(label)}</button>`;
+  }
+
   function renderDetail() {
     if (!selectedId) return;
     const n = NODE_MAP.get(selectedId);
     if (!n) return;
-    const bInfo = BRANCH_INFO[n.b];
+    const nt = nodeText(n);
+    const bColor = BRANCH_COLOR[n.b] || '#94A3B8';
     const r = getRank(n.id);
     const unlocked = r > 0;
     const prereqsMet = arePrereqsMet(n.id);
@@ -1683,110 +907,83 @@ canvas#treeCanvas {
 
     let html = `
       <div class="detail-header">
-        ${n.t === 'DICE' ? `<img class="detail-icon" src="icons/${n.id}.png" alt="${n.name} 주사위" width="56" height="56" loading="lazy">` : ''}
+        ${n.t === 'DICE' ? `<img class="detail-icon" src="icons/${n.id}.png" alt="" width="56" height="56" loading="lazy">` : ''}
         <div>
           <div class="detail-badges">
-            <span class="badge" style="background:${bInfo.color}22; color:${bInfo.color}">${bInfo.name}</span>
-            <span class="badge">${TYPE_LABEL[n.t] || n.t}</span>
-            ${n.base ? '<span class="badge" style="color:var(--gold)">기본 지급</span>' : ''}
-            ${n.free ? '<span class="badge" style="color:var(--core)">특수 해금</span>' : ''}
+            <span class="badge" style="background:${bColor}22; color:${bColor}">${esc(branchName(n.b))}</span>
+            <span class="badge">${esc(typeLabel(n.t))}</span>
+            ${n.base ? `<span class="badge" style="color:var(--gold)">${esc(t('sim.detail.base'))}</span>` : ''}
+            ${n.free ? `<span class="badge" style="color:var(--core)">${esc(t('sim.detail.special'))}</span>` : ''}
           </div>
-          <h3 class="detail-title">${n.name}</h3>
+          <h3 class="detail-title">${esc(nt.name)}</h3>
         </div>
         <button class="detail-close" id="btnCloseDetail">✕</button>
-      </div>
-    `;
+      </div>`;
 
-    if (n.desc) {
-      html += `<div class="detail-box"><p class="detail-desc">${n.desc}</p></div>`;
-    }
+    if (nt.desc) html += `<div class="detail-box"><p class="detail-desc">${rich(nt.desc)}</p></div>`;
 
     if (n.t === 'DICE') {
       html += `
         <div class="stat-grid">
-          <div class="stat-cell"><div class="stat-k">공격력</div><div class="stat-v">${n.atk || '-'}</div></div>
-          <div class="stat-cell"><div class="stat-k">공격 간격</div><div class="stat-v">${n.spd ? n.spd + 's' : '-'}</div></div>
-          <div class="stat-cell"><div class="stat-k">타겟</div><div class="stat-v">${n.tgt || '-'}</div></div>
-        </div>
-      `;
-      if (n.awk) {
-        html += `<div class="awaken-box"><div class="awaken-label">✨ 7눈 각성</div><div>${n.awk}</div></div>`;
-      }
+          <div class="stat-cell"><div class="stat-k">${esc(t('sim.detail.atk'))}</div><div class="stat-v">${esc(n.atk || '-')}</div></div>
+          <div class="stat-cell"><div class="stat-k">${esc(t('sim.detail.spd'))}</div><div class="stat-v">${n.spd ? esc(n.spd) + 's' : '-'}</div></div>
+          <div class="stat-cell"><div class="stat-k">${esc(t('sim.detail.tgt'))}</div><div class="stat-v">${esc(nt.tgt || '-')}</div></div>
+        </div>`;
+      if (nt.awk) html += `<div class="awaken-box"><div class="awaken-label">${esc(t('sim.detail.awk'))}</div><div>${rich(nt.awk)}</div></div>`;
     }
 
-    // Prerequisites
-    if (n.in.length > 0 || (n.rr && n.rr.length > 0) || n.uc) {
-      html += `<div class="detail-box"><div class="stat-k">선행 조건</div><div class="prereq-list">`;
-      if (n.uc && n.ucl) {
-        html += `<span class="badge" style="color:var(--gold)">${n.ucl}${n.ucv ? ' ' + n.ucv : ''}</span>`;
-      }
-      n.in.forEach(pid => {
-        const pn = NODE_MAP.get(pid);
-        if (!pn) return;
-        const met = isUnlocked(pid);
-        html += `<button class="prereq-chip ${met ? 'met' : ''}" data-jump="${pid}">${met ? '✓ ' : ''}${pn.name}</button>`;
+    if (n.in.length > 0 || (n.rr && n.rr.length > 0) || (n.uc && nt.ucl)) {
+      html += `<div class="detail-box"><div class="stat-k">${esc(t('sim.detail.prereq'))}</div><div class="prereq-list">`;
+      if (n.uc && nt.ucl) html += `<span class="badge" style="color:var(--gold)">${esc(nt.ucl)}${n.ucv ? ' ' + esc(n.ucv) : ''}</span>`;
+      n.in.forEach(pid => { const pn = NODE_MAP.get(pid); if (pn) html += prereqChip(pid, nodeText(pn).name); });
+      (n.rr || []).forEach(req => {
+        const pn = NODE_MAP.get(req.node_id);
+        if (pn) html += prereqChip(req.node_id, `${nodeText(pn).name} Lv.${req.rank}`);
       });
-      if (n.rr) {
-        n.rr.forEach(req => {
-          const pn = NODE_MAP.get(req.node_id);
-          if (!pn) return;
-          const met = getRank(req.node_id) >= req.rank;
-          html += `<button class="prereq-chip ${met ? 'met' : ''}" data-jump="${req.node_id}">${met ? '✓ ' : ''}${pn.name} Lv.${req.rank}</button>`;
-        });
-      }
       html += `</div></div>`;
     }
 
-    // Actions
     html += `<div class="detail-box rank-controls">`;
     if (n.base) {
-      html += `<div class="cost-line"><span>기본 지급 주사위 (항상 해금)</span><span>Lv.1 / 1</span></div>`;
+      html += `<div class="cost-line"><span>${esc(t('sim.detail.baseOwned'))}</span><span>Lv.1 / 1</span></div>`;
     } else if (n.free) {
       const owned = !!specialOwned[n.id];
+      const cond = [nt.ucl, n.ucv].filter(Boolean).join(' ');
       html += `
-        <div class="cost-line"><span>특수 해금 (${n.ucl} ${n.ucv})</span><span>재화 0</span></div>
-        <button class="btn ${owned ? 'btn-danger' : 'btn-primary'}" id="btnToggleSpecial">
-          ${owned ? '보유 체크 해제' : '보유 중으로 체크 (해금)'}
-        </button>
-      `;
+        <div class="cost-line"><span>${esc(t('sim.detail.specialLine', { cond }))}</span><span>${esc(t('sim.detail.noCost'))}</span></div>
+        <button class="btn ${owned ? 'btn-danger' : 'btn-primary'}" id="btnToggleSpecial">${esc(owned ? t('sim.detail.unmarkOwned') : t('sim.detail.markOwned'))}</button>`;
     } else if (!unlocked) {
       const singleC = getNodeCost(n, 1);
-      const resLabel = n.cr === 'NODE_STONE' ? '코어' : (SPECIAL_RES_LABEL[n.cr] || '코어');
       if (prereqsMet) {
+        const resVal = n.cr === 'NODE_STONE' ? singleC.core : (singleC.special[n.cr] || 0);
         html += `
           <div class="cost-line">
-            <span>해금 비용</span>
-            <span>골드 ${formatNum(singleC.gold)} · ${resLabel} ${formatNum(n.cr === 'NODE_STONE' ? singleC.core : (singleC.special[n.cr] || 0))}</span>
+            <span>${esc(t('sim.detail.unlockCost'))}</span>
+            <span>${esc(t('unit.gold'))} ${formatNum(singleC.gold)} · ${esc(specialLabel(n.cr))} ${formatNum(resVal)}</span>
           </div>
           ${budgetHint(singleC.gold, singleC.core)}
-          <button class="btn btn-primary" id="btnUnlockOne">노드 해금하기</button>
-        `;
+          <button class="btn btn-primary" id="btnUnlockOne">${esc(t('sim.detail.unlockNode'))}</button>`;
       } else {
+        const names = blockedNames(plan.blockedSpecial);
         html += `
           <div class="cost-line">
-            <span>선행 경로 포함 필요 재화</span>
-            <span>골드 ${formatNum(plan.addedGold)} · 코어 ${formatNum(plan.addedCore)}</span>
+            <span>${esc(t('sim.detail.pathCost'))}</span>
+            <span>${esc(t('unit.gold'))} ${formatNum(plan.addedGold)} · ${esc(t('unit.core'))} ${formatNum(plan.addedCore)}</span>
           </div>
           ${budgetHint(plan.addedGold, plan.addedCore)}
-          ${plan.blockedSpecial.length ? `<div style="font-size:12px; color:var(--gold)">※ 특수 해금(${plan.blockedSpecial.join(', ')})은 보유 시 체크 필요</div>` : ''}
-          <button class="btn btn-primary" id="btnUnlockPath">경로 포함 일괄 해금</button>
-        `;
+          ${names.length ? `<div style="font-size:12px; color:var(--gold)">${esc(t('sim.detail.specialNote', { names: names.join(', ') }))}</div>` : ''}
+          <button class="btn btn-primary" id="btnUnlockPath">${esc(t('sim.detail.unlockPath'))}</button>`;
       }
     } else {
-      // Unlocked!
       const nextC = r < n.mr ? getNodeCost(n, r + 1) : null;
       const deltaG = nextC ? nextC.gold - cost.gold : 0;
       const deltaC = nextC ? nextC.core - cost.core : 0;
       html += `
         <div class="rank-row">
-          <span style="font-weight:700">현재 레벨</span>
-          <span style="font-family:var(--font-mono); font-size:16px; font-weight:700; color:${bInfo.color}">Lv.${r} / ${n.mr}</span>
+          <span style="font-weight:700">${esc(t('sim.detail.currentRank'))}</span>
+          <span style="font-family:var(--font-mono); font-size:16px; font-weight:700; color:${bColor}">Lv.${r} / ${n.mr}</span>
         </div>
-        <div class="cost-line">
-          <span>누적 투자</span>
-          <span>골드 ${formatNum(cost.gold)} · 코어 ${formatNum(cost.core)}</span>
-        </div>
-      `;
+        <div class="cost-line"><span>${esc(t('sim.detail.invested'))}</span><span>${esc(t('unit.gold'))} ${formatNum(cost.gold)} · ${esc(t('unit.core'))} ${formatNum(cost.core)}</span></div>`;
       if (n.mr > 1) {
         html += `
           <div class="rank-btns">
@@ -1795,166 +992,110 @@ canvas#treeCanvas {
             <button class="btn btn-sm" data-delta="1">+1</button>
             <button class="btn btn-sm" data-delta="10">+10</button>
             <button class="btn btn-sm btn-gold" data-delta="max">MAX</button>
-          </div>
-        `;
+          </div>`;
         if (nextC) {
-          html += `<div class="cost-line"><span>다음 레벨(+1)</span><span>골드 +${formatNum(deltaG)}</span></div>`;
+          const nextTxt = deltaG && deltaC ? t('sim.detail.nextCostBoth', { g: formatNum(deltaG), c: formatNum(deltaC) })
+            : deltaG ? t('sim.detail.nextCost', { g: formatNum(deltaG) })
+            : deltaC ? t('sim.detail.nextCostCore', { c: formatNum(deltaC) }) : '-';
+          html += `<div class="cost-line"><span>${esc(t('sim.detail.nextRank'))}</span><span>${esc(nextTxt)}</span></div>`;
         }
       }
-      if (dependents.length > 0) {
-        html += `<div style="font-size:12px; color:var(--danger)">해제 시 연결된 하위 노드 ${dependents.length}개도 함께 해제됩니다.</div>`;
-      }
-      html += `<button class="btn btn-danger" id="btnRevokeNode">노드 해제${dependents.length ? ' (하위 포함)' : ''}</button>`;
+      if (dependents.length > 0) html += `<div style="font-size:12px; color:var(--danger)">${esc(t('sim.detail.revokeWarn', { n: dependents.length }))}</div>`;
+      html += `<button class="btn btn-danger" id="btnRevokeNode">${esc(dependents.length ? t('sim.detail.revokeSub', { n: dependents.length }) : t('sim.detail.revoke'))}</button>`;
     }
     html += `</div>`;
 
     const body = document.getElementById('detailBody');
     body.innerHTML = html;
 
-    // Bind detail events
     document.getElementById('btnCloseDetail').onclick = closeDetail;
-    body.querySelectorAll('[data-jump]').forEach(el => {
-      el.onclick = () => focusNode(el.dataset.jump);
-    });
+    body.querySelectorAll('[data-jump]').forEach(el => { el.onclick = () => focusNode(el.dataset.jump); });
 
+    const rerender = () => { updateHUD(); renderDetail(); draw(); };
     const btnToggleSpecial = document.getElementById('btnToggleSpecial');
-    if (btnToggleSpecial) {
-      btnToggleSpecial.onclick = () => {
-        const nextVal = !specialOwned[n.id];
-        specialOwned[n.id] = nextVal;
-        if (!nextVal && dependents.length > 0) {
-          dependents.forEach(did => { delete ranks[did]; });
-          saveRanks();
-        }
-        saveSpecial();
-        updateHUD();
-        renderDetail();
-        draw();
-      };
-    }
-
+    if (btnToggleSpecial) btnToggleSpecial.onclick = () => {
+      const nextVal = !specialOwned[n.id];
+      specialOwned[n.id] = nextVal;
+      if (!nextVal && dependents.length > 0) { dependents.forEach(did => delete ranks[did]); saveRanks(); }
+      saveSpecial(); rerender();
+    };
     const btnUnlockOne = document.getElementById('btnUnlockOne');
-    if (btnUnlockOne) {
-      btnUnlockOne.onclick = () => {
-        ranks[n.id] = 1;
-        saveRanks();
-        updateHUD();
-        renderDetail();
-        draw();
-      };
-    }
-
+    if (btnUnlockOne) btnUnlockOne.onclick = () => { ranks[n.id] = 1; saveRanks(); rerender(); };
     const btnUnlockPath = document.getElementById('btnUnlockPath');
-    if (btnUnlockPath) {
-      btnUnlockPath.onclick = () => {
-        ranks = plan.plan;
-        saveRanks();
-        updateHUD();
-        renderDetail();
-        draw();
-        showToast(`${n.name} 경로를 해금했어요!`);
-      };
-    }
-
+    if (btnUnlockPath) btnUnlockPath.onclick = () => {
+      ranks = plan.plan; saveRanks(); rerender(); showToast(t('sim.toast.pathDone', { name: nt.name }));
+    };
     body.querySelectorAll('[data-delta]').forEach(el => {
       el.onclick = () => {
         const d = el.dataset.delta;
-        let nextR = d === 'max' ? n.mr : r + Number(d);
-        nextR = Math.max(1, Math.min(n.mr, nextR));
-        ranks[n.id] = nextR;
-        saveRanks();
-        updateHUD();
-        renderDetail();
-        draw();
+        ranks[n.id] = Math.max(1, Math.min(n.mr, d === 'max' ? n.mr : r + Number(d)));
+        saveRanks(); rerender();
       };
     });
-
     const btnRevokeNode = document.getElementById('btnRevokeNode');
-    if (btnRevokeNode) {
-      btnRevokeNode.onclick = () => {
-        delete ranks[n.id];
-        dependents.forEach(did => { delete ranks[did]; });
-        saveRanks();
-        updateHUD();
-        renderDetail();
-        draw();
-      };
-    }
+    if (btnRevokeNode) btnRevokeNode.onclick = () => {
+      delete ranks[n.id];
+      dependents.forEach(did => delete ranks[did]);
+      saveRanks(); rerender();
+    };
   }
 
   // Branch filter chips
   document.getElementById('branchChips').addEventListener('click', e => {
     const chip = e.target.closest('.chip');
     if (!chip) return;
-    const b = Number(chip.dataset.branch);
+    const b = Number(chip.dataset.b);
     activeBranch = b;
-    document.querySelectorAll('#branchChips .chip').forEach(c => {
-      c.classList.remove('active');
-      c.style.background = '';
-    });
+    document.querySelectorAll('#branchChips .chip').forEach(c => { c.classList.remove('active'); c.style.background = ''; });
     chip.classList.add('active');
-    chip.style.background = b === 0 ? '#E2E8F0' : BRANCH_INFO[b].color;
-
+    chip.style.background = b === 0 ? '#E2E8F0' : BRANCH_COLOR[b];
     if (b === 0) {
       cam = { x: 0, y: 0, scale: 0.14 };
     } else {
       const bNodes = NODES.filter(n => n.b === b);
-      const ax = bNodes.reduce((s, n) => s + n.x, 0) / bNodes.length;
-      const ay = bNodes.reduce((s, n) => s + n.y, 0) / bNodes.length;
-      cam.x = ax;
-      cam.y = -ay;
+      cam.x = bNodes.reduce((s, n) => s + n.x, 0) / bNodes.length;
+      cam.y = -bNodes.reduce((s, n) => s + n.y, 0) / bNodes.length;
       cam.scale = Math.max(cam.scale, 0.17);
     }
     draw();
   });
 
-  // Search Modal
+  // Search
   const searchInput = document.getElementById('searchInput');
   const searchResults = document.getElementById('searchResults');
-
+  function nodeSearchText(n) {
+    const nt = nodeText(n);
+    return [nt.name, nt.desc, nt.awk, branchName(n.b), typeLabel(n.t), n.name, n.desc, n.awk].join(' ').toLowerCase();
+  }
   function runSearch() {
     const q = searchInput.value.trim().toLowerCase();
-    const list = q
-      ? NODES.filter(n =>
-          n.name.toLowerCase().includes(q) ||
-          n.desc.toLowerCase().includes(q) ||
-          (n.awk && n.awk.toLowerCase().includes(q)) ||
-          BRANCH_INFO[n.b].name.includes(q)
-        ).slice(0, 40)
-      : NODES.filter(n => n.t === 'DICE');
-
+    const list = (q ? NODES.filter(n => nodeSearchText(n).includes(q)) : NODES.filter(n => n.t === 'DICE')).slice(0, 40);
     if (list.length === 0) {
-      searchResults.innerHTML = `<div style="padding:18px; color:var(--text-muted); text-align:center;">검색 결과가 없어요</div>`;
+      searchResults.innerHTML = `<div style="padding:18px; color:var(--text-muted); text-align:center;">${esc(t('sim.search.empty'))}</div>`;
       return;
     }
-
     searchResults.innerHTML = list.map(n => {
+      const nt = nodeText(n);
       let costLine = '';
       if (!isUnlocked(n.id)) {
         const pl = computeUnlockPlan([n.id]);
-        if (pl.addedGold > 0 || pl.addedCore > 0) {
-          costLine = `<div class="search-item-cost">경로 포함 · 골드 ${formatNum(pl.addedGold)} · 코어 ${formatNum(pl.addedCore)}</div>`;
-        }
+        if (pl.addedGold > 0 || pl.addedCore > 0) costLine = `<div class="search-item-cost">${esc(t('sim.search.cost', { g: formatNum(pl.addedGold), c: formatNum(pl.addedCore) }))}</div>`;
       }
       const thumb = n.t === 'DICE' ? `<img class="search-thumb" src="icons/${n.id}.png" alt="" width="32" height="32" loading="lazy">` : '';
+      const sub = nt.desc ? `<div class="search-item-sub">${rich(nt.desc.replace(/\n/g, ' '))}</div>` : '';
       return `
       <button class="search-item" data-id="${n.id}">
         ${thumb}
         <div style="min-width:0; flex:1;">
-          <div><strong style="color:${BRANCH_INFO[n.b].color}">${BRANCH_INFO[n.b].name}</strong> · ${n.name} ${isUnlocked(n.id) ? '<span style="color:var(--success);font-size:11px;">✓</span>' : ''}</div>
-          ${n.desc ? `<div class="search-item-sub">${n.desc}</div>` : ''}
-          ${costLine}
+          <div><strong style="color:${BRANCH_COLOR[n.b] || '#94A3B8'}">${esc(branchName(n.b))}</strong> · ${esc(nt.name)} ${isUnlocked(n.id) ? '<span style="color:var(--success);font-size:11px;">✓</span>' : ''}</div>
+          ${sub}${costLine}
         </div>
-        <span class="badge" style="flex-shrink:0;">${TYPE_LABEL[n.t]}</span>
-      </button>
-    `;
+        <span class="badge" style="flex-shrink:0;">${esc(typeLabel(n.t))}</span>
+      </button>`;
     }).join('');
   }
-
   document.getElementById('btnOpenSearch').onclick = () => {
-    openModal('searchModal');
-    runSearch();
-    setTimeout(() => searchInput.focus(), 60);
+    openModal('searchModal'); runSearch(); setTimeout(() => searchInput.focus(), 60);
   };
   searchInput.addEventListener('input', runSearch);
   searchResults.addEventListener('click', e => {
@@ -1972,65 +1113,44 @@ canvas#treeCanvas {
   // Modals
   function openModal(id) { document.getElementById(id).classList.add('open'); }
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-  document.querySelectorAll('[data-close]').forEach(btn => {
-    btn.onclick = () => closeModal(btn.dataset.close);
-  });
+  function isOpen(id) { return document.getElementById(id).classList.contains('open'); }
+  document.querySelectorAll('[data-close]').forEach(btn => { btn.onclick = () => closeModal(btn.dataset.close); });
   document.querySelectorAll('.modal-backdrop').forEach(bd => {
     bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
   });
 
-  // Budget Modal
-  document.getElementById('btnBudget').onclick = () => {
-    document.getElementById('inputGold').value = budget.gold;
-    document.getElementById('inputCore').value = budget.core;
-    document.getElementById('chk4008').checked = !!specialOwned['4008'];
-    document.getElementById('chk5006').checked = !!specialOwned['5006'];
-    document.getElementById('chk5008').checked = !!specialOwned['5008'];
-    openModal('budgetModal');
-  };
-
-  document.getElementById('btnSaveBudget').onclick = () => {
+  function readBudgetInputs() {
     budget.gold = document.getElementById('inputGold').value.trim();
     budget.core = document.getElementById('inputCore').value.trim();
-    specialOwned['4008'] = document.getElementById('chk4008').checked;
-    specialOwned['5006'] = document.getElementById('chk5006').checked;
-    specialOwned['5008'] = document.getElementById('chk5008').checked;
-    saveBudget();
-    saveSpecial();
-    updateHUD();
-    renderDetail();
-    draw();
-    closeModal('budgetModal');
-    showToast('보유 재화를 반영했어요');
+    SPECIAL_IDS.forEach(id => { specialOwned[id] = document.getElementById('chk' + id).checked; });
+  }
+  function fillBudgetInputs() {
+    document.getElementById('inputGold').value = budget.gold;
+    document.getElementById('inputCore').value = budget.core;
+    SPECIAL_IDS.forEach(id => { document.getElementById('chk' + id).checked = !!specialOwned[id]; });
+  }
+  function persistBudget() { saveBudget(); saveSpecial(); updateHUD(); renderDetail(); draw(); }
+
+  document.getElementById('btnBudget').onclick = () => { fillBudgetInputs(); openModal('budgetModal'); };
+  document.getElementById('btnSaveBudget').onclick = () => {
+    readBudgetInputs(); persistBudget(); closeModal('budgetModal'); showToast(t('sim.toast.budget'));
   };
 
-  // Reset Modal
+  // Reset
   document.getElementById('btnReset').onclick = () => {
     const cur = getTotalResources();
-    const sumEl = document.getElementById('resetSummary');
-    if (sumEl) sumEl.textContent = cur.gold + cur.core > 0
-      ? `지금까지 투자한 재화: 골드 ${formatNum(cur.gold)} · 코어 ${formatNum(cur.core)}`
-      : '';
+    document.getElementById('resetSummary').textContent = cur.gold + cur.core > 0
+      ? t('sim.reset.summary', { g: formatNum(cur.gold), c: formatNum(cur.core) }) : '';
     openModal('resetModal');
   };
   document.getElementById('btnConfirmReset').onclick = () => {
     ranks = {};
     NODES.forEach(n => { if (n.base) ranks[n.id] = 1; });
-    saveRanks();
-    updateHUD();
-    renderDetail();
-    draw();
-    closeModal('resetModal');
-    showToast('트리를 초기화했어요');
+    saveRanks(); updateHUD(); renderDetail(); draw(); closeModal('resetModal'); showToast(t('sim.toast.reset'));
   };
 
-  // 자동 빌드 추천 (보유 재화 기준)
-  const AUTO_ROUTES = [
-    { ids: ['3006'], label: '마법 → 적응', why: '거의 모든 덱에 쓰는 전개 주사위 · 소환·콤보도 같이 열려요' },
-    { ids: ['2003', '2006'], label: '공학 → 톱날 · 기어', why: '초보 첫 덱인 기어덱으로 이어져요' },
-    { ids: ['5007'], label: '혼돈 → 포식', why: '후반 고점 딜러 · 천천히 열어도 돼요' },
-    { ids: ['4004'], label: '질서 → 태극 · 성장', why: '태극(7일 임무) 뒤 성장 · 성장형 덱 필수' }
-  ];
+  // Auto build recommendation
+  const AUTO_ROUTE_IDS = [['3006'], ['2003', '2006'], ['5007'], ['4004']];
   function budgetNums() {
     const g = budget.gold !== '' && !isNaN(Number(budget.gold)) ? Number(budget.gold) : null;
     const c = budget.core !== '' && !isNaN(Number(budget.core)) ? Number(budget.core) : null;
@@ -2047,8 +1167,7 @@ canvas#treeCanvas {
       if (dg <= 0 && dc <= 0) return;
       const gain = Number(n.pa || 0);
       if (!(gain > 0)) return;
-      const eff = dg > 0 ? (gain / dg * 10000) : 9999;
-      picks.push({ n, r, dg, dc, gain, eff });
+      picks.push({ n, r, dg, dc, gain, eff: dg > 0 ? (gain / dg * 10000) : 9999 });
     });
     picks.sort((a, b) => b.eff - a.eff || a.dg - b.dg);
     return picks;
@@ -2056,54 +1175,49 @@ canvas#treeCanvas {
   function renderAutoModal() {
     const box = document.getElementById('autoResults');
     const sum = document.getElementById('autoSummary');
-    if (!box) return;
     const bn = budgetNums();
     const bits = [];
-    if (bn.g !== null) bits.push('골드 ' + formatNum(bn.g));
-    if (bn.c !== null) bits.push('코어 ' + formatNum(bn.c));
-    sum.textContent = bits.length
-      ? '보유 재화: ' + bits.join(' · ') + ' — 가능한 것부터 표시했어요.'
-      : '보유 재화가 비어 있어요. 필요량만 보여 줄게요. (재화 탭에서 입력)';
+    if (bn.g !== null) bits.push(`${t('unit.gold')} ${formatNum(bn.g)}`);
+    if (bn.c !== null) bits.push(`${t('unit.core')} ${formatNum(bn.c)}`);
+    sum.textContent = bits.length ? t('sim.auto.sumBudget', { bits: bits.join(' · ') }) : t('sim.auto.sumNoBudget');
 
-    let html = '<div style="font-size:12px;font-weight:700;color:#FBBF24;margin:10px 0 4px;">추천 루트 — 지금 내 트리 기준 추가 필요</div>';
-    AUTO_ROUTES.forEach(rt => {
-      const p = computeUnlockPlan(rt.ids);
+    let html = `<div class="auto-sec">${esc(t('sim.auto.routes'))}</div>`;
+    AUTO_ROUTE_IDS.forEach((ids, i) => {
+      const p = computeUnlockPlan(ids);
       const done = p.addedGold === 0 && p.addedCore === 0;
-      const blockedNames = p.blockedSpecial || [];
-      const blocked = blockedNames.length > 0;
+      const names = blockedNames(p.blockedSpecial);
+      const blocked = names.length > 0;
       let status = '';
-      if (done && !blocked) {
-        status = '<span style="color:#34D399;font-weight:700;">✓ 이미 열려 있어요</span>';
-      } else if (blocked) {
-        status = '<span style="color:#F87171;">특수 해금 필요: ' + blockedNames.join(', ') + '</span>';
-      } else if (bn.g !== null || bn.c !== null) {
+      if (done && !blocked) status = `<span class="ok-txt">${esc(t('sim.auto.done'))}</span>`;
+      else if (blocked) status = `<span class="lack-txt">${esc(t('sim.auto.needSpecial', { names: names.join(', ') }))}</span>`;
+      else if (bn.g !== null || bn.c !== null) {
         const lack = [];
-        if (bn.g !== null && p.addedGold > bn.g) lack.push('골드 ' + formatNum(p.addedGold - bn.g));
-        if (bn.c !== null && p.addedCore > bn.c) lack.push('코어 ' + formatNum(p.addedCore - bn.c));
-        status = lack.length ? '<span style="color:#F87171;">' + lack.join(' · ') + ' 부족</span>'
-                             : '<span style="color:#34D399;font-weight:700;">✓ 가능</span>';
+        if (bn.g !== null && p.addedGold > bn.g) lack.push(`${t('unit.gold')} ${formatNum(p.addedGold - bn.g)}`);
+        if (bn.c !== null && p.addedCore > bn.c) lack.push(`${t('unit.core')} ${formatNum(p.addedCore - bn.c)}`);
+        status = lack.length ? `<span class="lack-txt">${esc(t('sim.auto.lack', { lack: lack.join(' · ') }))}</span>`
+                             : `<span class="ok-txt">${esc(t('sim.auto.ok'))}</span>`;
       }
-      const cost = '골드 ' + formatNum(p.addedGold) + ' · 코어 ' + formatNum(p.addedCore);
+      const cost = `${t('unit.gold')} ${formatNum(p.addedGold)} · ${t('unit.core')} ${formatNum(p.addedCore)}`;
       const btn = (done && !blocked) ? '' :
-        '<button class="btn btn-primary btn-sm" data-auto-target="' + rt.ids.join(',') + '"' + (blocked ? ' disabled' : '') + ' style="flex-shrink:0">경로 해금</button>';
-      html += '<div style="background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:10px 12px;margin-top:6px;display:flex;gap:10px;align-items:center;">'
-        + '<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;">' + rt.label + '</div>'
-        + '<div style="font-size:12px;color:#94A3B8;">' + rt.why + '</div>'
-        + '<div style="font-size:12px;color:#CBD5E1;margin-top:2px;">' + cost + ' ' + status + '</div></div>'
-        + btn + '</div>';
+        `<button class="btn btn-primary btn-sm" data-auto-target="${ids.join(',')}"${blocked ? ' disabled' : ''} style="flex-shrink:0">${esc(t('sim.auto.unlock'))}</button>`;
+      html += `<div class="auto-box"><div class="auto-box-main">`
+        + `<div class="auto-box-title">${esc(t(`route.${i + 1}.label`))}</div>`
+        + `<div class="auto-box-sub">${esc(t(`route.${i + 1}.why`))}</div>`
+        + `<div class="auto-box-cost">${esc(cost)} ${status}</div></div>${btn}</div>`;
     });
 
     const picks = autoPassivePicks();
     if (picks.length) {
-      html += '<div style="font-size:12px;font-weight:700;color:#FBBF24;margin:14px 0 4px;">가성비 좋은 다음 랭크 (패시브)</div>';
+      html += `<div class="auto-sec">${esc(t('sim.auto.passives'))}</div>`;
       picks.slice(0, 3).forEach(p => {
         const fits = (bn.g === null || p.dg <= bn.g) && (bn.c === null || p.dc <= bn.c);
-        const cost = (p.dg ? '골드 ' + formatNum(p.dg) : '') + (p.dc ? (p.dg ? ' · ' : '') + '코어 ' + formatNum(p.dc) : '');
-        html += '<div style="background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:10px 12px;margin-top:6px;display:flex;gap:10px;align-items:center;">'
-          + '<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;">' + p.n.name + ' <span style="font-size:12px;color:#94A3B8;">' + p.r + '→' + (p.r + 1) + '랭크</span></div>'
-          + '<div style="font-size:12px;color:#94A3B8;">+' + (Math.round(p.gain * 10) / 10) + '% · ' + cost + ' · 1만 골드당 ' + (Math.round(p.eff * 100) / 100) + '%p</div>'
-          + '<div style="font-size:12px;margin-top:2px;">' + (fits ? '<span style="color:#34D399;font-weight:700;">✓ 가능</span>' : '<span style="color:#F87171;">보유 재화 부족</span>') + '</div></div>'
-          + '<button class="btn btn-sm" data-auto-passive="' + p.n.id + '" style="flex-shrink:0">+1랭크</button></div>';
+        const cost = [p.dg ? `${t('unit.gold')} ${formatNum(p.dg)}` : '', p.dc ? `${t('unit.core')} ${formatNum(p.dc)}` : ''].filter(Boolean).join(' · ');
+        const line = t('sim.auto.line', { gain: Math.round(p.gain * 10) / 10, cost, eff: Math.round(p.eff * 100) / 100 });
+        html += `<div class="auto-box"><div class="auto-box-main">`
+          + `<div class="auto-box-title">${esc(nodeText(p.n).name)} <span style="font-size:12px;color:#94A3B8;">${p.r}→${p.r + 1}</span></div>`
+          + `<div class="auto-box-sub">${esc(line)}</div>`
+          + `<div style="font-size:12px;margin-top:2px;">${fits ? `<span class="ok-txt">${esc(t('sim.auto.ok'))}</span>` : `<span class="lack-txt">${esc(t('sim.auto.insufficient'))}</span>`}</div></div>`
+          + `<button class="btn btn-sm" data-auto-passive="${p.n.id}" style="flex-shrink:0">${esc(t('sim.auto.plusOne'))}</button></div>`;
       });
     }
     box.innerHTML = html;
@@ -2111,13 +1225,9 @@ canvas#treeCanvas {
     box.querySelectorAll('[data-auto-target]').forEach(btn => {
       btn.onclick = () => {
         const p = computeUnlockPlan(btn.dataset.autoTarget.split(','));
-        if (p.blockedSpecial && p.blockedSpecial.length) {
-          showToast('특수 해금이 필요해요: ' + p.blockedSpecial.join(', '));
-          return;
-        }
+        if (p.blockedSpecial.length) { showToast(t('sim.toast.specialNeed', { names: blockedNames(p.blockedSpecial).join(', ') })); return; }
         ranks = Object.assign({}, p.plan);
-        saveRanks(); updateHUD(); renderDetail(); draw(); renderAutoModal();
-        showToast('추천 경로를 해금했어요');
+        saveRanks(); updateHUD(); renderDetail(); draw(); renderAutoModal(); showToast(t('sim.toast.route'));
       };
     });
     box.querySelectorAll('[data-auto-passive]').forEach(btn => {
@@ -2128,61 +1238,51 @@ canvas#treeCanvas {
         if (r >= n.mr) return;
         ranks[n.id] = r + 1;
         saveRanks(); updateHUD(); renderDetail(); draw(); renderAutoModal();
-        showToast(n.name + ' ' + (r + 1) + '랭크로 올렸어요');
+        showToast(t('sim.toast.rankUp', { name: nodeText(n).name, rank: r + 1 }));
       };
     });
   }
   document.getElementById('btnOpenAuto').onclick = () => {
-    budget.gold = document.getElementById('inputGold').value.trim();
-    budget.core = document.getElementById('inputCore').value.trim();
-    specialOwned['4008'] = document.getElementById('chk4008').checked;
-    specialOwned['5006'] = document.getElementById('chk5006').checked;
-    specialOwned['5008'] = document.getElementById('chk5008').checked;
-    saveBudget(); saveSpecial(); updateHUD(); renderDetail(); draw();
-    closeModal('budgetModal');
-    renderAutoModal();
-    openModal('autoModal');
+    readBudgetInputs(); persistBudget(); closeModal('budgetModal');
+    renderAutoModal(); openModal('autoModal');
   };
 
-  // 첫 방문 환영 모달 (브라우저에 한 번만)
+  // First-visit welcome modal (once per browser)
   (function () {
-    const KEY_WELCOME = 'rd2_welcome_seen';
     let seen = false;
-    try { seen = !!localStorage.getItem(KEY_WELCOME); } catch {}
+    try { seen = !!localStorage.getItem(KEY_WELCOME); } catch (e) {}
     if (seen) return;
     setTimeout(() => {
-      try { localStorage.setItem(KEY_WELCOME, '1'); } catch {}
+      try { localStorage.setItem(KEY_WELCOME, '1'); } catch (e) {}
       openModal('welcomeModal');
     }, 500);
   })();
 
-  // Deck Quick Unlock Modal
+  // Deck quick unlock
   let pickedDeck = [];
   function renderDeckModal() {
     const slotsEl = document.getElementById('deckSlots');
     let slotsHtml = '';
     for (let i = 0; i < 5; i++) {
-      const id = pickedDeck[i];
-      const n = id ? NODE_MAP.get(id) : null;
-      slotsHtml += `<div class="deck-slot ${n ? 'filled' : ''}" data-slot="${i}">${n ? `<img class="deck-slot-icon" src="icons/${n.id}.png" alt="" width="24" height="24" loading="lazy"><span style="color:${BRANCH_INFO[n.b].color}">${n.name}</span>` : `슬롯 ${i+1}`}</div>`;
+      const n = pickedDeck[i] ? NODE_MAP.get(pickedDeck[i]) : null;
+      slotsHtml += n
+        ? `<div class="deck-slot filled" data-slot="${i}"><img class="deck-slot-icon" src="icons/${n.id}.png" alt="" width="24" height="24" loading="lazy"><span style="color:${BRANCH_COLOR[n.b] || '#94A3B8'}">${esc(nodeText(n).name)}</span></div>`
+        : `<div class="deck-slot" data-slot="${i}">${esc(t('sim.deck.slot', { n: i + 1 }))}</div>`;
     }
     slotsEl.innerHTML = slotsHtml;
     slotsEl.querySelectorAll('.deck-slot').forEach(el => {
       el.onclick = () => {
         const idx = Number(el.dataset.slot);
-        if (pickedDeck[idx]) {
-          pickedDeck.splice(idx, 1);
-          renderDeckModal();
-        }
+        if (pickedDeck[idx]) { pickedDeck.splice(idx, 1); renderDeckModal(); }
       };
     });
 
     const previewEl = document.getElementById('deckCostPreview');
     if (pickedDeck.length > 0) {
       const plan = computeUnlockPlan(pickedDeck);
-      previewEl.textContent = `추가 필요: 골드 ${formatNum(plan.addedGold)} · 코어 ${formatNum(plan.addedCore)}`;
+      previewEl.textContent = t('sim.deck.preview', { g: formatNum(plan.addedGold), c: formatNum(plan.addedCore) });
     } else {
-      previewEl.textContent = '주사위를 최대 5개 선택해 최단 선행 경로를 한 번에 열어요.';
+      previewEl.textContent = t('sim.deck.hint');
     }
 
     const allDice = NODES.filter(n => n.t === 'DICE').sort((a, b) => a.b - b.b || a.id.localeCompare(b.id));
@@ -2193,57 +1293,36 @@ canvas#treeCanvas {
       return `
         <button class="dice-pick-btn ${sel ? 'selected' : ''} ${unl ? 'unlocked' : ''}" data-dice="${n.id}">
           <img class="dice-pick-icon" src="icons/${n.id}.png" alt="" width="36" height="36" loading="lazy">
-          <span style="font-size:10px; color:${BRANCH_INFO[n.b].color}">${BRANCH_INFO[n.b].name}</span>
-          <span>${n.name}</span>
-        </button>
-      `;
+          <span style="font-size:10px; color:${BRANCH_COLOR[n.b] || '#94A3B8'}">${esc(branchName(n.b))}</span>
+          <span>${esc(nodeText(n).name)}</span>
+        </button>`;
     }).join('');
-
     gridEl.querySelectorAll('.dice-pick-btn').forEach(el => {
       el.onclick = () => {
         const id = el.dataset.dice;
-        if (pickedDeck.includes(id)) {
-          pickedDeck = pickedDeck.filter(x => x !== id);
-        } else if (pickedDeck.length < 5) {
-          pickedDeck.push(id);
-        } else {
-          showToast('최대 5개까지 선택할 수 있어요');
-        }
+        if (pickedDeck.includes(id)) pickedDeck = pickedDeck.filter(x => x !== id);
+        else if (pickedDeck.length < 5) pickedDeck.push(id);
+        else showToast(t('sim.toast.deckMax'));
         renderDeckModal();
       };
     });
   }
-
-  document.getElementById('btnDeck').onclick = () => {
-    renderDeckModal();
-    openModal('deckModal');
-  };
-  document.getElementById('btnClearDeck').onclick = () => {
-    pickedDeck = [];
-    renderDeckModal();
-  };
+  document.getElementById('btnDeck').onclick = () => { renderDeckModal(); openModal('deckModal'); };
+  document.getElementById('btnClearDeck').onclick = () => { pickedDeck = []; renderDeckModal(); };
   document.getElementById('btnApplyDeck').onclick = () => {
-    if (pickedDeck.length === 0) {
-      showToast('주사위를 먼저 선택해 주세요');
-      return;
-    }
-    const plan = computeUnlockPlan(pickedDeck);
-    ranks = plan.plan;
-    saveRanks();
-    updateHUD();
-    draw();
-    closeModal('deckModal');
-    showToast(`선택한 ${pickedDeck.length}개 주사위 경로를 해금했어요!`);
+    if (pickedDeck.length === 0) { showToast(t('sim.toast.deckPick')); return; }
+    ranks = computeUnlockPlan(pickedDeck).plan;
+    saveRanks(); updateHUD(); draw(); closeModal('deckModal');
+    showToast(t('sim.toast.deckDone', { n: pickedDeck.length }));
   };
 
   window.addEventListener('resize', resizeCanvas);
   updateHUD();
   resizeCanvas();
-
   const verEl = document.getElementById('verLabel');
   if (verEl && DATA.version) verEl.textContent = 'v' + DATA.version;
 
-  // 내 트리 공유 링크 (?t=id:rank,...&sp=4008,...)
+  // Share link (?t=id:rank,...&sp=4008,...)
   function buildShareUrl() {
     const parts = [];
     NODES.forEach(n => {
@@ -2255,6 +1334,8 @@ canvas#treeCanvas {
     const params = [];
     if (parts.length) params.push('t=' + parts.join(','));
     if (sp.length) params.push('sp=' + sp.join(','));
+    const lg = I.getLang();
+    if (lg !== 'ko') params.push('lang=' + lg);
     return location.origin + location.pathname + (params.length ? '?' + params.join('&') : '');
   }
   function copyToClipboard(text) {
@@ -2273,12 +1354,12 @@ canvas#treeCanvas {
   const btnShare = document.getElementById('btnShare');
   if (btnShare) btnShare.onclick = () => {
     const url = buildShareUrl();
-    copyToClipboard(url).then(() => showToast('공유 링크를 복사했어요!')).catch(() => {
-      window.prompt('공유 링크를 복사해 주세요', url);
+    copyToClipboard(url).then(() => showToast(t('sim.toast.shareCopied'))).catch(() => {
+      window.prompt(t('sim.prompt.share'), url);
     });
   };
 
-  // 공유 링크(?t=…)로 들어오면 불러오기
+  // Load shared tree (?t=…)
   try {
     const q = new URLSearchParams(location.search);
     if (q.has('t')) {
@@ -2288,8 +1369,7 @@ canvas#treeCanvas {
         const seg = pair.split(':');
         const n = NODE_MAP.get(seg[0]);
         if (!n || n.base) return;
-        const r = Math.max(1, Math.min(n.mr || 1, parseInt(seg[1], 10) || 1));
-        shared[n.id] = r;
+        shared[n.id] = Math.max(1, Math.min(n.mr || 1, parseInt(seg[1], 10) || 1));
       });
       const sharedSp = { '4008': false, '5006': false, '5008': false };
       if (q.get('sp')) q.get('sp').split(',').forEach(id => { if (id in sharedSp) sharedSp[id] = true; });
@@ -2297,28 +1377,27 @@ canvas#treeCanvas {
       const sameTree = JSON.stringify(ranks) === JSON.stringify(shared);
       const sameSp = JSON.stringify(specialOwned) === JSON.stringify(sharedSp);
       if (sameTree && sameSp) {
-        showToast('이미 같은 트리예요');
-      } else if (curCount > 0 && !window.confirm('공유된 트리를 불러올까요?\n지금 내 트리(' + curCount + '개 노드)가 이 트리로 바뀝니다.')) {
-        // 내 트리 유지
-      } else {
+        showToast(t('sim.toast.sameTree'));
+      } else if (!(curCount > 0 && !window.confirm(t('sim.confirm.tree', { n: curCount })))) {
         ranks = shared;
         specialOwned = Object.assign({ '4008': false, '5006': false, '5008': false }, sharedSp);
         saveRanks(); saveSpecial(); updateHUD(); renderDetail(); draw();
-        showToast('공유된 트리를 불러왔어요');
+        showToast(t('sim.toast.treeLoaded'));
       }
-      try { history.replaceState(null, '', location.pathname); } catch {}
+      try {
+        const lg = q.get('lang');
+        history.replaceState(null, '', location.pathname + (lg ? '?lang=' + lg : ''));
+      } catch (e) {}
     }
   } catch (err) {}
 
-  // Deep link: ?node=3007 → 해당 노드로 이동 (정적 주사위 도감 페이지에서 연결)
+  // Deep link ?node=3007
   try {
     const nodeParam = new URLSearchParams(location.search).get('node');
-    if (nodeParam && NODE_MAP.has(nodeParam)) {
-      setTimeout(() => focusNode(nodeParam, 0.24), 60);
-    }
-  } catch {}
+    if (nodeParam && NODE_MAP.has(nodeParam)) setTimeout(() => focusNode(nodeParam, 0.24), 60);
+  } catch (e) {}
 
-  // Deep link: ?deck=3002,4007,... → 덱 선택 모달에 그 주사위들을 미리 담아 연다 (추천덱 페이지에서 연결)
+  // Deep link ?deck=3002,4007,…
   try {
     const deckParam = new URLSearchParams(location.search).get('deck');
     if (deckParam) {
@@ -2329,7 +1408,19 @@ canvas#treeCanvas {
         setTimeout(() => { renderDeckModal(); openModal('deckModal'); }, 80);
       }
     }
-  } catch {}
+  } catch (e) {}
+
+  // Language switch → re-render dynamic UI
+  I.onLangChange(() => {
+    updateDocMeta();
+    updateHUD();
+    renderDetail();
+    if (isOpen('searchModal')) runSearch();
+    if (isOpen('deckModal')) renderDeckModal();
+    if (isOpen('autoModal')) renderAutoModal();
+    draw();
+  });
+  updateDocMeta();
 })();
 </script>
 </body>

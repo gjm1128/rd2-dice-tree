@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """data.js → 주사위 도감 정적 페이지(dice/) + sitemap.xml 생성.
-
-검색엔진에 색인될 수 있도록 주사위(47종)마다 정적 HTML 페이지를 만든다.
-데이터를 갱신한 뒤 한 번 실행하면 된다.
+다른 build_*.py가 함께 쓰는 공용 헬퍼(page_shell · 비용 계산 · 포맷)도 여기 있다.
 
 사용: python3 scripts/build_seo_pages.py
 """
@@ -28,11 +26,24 @@ BRANCH_COLOR = {1: "#34D399", 2: "#F59E0B", 3: "#A78BFA", 4: "#38BDF8", 5: "#F43
 TYPE = {"DICE": "주사위", "DICE_RUNE": "룬", "PLAYER_PASSIVE": "패시브", "PERK": "특전"}
 SPECIAL = {
     "CORE_SOLAR": "태양 코어",
-    "CORE_GEAR_SECOND": "기어세컨드 코어",
-    "CORE_EXTREME": "극한 코어",
+    "CORE_GEAR_SECOND": "기어 2차 코어",
+    "CORE_EXTREME": "극한의 코어",
     "CORE_TRANSMUTE": "연성 코어",
     "CORE_PANIC": "대공황 코어",
 }
+
+# 내비게이션 (href 접미사, i18n key, 한국어 라벨)
+NAV = [
+    ("", "nav.home", "← 시뮬레이터"),
+    ("start.html", "nav.start", "초보 가이드"),
+    ("dice/", "nav.dice", "주사위 도감"),
+    ("guide.html", "nav.guide", "가이드"),
+    ("decks.html", "nav.decks", "추천덱"),
+    ("tips.html", "nav.tips", "팁"),
+    ("updates.html", "nav.updates", "업데이트"),
+    ("credits.html", "nav.credits", "출처"),
+    ("privacy.html", "nav.privacy", "개인정보"),
+]
 
 
 def txt(s):
@@ -45,6 +56,11 @@ def esc(s):
 
 def num(x):
     return f"{int(x or 0):,}"
+
+
+def fnum(x):
+    x = float(x)
+    return f"{x:.1f}" if x == int(x) else f"{x:g}"
 
 
 def node_cost(n, rank=1):
@@ -72,10 +88,10 @@ def node_cost(n, rank=1):
     return {"gold": gold, "core": core, "special": special}
 
 
-def unlock_plan(target_id):
-    """대상 노드 하나를 해금할 때 필요한 선행 노드 전체와 총비용."""
+def _collect_needed(target_ids):
+    """대상 노드들에 필요한 선행 노드 전체와 최소 랭크."""
     needed = {}
-    stack = [(target_id, 1)]
+    stack = [(tid, 1) for tid in target_ids]
     while stack:
         nid, r = stack.pop()
         if needed.get(nid, 0) >= r:
@@ -88,92 +104,126 @@ def unlock_plan(target_id):
             stack.append((p, 1))
         for req in n.get("rr") or []:
             stack.append((req["node_id"], req["rank"]))
+    return needed
 
-    rows = []
-    total_gold = total_core = 0
+
+def union_plan(target_ids):
+    """여러 노드를 한 번에 열 때의 선행 포함 총비용(유니온). blocked는 노드 ID 목록."""
+    gold = core = 0
     special = {}
     blocked = []
-    for nid, r in needed.items():
+    for nid, r in _collect_needed(target_ids).items():
+        n = NODE[nid]
+        if n.get("base"):
+            continue
+        if n.get("free"):
+            if nid not in blocked:
+                blocked.append(nid)
+            continue
+        c = node_cost(n, max(1, r))
+        gold += c["gold"]
+        core += c["core"]
+        for k, v in c["special"].items():
+            special[k] = special.get(k, 0) + v
+    return {"gold": gold, "core": core, "special": special, "blocked": blocked}
+
+
+def unlock_plan(target_id):
+    """대상 노드 하나를 해금할 때 필요한 선행 노드 행과 총비용."""
+    rows = []
+    gold = core = 0
+    special = {}
+    blocked = []
+    for nid, r in _collect_needed([target_id]).items():
         n = NODE[nid]
         if n.get("base"):
             rows.append({"n": n, "rank": 1, "gold": 0, "core": 0, "special": {}, "base": True})
             continue
         if n.get("free"):
-            blocked.append(n["name"])
+            blocked.append(nid)
             rows.append({"n": n, "rank": 1, "gold": 0, "core": 0, "special": {}, "free": True})
             continue
         c = node_cost(n, max(1, r))
-        total_gold += c["gold"]
-        total_core += c["core"]
+        gold += c["gold"]
+        core += c["core"]
         for k, v in c["special"].items():
             special[k] = special.get(k, 0) + v
-        rows.append({"n": n, "rank": max(1, r), "gold": c["gold"], "core": c["core"],
-                     "special": c["special"]})
+        rows.append({"n": n, "rank": max(1, r), "gold": c["gold"], "core": c["core"], "special": c["special"]})
     rows.reverse()
-    return {"rows": rows, "gold": total_gold, "core": total_core, "special": special,
-            "blocked": blocked}
+    return {"rows": rows, "gold": gold, "core": core, "special": special, "blocked": blocked}
 
 
 CSS = """
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:#0B101B;color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Malgun Gothic',sans-serif;line-height:1.65}
+body{margin:0;background:#0B101B;color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Malgun Gothic',sans-serif;line-height:1.6}
 a{color:#38BDF8;text-decoration:none}
 a:hover{text-decoration:underline}
-.wrap{max-width:760px;margin:0 auto;padding:24px 18px 64px}
-nav.top{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:20px}
+.wrap{max-width:760px;margin:0 auto;padding:22px 18px 56px}
+nav.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px;margin-bottom:18px}
+nav.top .lang-switch{margin-left:auto}
 .crumb{font-size:13px;color:#94A3B8;margin:0 0 6px}
-h1{font-size:26px;margin:0 0 4px;line-height:1.3}
+h1{font-size:25px;margin:0 0 4px;line-height:1.3}
 h1 .sub{font-size:15px;color:#94A3B8;font-weight:600}
-h2{font-size:18px;color:#FBBF24;margin:28px 0 8px}
-.lead{color:#94A3B8;font-size:14px;margin:0 0 18px}
-.card{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:16px 18px;margin-top:10px}
+h2{font-size:18px;color:#FBBF24;margin:24px 0 8px}
+.lead{color:#94A3B8;font-size:14px;margin:0 0 14px}
+.card{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:14px 16px;margin-top:8px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.stat{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:10px 12px}
+.stat{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:8px 11px}
 .stat b{display:block;font-size:12px;color:#94A3B8;font-weight:600}
 .stat span{font-size:16px;font-weight:700}
-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-th,td{padding:8px 6px;border-bottom:1px solid rgba(148,163,184,.15);text-align:left}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+th,td{padding:7px 6px;border-bottom:1px solid rgba(148,163,184,.15);text-align:left;vertical-align:top}
+th{font-size:12px;color:#94A3B8;font-weight:600}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 .total{font-weight:700;color:#FBBF24}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.3);margin-right:6px}
-.branch{font-weight:700}
-.cta{display:inline-block;margin-top:16px;padding:11px 16px;border-radius:10px;background:#FBBF24;color:#0B101B;font-weight:700}
-.post{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:12px 14px;margin-top:8px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.3);margin:0 6px 6px 0}
+.cta{display:inline-block;margin-top:16px;padding:10px 15px;border-radius:10px;background:#FBBF24;color:#0B101B;font-weight:700}
+.post{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:11px 13px;margin-top:8px}
 .post .nm{font-weight:700}
 .post .nm img{width:26px;height:26px;border-radius:6px;object-fit:contain;vertical-align:-6px;margin-right:6px}
-.dice-art{float:right;width:92px;height:92px;border-radius:16px;border:1px solid #263450;background:#16203a;object-fit:contain;margin:0 0 8px 14px}
+.dice-art{float:right;width:88px;height:88px;border-radius:16px;border:1px solid #263450;background:#16203a;object-fit:contain;margin:0 0 8px 14px}
 .post .ds{font-size:13px;color:#94A3B8;margin-top:2px}
-footer{margin-top:40px;font-size:12px;color:#64748B}
+.desc{margin:0;white-space:pre-line}
+.note{font-size:12px;color:#94A3B8;margin:8px 0 0}
+.note-gold{font-size:13px;color:#FBBF24;margin:8px 0 0}
+.small{font-size:12px;color:#94A3B8}
+footer{margin-top:36px;font-size:12px;color:#64748B}
+footer a{color:inherit}
 """
 
 
-def page_shell(title, desc, canonical, body, jsonld=None, og_image=None, root="../"):
-    ld = ""
-    if jsonld:
-        ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n'
-    og_img = f'<meta property="og:image" content="{esc(og_image)}">\n' if og_image else ""
+def nav_html(root=""):
     home = root or "./"
-    nav = (f'<nav class="top"><a href="{home}">← 시뮬레이터</a>'
-           f'<a href="{root}start.html">초보 가이드</a>'
-           f'<a href="{root}dice/">주사위 도감</a>'
-           f'<a href="{root}guide.html">가이드</a>'
-           f'<a href="{root}decks.html">추천덱</a>'
-           f'<a href="{root}tips.html">팁</a>'
-           f'<a href="{root}updates.html">업데이트</a>'
-           f'<a href="{root}credits.html">출처</a>'
-           f'<a href="{root}privacy.html">개인정보</a></nav>')
-    foot = (f'<footer>비공식 팬메이드 사이트 · 데이터 기준 랜덤다이스2 v{VERSION} '
-            f'(<a href="https://rd2-lab.com" style="color:inherit" rel="noopener">rd2-lab.com</a>) · '
-            f'아이콘 <a href="https://github.com/NatsuYukiowob/rd2-wiki" style="color:inherit" rel="noopener">rd2-wiki</a> (MIT) · '
-            f'<a href="{root}credits.html" style="color:inherit">출처·라이선스</a> · 111percent와 무관</footer>')
+    links = [f'<a href="{home if href == "" else root + href}" data-i18n="{key}">{label}</a>'
+             for href, key, label in NAV]
+    return ('<nav class="top">' + "".join(links)
+            + '<span class="lang-switch" id="langSwitch" role="group" aria-label="Language"></span></nav>')
+
+
+def foot_html(root=""):
+    return (f'<footer><span data-i18n="foot.unofficial">비공식 팬메이드</span> · '
+            f'<span data-i18n="foot.data">데이터</span> 랜덤다이스2 v{VERSION} '
+            f'(<a href="https://rd2-lab.com" rel="noopener">rd2-lab.com</a>) · '
+            f'<span data-i18n="foot.icons">아이콘</span> '
+            f'<a href="https://github.com/NatsuYukiowob/rd2-wiki" rel="noopener">rd2-wiki</a> (MIT) · '
+            f'<a href="{root}credits.html" data-i18n="foot.credits">출처·라이선스</a> · '
+            f'<span data-i18n="foot.disclaimer">111percent 무관</span></footer>')
+
+
+def page_shell(title, desc, canonical, body, jsonld=None, og_image=None, root="", body_attr="",
+               title_key=None, desc_key=None, title_vars=""):
+    ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n' if jsonld else ""
+    og_img = f'<meta property="og:image" content="{esc(og_image)}">\n' if og_image else ""
+    t_attr = f' data-i18n="{title_key}"{title_vars}' if title_key else ""
+    d_attr = f' data-i18n-attr="content:{desc_key}"' if desc_key else ""
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)}</title>
-<meta name="description" content="{esc(desc)}">
+<title{t_attr}>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}"{d_attr}{title_vars}>
 <link rel="canonical" href="{canonical}">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="article">
@@ -185,95 +235,101 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image=None, root=".
 <meta name="twitter:card" content="summary">
 {ld}<style>{CSS}</style>
 </head>
-<body>
+<body{body_attr}>
 <div class="wrap">
-{nav}
+{nav_html(root)}
 {body}
-{foot}
+{foot_html(root)}
 </div>
+<script src="{root}i18n-data.js"></script>
+<script src="{root}i18n.js"></script>
 </body>
 </html>
 """
 
 
-def dice_page(n):
-    plan = unlock_plan(n["id"])
-    name = esc(n["name"])
-    bname = BRANCH.get(n["b"], "?")
-    bcolor = BRANCH_COLOR.get(n["b"], "#94A3B8")
-    desc_plain = txt(n["desc"])
-    awk_plain = txt(n["awk"])
-    title = f"랜덤다이스2 {txt(n['name'])} 주사위 — 설명·각성·해금 비용 | 다이스트리 시뮬레이터"
-    meta_desc = (f"랜덤다이스2(랜다2) {txt(n['name'])} 주사위의 설명과 7눈 각성 효과, "
-                 f"{bname} 계열 해금 경로와 총비용(골드 {num(plan['gold'])}, 다이스 코어 {num(plan['core'])})을 정리했습니다.")
-    canonical = f"{SITE}/dice/{n['id']}.html"
+def _type_cell(n):
+    return f'<span data-i18n="type.{n["t"]}">{TYPE.get(n["t"], n["t"])}</span>'
 
+
+def dice_page(n):
+    nid = n["id"]
+    plan = unlock_plan(nid)
+    ko_name = esc(n["name"])
+    bcolor = BRANCH_COLOR.get(n["b"], "#94A3B8")
+    title = f"랜덤다이스2 {txt(n['name'])} 주사위 — 설명·각성·해금 비용 | 다이스트리 시뮬레이터"
+    meta_desc = (f"랜덤다이스2(랜다2) {txt(n['name'])} 주사위의 설명과 7눈 각성, "
+                 f"{BRANCH.get(n['b'], '?')} 계열 해금 경로와 총비용(골드 {num(plan['gold'])}, 코어 {num(plan['core'])}).")
+    canonical = f"{SITE}/dice/{nid}.html"
+
+    desc_html = (f'<p class="desc" data-node="{nid}" data-node-field="desc">{esc(n["desc"])}</p>'
+                 if txt(n.get("desc")) else '<p class="desc" data-i18n="dice.noDesc">설명 없음</p>')
     stats = ""
     if n.get("t") == "DICE":
         stats = f"""
 <div class="stats">
-  <div class="stat"><b>공격력</b><span>{esc(n.get('atk') or '-')}</span></div>
-  <div class="stat"><b>공격 간격</b><span>{esc(n.get('spd') or '-')}{'s' if n.get('spd') else ''}</span></div>
-  <div class="stat"><b>타겟</b><span>{esc(n.get('tgt') or '-')}</span></div>
+  <div class="stat"><b data-i18n="dice.atk">공격력</b><span>{esc(n.get('atk') or '-')}</span></div>
+  <div class="stat"><b data-i18n="dice.spd">공격 간격</b><span>{esc(n.get('spd') or '-')}{'s' if n.get('spd') else ''}</span></div>
+  <div class="stat"><b data-i18n="dice.tgt">타겟</b><span data-node="{nid}" data-node-field="tgt">{esc(n.get('tgt') or '-')}</span></div>
 </div>"""
+    awk_html = (f'<h2 data-i18n="dice.awk">7눈 각성</h2><div class="card">'
+                f'<p class="desc" data-node="{nid}" data-node-field="awk">{esc(n["awk"])}</p></div>') if txt(n.get("awk")) else ""
 
     rows = []
     for r in plan["rows"]:
         rn = r["n"]
-        rname = esc(rn["name"])
+        rname = f'<span data-node="{rn["id"]}">{esc(rn["name"])}</span>'
         if r.get("base"):
-            rows.append(f'<tr><td>{rname}</td><td>기본 지급</td><td class="r">0</td><td class="r">0</td></tr>')
+            rows.append(f'<tr><td>{rname}</td><td data-i18n="dice.base">기본 지급</td><td class="r">0</td><td class="r">0</td></tr>')
         elif r.get("free"):
-            rows.append(f'<tr><td>{rname}</td><td>특수 해금</td><td class="r">-</td><td class="r">-</td></tr>')
+            rows.append(f'<tr><td>{rname}</td><td data-i18n="dice.special">특수 해금</td><td class="r">-</td><td class="r">-</td></tr>')
         else:
-            rank_txt = f"Lv.{r['rank']}" if r["rank"] > 1 else "1"
-            rows.append(f'<tr><td>{rname}</td><td>{TYPE.get(rn["t"], rn["t"])} · {rank_txt}</td>'
+            rank_txt = f" · Lv.{r['rank']}" if r["rank"] > 1 else " · 1"
+            rows.append(f'<tr><td>{rname}</td><td>{_type_cell(rn)}{rank_txt}</td>'
                         f'<td class="r">{num(r["gold"])}</td><td class="r">{num(r["core"])}</td></tr>')
     special_txt = ""
     if plan["special"]:
-        special_txt = ('<p style="font-size:13px;color:#FBBF24;margin:8px 0 0">추가로 필요한 특수 코어: '
-                       + " · ".join(f"{SPECIAL.get(k, k)} {num(v)}" for k, v in plan["special"].items())
-                       + '</p>')
+        parts = " · ".join(f'<span data-i18n="special.{k}">{SPECIAL.get(k, k)}</span> {num(v)}' for k, v in plan["special"].items())
+        special_txt = f'<p class="note-gold"><span data-i18n="dice.specialCore">추가 특수 코어:</span> {parts}</p>'
     blocked_txt = ""
     if plan["blocked"]:
-        blocked_txt = (f'<p style="font-size:13px;color:#FBBF24;margin-top:8px">※ '
-                       f'{esc(", ".join(plan["blocked"]))}은(는) 게임 내 특수 해금이 필요해 비용에 포함되지 않았습니다.</p>')
+        names = " · ".join(f'<span data-node="{bid}">{esc(NODE[bid]["name"])}</span>' for bid in plan["blocked"])
+        blocked_txt = (f'<p class="note-gold"><span data-i18n="dice.blocked">※ 특수 해금 필요:</span> '
+                       f'{names} <span data-i18n="dice.blockedTail">(비용 미포함)</span></p>')
 
     next_links = []
-    for nid in n.get("next", []) or []:
-        nn = NODE.get(nid)
+    for nid2 in n.get("next", []) or []:
+        nn = NODE.get(nid2)
         if not nn:
             continue
+        label = f'<span data-node="{nn["id"]}">{esc(nn["name"])}</span>'
         if nn.get("t") == "DICE":
-            next_links.append(f'<a class="tag" href="{nn["id"]}.html">{esc(nn["name"])}</a>')
+            next_links.append(f'<a class="tag" href="{nn["id"]}.html">{label}</a>')
         else:
-            next_links.append(f'<span class="tag">{esc(nn["name"])}</span>')
-    next_html = ""
-    if next_links:
-        next_html = f"<h2>이어지는 노드</h2><div class='card'>{''.join(next_links)}</div>"
+            next_links.append(f'<span class="tag">{label}</span>')
+    next_html = f'<h2 data-i18n="dice.next">이어지는 노드</h2><div class="card">{"".join(next_links)}</div>' if next_links else ""
 
-    body = f"""<p class="crumb"><a href="../">시뮬레이터</a> › <a href="./">주사위 도감</a> › {name}</p>
-<img class="dice-art" src="../icons/{n['id']}.png" alt="{name} 주사위" width="92" height="92" loading="lazy">
-<h1>{name} <span class="sub">주사위</span></h1>
-<p class="lead"><span class="branch" style="color:{bcolor}">{bname} 계열</span> · 랜덤다이스2 데이터 v{VERSION}</p>
-<h2>설명</h2>
-<div class="card"><p style="margin:0">{esc(desc_plain) or '설명 없음'}</p>{stats}</div>
-{f'<h2>7눈 각성</h2><div class="card"><p style="margin:0">{esc(awk_plain)}</p></div>' if awk_plain else ''}
-<h2>해금 비용과 선행 경로</h2>
-<div class="card">
+    body = f"""<p class="crumb"><a href="../" data-i18n="nav.home">← 시뮬레이터</a> › <a href="./" data-i18n="dice.crumb">주사위 도감</a> › <span data-node="{nid}">{ko_name}</span></p>
+<img class="dice-art" src="../icons/{nid}.png" alt="주사위 아이콘" data-i18n-attr="alt:dice.alt" width="88" height="88" loading="lazy">
+<h1><span data-node="{nid}">{ko_name}</span> <span class="sub" data-i18n="type.DICE">주사위</span></h1>
+<p class="lead"><span style="color:{bcolor};font-weight:700" data-branch="{n["b"]}">{BRANCH.get(n["b"], "?")}</span> · v{VERSION}</p>
+<h2 data-i18n="dice.s.desc">설명</h2>
+<div class="card">{desc_html}{stats}</div>
+{awk_html}
+<h2 data-i18n="dice.cost">해금 비용 · 선행 경로</h2>
+<div class="card" style="overflow-x:auto">
 <table>
-<thead><tr><th>노드</th><th>유형</th><th class="r">골드</th><th class="r">코어</th></tr></thead>
+<thead><tr><th data-i18n="dice.th.node">노드</th><th data-i18n="dice.th.type">유형</th><th class="r" data-i18n="dice.th.gold">골드</th><th class="r" data-i18n="dice.th.core">코어</th></tr></thead>
 <tbody>
 {''.join(rows)}
-<tr class="total"><td colspan="2">합계</td><td class="r">{num(plan['gold'])}</td><td class="r">{num(plan['core'])}</td></tr>
+<tr class="total"><td colspan="2" data-i18n="dice.total">합계</td><td class="r">{num(plan['gold'])}</td><td class="r">{num(plan['core'])}</td></tr>
 </tbody>
 </table>
-{special_txt}
-{blocked_txt}
-<p style="font-size:13px;color:#94A3B8;margin:10px 0 0">아무 노드도 해금하지 않은 상태에서 {name}까지 가는 데 필요한 총량입니다. 최대 랭크까지 올리는 비용은 시뮬레이터에서 확인하세요.</p>
+{special_txt}{blocked_txt}
+<p class="note" data-i18n="dice.note">아무것도 안 해금한 상태 기준 · 최대 랭크 비용은 시뮬레이터에서</p>
 </div>
 {next_html}
-<a class="cta" href="../?node={n['id']}">시뮬레이터에서 {name} 경로 계산하기 →</a>"""
+<a class="cta" href="../?node={nid}"><span data-i18n="dice.ctaPrefix">시뮬레이터에서</span> <span data-node="{nid}">{ko_name}</span> <span data-i18n="dice.ctaSuffix">경로 계산 →</span></a>"""
 
     jsonld = {
         "@context": "https://schema.org",
@@ -284,17 +340,17 @@ def dice_page(n):
             {"@type": "ListItem", "position": 3, "name": txt(n["name"]), "item": canonical},
         ],
     }
-    return page_shell(title, meta_desc, canonical, body, jsonld, og_image=f"{SITE}/icons/{n['id']}.png")
+    body_attr = f' data-dice-id="{nid}" data-branch-id="{n["b"]}" data-gold="{plan["gold"]}" data-core="{plan["core"]}"'
+    return page_shell(title, meta_desc, canonical, body, jsonld, og_image=f"{SITE}/icons/{nid}.png", root="../", body_attr=body_attr)
 
 
 def dice_index_page(dice):
     total = len(dice)
-    title = f"랜덤다이스2 주사위 도감 — 전체 {total}종 설명·각성·해금 비용"
-    desc = (f"랜덤다이스2(랜다2) 주사위 {total}종을 계열별로 정리했습니다. "
-            f"각 주사위의 설명, 7눈 각성 효과, 해금 경로와 필요한 골드·다이스 코어를 확인하세요.")
+    title = f"랜덤다이스2 주사위 도감 — 전체 {total}종"
+    desc = f"랜덤다이스2 주사위 {total}종. 계열별 설명·7눈 각성·해금 비용."
     canonical = f"{SITE}/dice/"
-    parts = [f'<h1>랜덤다이스2 주사위 도감</h1>',
-             f'<p class="lead">v{VERSION} 기준 전체 {total}종 · 계열별 정리</p>']
+    parts = ['<h1 data-i18n="dice.index.h1">랜덤다이스2 주사위 도감</h1>',
+             f'<p class="lead" data-i18n="dice.index.lead" data-var-ver="{VERSION}" data-var-n="{total}">v{VERSION} · 전체 {total}종 · 계열별</p>']
     for b in [1, 2, 3, 4, 5]:
         arr = [n for n in dice if n["b"] == b]
         if not arr:
@@ -303,21 +359,21 @@ def dice_index_page(dice):
         for n in arr:
             p = unlock_plan(n["id"])
             cards.append(
-                f'<div class="post"><a class="nm" href="{n["id"]}.html"><img src="../icons/{n["id"]}.png" alt="" width="26" height="26" loading="lazy">{esc(n["name"])}</a>'
-                f'<span class="tag" style="margin-left:6px">골드 {num(p["gold"])} · 코어 {num(p["core"])}</span>'
-                f'<div class="ds">{esc(n["desc"])}</div></div>')
-        parts.append(f'<h2 style="color:{BRANCH_COLOR[b]}">{BRANCH[b]} 계열 ({len(arr)})</h2>' + "".join(cards))
-    parts.append('<p style="margin-top:24px"><a class="cta" href="../">시뮬레이터 열기 →</a></p>')
+                f'<div class="post"><a class="nm" href="{n["id"]}.html"><img src="../icons/{n["id"]}.png" alt="" width="26" height="26" loading="lazy">'
+                f'<span data-node="{n["id"]}">{esc(n["name"])}</span></a>'
+                f'<span class="tag" style="margin-left:6px"><span data-i18n="unit.gold">골드</span> {num(p["gold"])} · <span data-i18n="unit.core">코어</span> {num(p["core"])}</span>'
+                f'<div class="ds" data-node="{n["id"]}" data-node-field="desc">{esc(n["desc"])}</div></div>')
+        parts.append(f'<h2 style="color:{BRANCH_COLOR[b]}"><span data-branch="{b}">{BRANCH[b]}</span> '
+                     f'<span data-i18n="dice.branchSuffix">계열</span> ({len(arr)})</h2>' + "".join(cards))
+    parts.append('<p style="margin-top:22px"><a class="cta" href="../" data-i18n="decks.ctaAll">시뮬레이터 열기 →</a></p>')
 
     jsonld = {
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        "name": title,
-        "url": canonical,
+        "@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": canonical,
         "inLanguage": "ko",
         "isPartOf": {"@type": "WebSite", "name": "랜덤다이스2 다이스트리 시뮬레이터", "url": f"{SITE}/"},
     }
-    return page_shell(title, desc, canonical, "\n".join(parts), jsonld)
+    return page_shell(title, desc, canonical, "\n".join(parts), jsonld, root="../",
+                      title_key="dice.index.title", desc_key="dice.index.desc", title_vars=f' data-var-n="{total}"')
 
 
 def main():
@@ -339,9 +395,7 @@ def main():
     lines.append("</urlset>")
     (ROOT / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    (ROOT / "robots.txt").write_text(
-        "User-agent: *\nAllow: /\n\nSitemap: " + f"{SITE}/sitemap.xml\n", encoding="utf-8")
-
+    (ROOT / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: " + f"{SITE}/sitemap.xml\n", encoding="utf-8")
     print(f"dice pages: {len(dice)} + index, sitemap urls: {len(urls)}")
 
 

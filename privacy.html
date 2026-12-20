@@ -3,31 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>개인정보처리방침 - 랜덤다이스2 다이스트리 시뮬레이터</title>
+<title data-i18n="priv.title">개인정보처리방침 - 랜덤다이스2 다이스트리 시뮬레이터</title>
+<meta name="description" content="랜덤다이스2 다이스트리 시뮬레이터 개인정보처리방침." data-i18n-attr="content:priv.desc">
+<link rel="canonical" href="https://gjm1128.github.io/rd2-dice-tree/privacy.html">
+<meta name="robots" content="index, follow">
 <style>
-  body { margin: 0; background: #0B101B; color: #F1F5F9; font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif; line-height: 1.65; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 18px 60px; }
-  a { color: #38BDF8; }
-  h1 { font-size: 24px; margin-bottom: 8px; }
-  h2 { font-size: 18px; margin-top: 24px; color: #FBBF24; }
-  .card { background: #121A2B; border: 1px solid rgba(148,163,184,0.18); border-radius: 14px; padding: 16px 18px; margin-top: 12px; }
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0B101B;color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Malgun Gothic',sans-serif;line-height:1.6}
+a{color:#38BDF8;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:760px;margin:0 auto;padding:22px 18px 56px}
+nav.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px;margin-bottom:18px}
+nav.top .lang-switch{margin-left:auto}
+.crumb{font-size:13px;color:#94A3B8;margin:0 0 6px}
+h1{font-size:25px;margin:0 0 4px}
+h2{font-size:18px;color:#FBBF24;margin:20px 0 6px}
+.card{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:14px 16px;margin-top:8px}
+.card p{margin:0}
+footer{margin-top:36px;font-size:12px;color:#64748B}
+footer a{color:inherit}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div style="margin-bottom:20px;"><a href="./">← 시뮬레이터로 돌아가기</a> · <a href="./guide.html">사용 가이드</a></div>
-  <h1>개인정보처리방침</h1>
-  <div class="card">
-    <h2>1. 수집하는 개인정보 및 저장 데이터</h2>
-    <p>본 사이트는 별도의 회원가입이나 로그인을 요구하지 않으며, 서버에 이용자의 개인정보를 수집·저장하지 않습니다. 시뮬레이터에서 선택한 노드 레벨 및 보유 재화 입력값은 이용자의 브라우저 로컬 저장소(localStorage)에만 저장됩니다.</p>
-
-    <h2>2. 쿠키 및 맞춤형 광고 (Google AdSense)</h2>
-    <p>본 사이트는 광고 게재를 위해 Google AdSense를 사용할 수 있습니다. Google을 포함한 제3자 공급업체는 쿠키를 사용하여 이용자의 이전 방문 기록을 바탕으로 맞춤형 광고를 제공할 수 있습니다.</p>
-    <p>이용자는 <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤형 광고를 사용 중지하거나, <a href="https://www.aboutads.info" target="_blank" rel="noopener">aboutads.info</a>를 통해 제3자 공급업체의 쿠키 사용을 거부할 수 있습니다.</p>
-
-    <h2>3. 시행일</h2>
-    <p>본 방침은 2026년 12월 20일부터 적용됩니다.</p>
-  </div>
+<nav class="top"><a href="./" data-i18n="nav.home">← 시뮬레이터</a><a href="./start.html" data-i18n="nav.start">초보 가이드</a><a href="./dice/" data-i18n="nav.dice">주사위 도감</a><a href="./guide.html" data-i18n="nav.guide">가이드</a><a href="./decks.html" data-i18n="nav.decks">추천덱</a><a href="./tips.html" data-i18n="nav.tips">팁</a><a href="./updates.html" data-i18n="nav.updates">업데이트</a><a href="./credits.html" data-i18n="nav.credits">출처</a><a href="./privacy.html" data-i18n="nav.privacy">개인정보</a><span class="lang-switch" id="langSwitch" role="group" aria-label="Language"></span></nav>
+<p class="crumb"><a href="./" data-i18n="nav.home">← 시뮬레이터</a> › <span data-i18n="priv.crumb">개인정보</span></p>
+<h1 data-i18n="priv.h1">개인정보처리방침</h1>
+<div class="card">
+  <h2 data-i18n="priv.s1">1. 수집·저장</h2>
+  <p data-i18n="priv.p1">회원가입·로그인 없음 · 서버에 개인정보 미수집 · 노드 레벨·보유 재화는 브라우저 localStorage에만 저장</p>
+  <h2 data-i18n="priv.s2">2. 쿠키·광고 (Google AdSense)</h2>
+  <p data-i18n="priv.p2">Google AdSense 사용 시 제3자 쿠키로 맞춤 광고 표시. Google 광고 설정 또는 aboutads.info에서 거부 가능.</p>
+  <h2 data-i18n="priv.s3">3. 시행일</h2>
+  <p data-i18n="priv.p3">2026년 12월 20일부터 적용</p>
 </div>
+<footer><span data-i18n="foot.unofficial">비공식 팬메이드</span> · <span data-i18n="foot.data">데이터</span> 랜덤다이스2 v1.2.4 (<a href="https://rd2-lab.com" rel="noopener">rd2-lab.com</a>) · <span data-i18n="foot.icons">아이콘</span> <a href="https://github.com/NatsuYukiowob/rd2-wiki" rel="noopener">rd2-wiki</a> (MIT) · <a href="./credits.html" data-i18n="foot.credits">출처·라이선스</a> · <span data-i18n="foot.disclaimer">111percent 무관</span></footer>
+</div>
+<script src="i18n-data.js"></script>
+<script src="i18n.js"></script>
 </body>
 </html>
