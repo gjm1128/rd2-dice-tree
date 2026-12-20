@@ -17,51 +17,71 @@
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "랜덤다이스2 다이스트리 시뮬레이터", "item": "https://gjm1128.github.io/rd2-dice-tree/"}, {"@type": "ListItem", "position": 2, "name": "주사위 도감", "item": "https://gjm1128.github.io/rd2-dice-tree/dice/"}, {"@type": "ListItem", "position": 3, "name": "왜곡", "item": "https://gjm1128.github.io/rd2-dice-tree/dice/5010.html"}]}</script>
 <style>
-:root{color-scheme:dark}
+:root{color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:#0B101B;color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Malgun Gothic',sans-serif;line-height:1.6}
-a{color:#38BDF8;text-decoration:none}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#F2F4F6;color:#191F28;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans JP","Noto Sans TC",sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:#3182F6;text-decoration:none}
 a:hover{text-decoration:underline}
-.wrap{max-width:760px;margin:0 auto;padding:22px 18px 56px}
-nav.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px;margin-bottom:18px}
-nav.top .lang-switch{margin-left:auto}
-.crumb{font-size:13px;color:#94A3B8;margin:0 0 6px}
-h1{font-size:25px;margin:0 0 4px;line-height:1.3}
-h1 .sub{font-size:15px;color:#94A3B8;font-weight:600}
-h2{font-size:18px;color:#FBBF24;margin:24px 0 8px}
-.lead{color:#94A3B8;font-size:14px;margin:0 0 14px}
-.card{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:14px 16px;margin-top:8px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.stat{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:8px 11px}
-.stat b{display:block;font-size:12px;color:#94A3B8;font-weight:600}
-.stat span{font-size:16px;font-weight:700}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(242,244,246,.82);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-bottom:1px solid rgba(25,31,40,.06)}
+.topbar-in{max-width:760px;margin:0 auto;padding:10px 18px}
+nav.top{display:flex;align-items:center;gap:2px;width:100%;min-width:0}
+nav.top a.top-link{display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:600;color:#4E5968;white-space:nowrap}
+nav.top a.top-link:hover{background:rgba(25,31,40,.05);text-decoration:none;color:#191F28}
+nav.top .top-spring{flex:1;min-width:4px}
+.menu-btn{appearance:none;flex-shrink:0;margin-left:8px;width:40px;height:40px;border-radius:14px;border:0;background:#FFFFFF;color:#191F28;font-size:18px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(25,31,40,.06),0 0 0 1px rgba(25,31,40,.04);transition:background .15s,transform .1s}
+.menu-btn:hover{background:#F9FAFB}
+.menu-btn:active{transform:scale(.95)}
+.wrap{max-width:760px;margin:0 auto;padding:26px 18px 56px}
+.crumb{font-size:13px;color:#8B95A1;margin:0 0 12px}
+.crumb a{color:#4E5968}
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px;line-height:1.3;color:#191F28}
+h1 .sub{font-size:15px;color:#8B95A1;font-weight:600}
+h2{font-size:18px;font-weight:700;letter-spacing:-.01em;color:#191F28;margin:28px 0 10px}
+.lead{color:#4E5968;font-size:15px;margin:0 0 16px}
+.card{background:#FFFFFF;border-radius:20px;padding:20px 22px;margin-top:10px;box-shadow:0 1px 2px rgba(25,31,40,.04),0 0 0 1px rgba(25,31,40,.03)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stat{background:#F2F4F6;border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-size:12px;color:#8B95A1;font-weight:600}
+.stat span{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
-th,td{padding:7px 6px;border-bottom:1px solid rgba(148,163,184,.15);text-align:left;vertical-align:top}
-th{font-size:12px;color:#94A3B8;font-weight:600}
+th,td{padding:10px 6px;border-bottom:1px solid #F2F4F6;text-align:left;vertical-align:top}
+th{font-size:12px;color:#8B95A1;font-weight:600;border-bottom:1px solid #E5E8EB}
+tbody tr:last-child td{border-bottom:none}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
-.total{font-weight:700;color:#FBBF24}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.3);margin:0 6px 6px 0}
-.cta{display:inline-block;margin-top:16px;padding:10px 15px;border-radius:10px;background:#FBBF24;color:#0B101B;font-weight:700}
-.post{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:11px 13px;margin-top:8px}
-.post .nm{font-weight:700}
-.post .nm img{width:26px;height:26px;border-radius:6px;object-fit:contain;vertical-align:-6px;margin-right:6px}
-.dice-art{float:right;width:88px;height:88px;border-radius:16px;border:1px solid #263450;background:#16203a;object-fit:contain;margin:0 0 8px 14px}
-.post .ds{font-size:13px;color:#94A3B8;margin-top:2px}
+.total{font-weight:700;color:#191F28}
+.total td{border-top:1px solid #E5E8EB}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#F2F4F6;color:#4E5968;margin:0 6px 6px 0}
+.cta{display:inline-flex;align-items:center;gap:6px;margin-top:18px;padding:12px 18px;border-radius:14px;background:#3182F6;color:#FFFFFF;font-size:15px;font-weight:700}
+.cta:hover{background:#1B64DA;text-decoration:none}
+.post{background:#FFFFFF;border-radius:16px;padding:14px 16px;margin-top:8px;box-shadow:0 1px 2px rgba(25,31,40,.04),0 0 0 1px rgba(25,31,40,.03)}
+.post .nm{font-weight:700;color:#191F28}
+.post .nm img{width:28px;height:28px;border-radius:8px;object-fit:contain;vertical-align:-7px;margin-right:8px}
+.post .ds{font-size:13px;color:#4E5968;margin-top:4px}
+.dice-art{float:right;width:88px;height:88px;border-radius:20px;background:#F2F4F6;object-fit:contain;margin:0 0 8px 14px}
 .desc{margin:0;white-space:pre-line}
-.note{font-size:12px;color:#94A3B8;margin:8px 0 0}
-.note-gold{font-size:13px;color:#FBBF24;margin:8px 0 0}
-.small{font-size:12px;color:#94A3B8}
-footer{margin-top:36px;font-size:12px;color:#64748B}
-footer a{color:inherit}
+.note{font-size:12px;color:#8B95A1;margin:10px 0 0}
+.note-gold{font-size:13px;font-weight:600;color:#1B64DA;margin:10px 0 0}
+.small{font-size:13px;color:#8B95A1}
+footer{margin-top:40px;font-size:12px;color:#8B95A1;line-height:1.8}
+footer a{color:#8B95A1}
+footer a:hover{color:#4E5968}
+@media (max-width:640px){
+  nav.top a.opt-wide{display:none}
+  .topbar-in{padding:8px 12px}
+  .wrap{padding:20px 16px 48px}
+  .card{padding:18px 16px;border-radius:18px}
+  h1{font-size:23px}
+}
 </style>
 </head>
 <body data-dice-id="5010" data-branch-id="5" data-gold="3000" data-core="24">
+<header class="topbar"><div class="topbar-in"><nav class="top" aria-label="Main"><a class="top-link" href="../" data-i18n="nav.sim">시뮬레이터</a><a class="top-link opt-wide" href="../start.html" data-i18n="nav.startShort">초보</a><a class="top-link opt-wide" href="../decks.html" data-i18n="nav.decks">추천덱</a><a class="top-link" href="../dice/" data-i18n="nav.diceShort">도감</a><span class="top-spring"></span><span class="lang-switch" id="langSwitch" role="group" aria-label="Language"></span><button type="button" class="menu-btn" id="btnMenu" aria-label="메뉴" aria-expanded="false" aria-controls="rd2Drawer" data-i18n-attr="aria-label:nav.menu">☰</button></nav></div></header>
 <div class="wrap">
-<nav class="top"><a href="../" data-i18n="nav.home">← 시뮬레이터</a><a href="../start.html" data-i18n="nav.start">초보 가이드</a><a href="../dice/" data-i18n="nav.dice">주사위 도감</a><a href="../guide.html" data-i18n="nav.guide">가이드</a><a href="../decks.html" data-i18n="nav.decks">추천덱</a><a href="../tips.html" data-i18n="nav.tips">팁</a><a href="../updates.html" data-i18n="nav.updates">업데이트</a><a href="../credits.html" data-i18n="nav.credits">출처</a><a href="../privacy.html" data-i18n="nav.privacy">개인정보</a><span class="lang-switch" id="langSwitch" role="group" aria-label="Language"></span></nav>
 <p class="crumb"><a href="../" data-i18n="nav.home">← 시뮬레이터</a> › <a href="./" data-i18n="dice.crumb">주사위 도감</a> › <span data-node="5010">왜곡</span></p>
 <img class="dice-art" src="../icons/5010.png" alt="주사위 아이콘" data-i18n-attr="alt:dice.alt" width="88" height="88" loading="lazy">
 <h1><span data-node="5010">왜곡</span> <span class="sub" data-i18n="type.DICE">주사위</span></h1>
-<p class="lead"><span style="color:#F43F5E;font-weight:700" data-branch="5">혼돈</span> · v1.2.4</p>
+<p class="lead"><span style="color:#E03131;font-weight:700" data-branch="5">혼돈</span> · v1.2.4</p>
 <h2 data-i18n="dice.s.desc">설명</h2>
 <div class="card"><p class="desc" data-node="5010" data-node-field="desc">보드 내 주사위 합성 시 스택 획득, 왜곡 주사위 합성 시 스택에 비례한 [왜곡] 발사</p>
 <div class="stats">

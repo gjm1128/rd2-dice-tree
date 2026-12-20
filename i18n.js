@@ -12,6 +12,11 @@
   var LABEL = { ko: 'KO', en: 'EN', ja: 'JA', 'zh-tw': '繁中' };
   var HTML_LANG = { ko: 'ko', en: 'en', ja: 'ja', 'zh-tw': 'zh-Hant' };
   var KEY = 'rd2_lang';
+  // 이 스크립트가 위치한 기준 경로 ("" 또는 "../") — 드로어 링크용
+  var ROOT = (function () {
+    var s = document.currentScript && document.currentScript.getAttribute('src');
+    return s ? s.replace(/[^/]*$/, '') : '';
+  })();
   var listeners = [];
   var lang = 'ko';
   var ORIG_TITLE = document.title;
@@ -23,8 +28,9 @@
   var STR = {
     ko: {
       // 공용
-      'nav.home': '← 시뮬레이터', 'nav.start': '초보 가이드', 'nav.dice': '주사위 도감', 'nav.guide': '가이드',
-      'nav.decks': '추천덱', 'nav.tips': '팁', 'nav.updates': '업데이트', 'nav.credits': '출처', 'nav.privacy': '개인정보',
+      'nav.home': '← 시뮬레이터', 'nav.start': '초보 가이드', 'nav.dice': '주사위 도감', 'nav.guide': '사용법',
+      'nav.decks': '추천덱', 'nav.tips': '모불뎀 팁', 'nav.updates': '업데이트', 'nav.credits': '출처', 'nav.privacy': '개인정보',
+      'nav.sim': '시뮬레이터', 'nav.startShort': '초보', 'nav.diceShort': '도감', 'nav.menu': '메뉴', 'nav.menuTitle': '메뉴', 'nav.close': '닫기',
       'foot.unofficial': '비공식 팬메이드', 'foot.data': '데이터', 'foot.icons': '아이콘', 'foot.credits': '출처·라이선스', 'foot.disclaimer': '111percent 무관',
       'unit.gold': '골드', 'unit.core': '코어',
       'type.DICE': '주사위', 'type.DICE_RUNE': '룬', 'type.PLAYER_PASSIVE': '패시브', 'type.PERK': '특전',
@@ -36,8 +42,6 @@
       'sim.search': '검색', 'sim.deck': '덱', 'sim.budget': '재화', 'sim.share': '트리 공유', 'sim.shareTitle': '내 트리 공유 링크 복사',
       'sim.reset': '초기화', 'sim.zoomIn': '확대', 'sim.zoomOut': '축소', 'sim.center': '중앙으로',
       'sim.legend.dice': '■ 주사위', 'sim.legend.rune': '◆ 룬', 'sim.legend.passive': '● 패시브',
-      'sim.legend.start': '👋 초보 가이드', 'sim.legend.guide': '가이드', 'sim.legend.diceIndex': '주사위 도감', 'sim.legend.decks': '추천덱',
-      'sim.legend.tips': '팁', 'sim.legend.updates': '업데이트', 'sim.legend.privacy': '개인정보', 'sim.legend.credits': '출처',
       // 검색
       'sim.search.title': '🔍 주사위 · 노드 검색', 'sim.search.ph': '이름·룬·효과·각성 검색 (예: 포식, 각성)', 'sim.search.empty': '검색 결과 없음',
       'sim.search.cost': '경로 포함 · 골드 {g} · 코어 {c}',
@@ -45,7 +49,7 @@
       'sim.budget.title': '보유 재화 · 특수 해금', 'sim.budget.gold': '보유 골드 (선택)', 'sim.budget.core': '보유 다이스 코어 (선택)',
       'sim.budget.phGold': '예: 150000', 'sim.budget.phCore': '예: 40', 'sim.budget.special': '특수 해금 주사위 (보유 시 체크)',
       'sim.budget.chk4008': '⚖️ 태극 (7일 임무 700)', 'sim.budget.chk5006': '🌀 탐욕 (토벌 보상 2100)', 'sim.budget.chk5008': '🌀 공허 (아레나 패스 300)',
-      'sim.budget.save': '저장', 'sim.budget.auto': '✨ 자동 빌드 추천', 'sim.toast.budget': '보유 재화 저장됨',
+      'sim.budget.save': '저장', 'sim.budget.auto': '✨ 재화 분배 마법사', 'sim.toast.budget': '보유 재화 저장됨',
       // 덱
       'sim.deck.title': '덱 해금 (최대 5개)', 'sim.deck.clear': '비우기', 'sim.deck.apply': '선택 덱 일괄 해금',
       'sim.deck.preview': '추가 필요: 골드 {g} · 코어 {c}', 'sim.deck.hint': '주사위 최대 5개 선택 → 최단 경로 계산', 'sim.deck.slot': '슬롯 {n}',
@@ -58,15 +62,23 @@
       'sim.welcome.b1': '노드 탭 → 선행 경로·골드·코어 계산', 'sim.welcome.b2': '재화 입력 → 부족량·다음 추천',
       'sim.welcome.b3': '처음이면 3분 초보 가이드', 'sim.welcome.skip': '둘러보기', 'sim.welcome.guide': '초보 가이드 →',
       // 자동 추천
-      'sim.auto.title': '✨ 내 재화로 뭐 찍을까?', 'sim.auto.sumBudget': '보유 {bits} · 가능한 것부터',
-      'sim.auto.sumNoBudget': '보유 재화 미입력 · 필요량만 표시', 'sim.auto.routes': '추천 루트 (추가 필요량)', 'sim.auto.passives': '가성비 다음 랭크 (패시브)',
-      'sim.auto.done': '✓ 이미 열림', 'sim.auto.insufficient': '보유 재화 부족', 'sim.auto.needSpecial': '특수 해금 필요: {names}', 'sim.auto.lack': '{lack} 부족', 'sim.auto.ok': '✓ 가능',
-      'sim.auto.unlock': '경로 해금', 'sim.auto.plusOne': '+1랭크', 'sim.auto.line': '+{gain}% · {cost} · 1만 골드당 {eff}%p',
-      'sim.toast.route': '추천 경로 해금 완료', 'sim.toast.rankUp': '{name} {rank}랭크로 올림', 'sim.toast.specialNeed': '특수 해금 필요: {names}',
-      'route.1.label': '마법 → 적응', 'route.1.why': '전개 주사위 · 소환·콤보 동시 해금',
-      'route.2.label': '공학 → 톱날·기어', 'route.2.why': '초보 첫 덱(기어덱)',
-      'route.3.label': '혼돈 → 포식', 'route.3.why': '후반 고점 딜러',
-      'route.4.label': '질서 → 태극·성장', 'route.4.why': '태극(7일 임무) → 성장',
+      // 재화 분배 마법사
+      'sim.auto.title': '✨ 재화 분배 마법사',
+      'sim.auto.done': '✓ 이미 열림', 'sim.auto.needSpecial': '특수 해금 필요: {names}', 'sim.auto.lack': '{lack} 부족', 'sim.auto.ok': '✓ 가능',
+      'sim.wiz.step1': '① 목표 덱 선택', 'sim.wiz.step2': '② 남은 재화 분배',
+      'sim.wiz.budgetGold': '보유 골드', 'sim.wiz.budgetCore': '보유 다이스 코어',
+      'sim.wiz.budgetHint': '비우면 한도 없이 우선순위 상위 10개 노드까지만 보여줍니다.',
+      'sim.wiz.remaining': '남은 재화: 골드 {g} · 코어 {c}', 'sim.wiz.noLimit': '한도 없음',
+      'sim.wiz.pick': '목표 덱을 하나 고르세요', 'sim.wiz.starter': '초보 기어덱',
+      'sim.wiz.unlockDeck': '목표 덱 경로 해금', 'sim.wiz.deckDone': '목표 덱 경로를 해금했습니다',
+      'sim.wiz.deckChosen': '목표 덱: {name}', 'sim.wiz.back': '← 덱 다시 고르기',
+      'sim.wiz.planLead': '모불뎀은 구간 효율 순(0.6%형 1~5 → 1.2%형 1~5 → 3.0%형 1~5 → 6~10 → …), 이후 데미지 스탯을 골드 효율 순으로 분배합니다.',
+      'sim.wiz.gain.modam': '모불뎀', 'sim.wiz.gain.dmg': '계열 대미지', 'sim.wiz.gain.crit': '치명타 확률', 'sim.wiz.gain.skill': '스킬 파워', 'sim.wiz.gain.spd': '공격속도',
+      'sim.wiz.estTotal': '예상 상승: {parts}', 'sim.wiz.gainFmt': '+{v}%p', 'sim.wiz.rankFmt': 'R{a} → R{b}',
+      'sim.wiz.items': '분배 항목 ({n})', 'sim.wiz.apply': '추천 분배 일괄 적용', 'sim.wiz.applied': '추천 분배를 트리에 적용했습니다',
+      'sim.wiz.appliedLeft': '적용 완료 · 남은 재화: 골드 {g} · 코어 {c}',
+      'sim.wiz.empty': '배분할 수 있는 데미지 패시브가 없거나 남은 재화가 부족합니다.',
+      'sim.wiz.specialSkip': '특수 해금이 필요한 노드는 건너뜁니다.',
       // 상세
       'sim.detail.base': '기본 지급', 'sim.detail.special': '특수 해금', 'sim.detail.atk': '공격력', 'sim.detail.spd': '공격 간격',
       'sim.detail.tgt': '타겟', 'sim.detail.awk': '✨ 7눈 각성', 'sim.detail.prereq': '선행 조건', 'sim.detail.baseOwned': '기본 지급 (항상 해금)',
@@ -80,7 +92,7 @@
       'sim.confirm.tree': '공유된 트리를 불러올까요?\n현재 트리({n}개 노드)가 이 트리로 바뀝니다.', 'sim.prompt.share': '공유 링크를 복사하세요',
       // 시작 가이드
       'start.title': '랜덤다이스2 초보 가이드 — 다이스트리 3분 요약', 'start.desc': '랜덤다이스2 초보 가이드. 다이스트리 구조, 해금 순서, 첫 덱(기어덱), 화면 조작, 자주 하는 실수를 비용과 함께 정리.',
-      'start.crumb': '초보 가이드', 'start.h1': '랜덤다이스2 초보 가이드', 'start.lead': '3분 요약 · 데이터 v{ver} 기준',
+      'start.h1': '랜덤다이스2 초보 가이드', 'start.lead': '3분 요약 · 데이터 v{ver} 기준',
       'start.sumTitle': '한 줄 요약', 'start.sumBody': '뽑기 없이 골드·코어로 다이스트리에서 주사위를 직접 해금. 범용 주사위부터 여는 게 좋아요.',
       'start.s1': '1. 다이스트리란', 'start.s1a': '전투 밖에서 골드·코어로 노드를 여는 계정 성장 트리 (해금은 영구)',
       'start.s1b': '노드 4종 — 주사위 · 룬 · 패시브 · 특전', 'start.s1c': '5계열 — 자연 · 공학 · 마법 · 질서 · 혼돈', 'start.s1d': '기본 지급 — 불 · 바람 · 얼음 · 철갑 · 전기',
@@ -100,7 +112,7 @@
       'start.next4': '가이드 — 용어·FAQ', 'start.next5': '업데이트 기록', 'start.cta': '시뮬레이터 열기 →',
       // 팁
       'tips.title': '랜덤다이스2 모불뎀 최적 루트 — 효율 순서 | 다이스트리 팁', 'tips.desc': '랜덤다이스2 모불뎀(모든 주사위 불렛 대미지) 15개 노드의 구조와 골드 효율 순서를 데이터로 계산한 최적 루트.',
-      'tips.crumb': '팁', 'tips.h1': '모불뎀 최적 루트', 'tips.lead': '랜덤다이스2 다이스트리 팁 · 데이터 v{ver} 기준 · rd2-lab 수치 계산',
+      'tips.h1': '모불뎀 최적 루트', 'tips.lead': '랜덤다이스2 다이스트리 팁 · 데이터 v{ver} 기준 · rd2-lab 수치 계산',
       'tips.intro': '모불뎀 = 이름이 ‘모든 주사위 대미지’인 패시브 15개(5계열×3종). 형태별 랭크·가성비가 달라요.',
       'tips.s1': '① 모불뎀 3종류', 'tips.th.form': '형태', 'tips.th.maxrank': '최대 랭크', 'tips.th.r1': '1랭크', 'tips.th.per': '랭크당',
       'tips.th.full': '만렙 합계', 'tips.th.maxgold': '만렙 총골드', 'tips.th.maxcore': '만렙 코어',
@@ -120,7 +132,7 @@
       'tips.cta': '시뮬레이터에서 내 트리로 계산 →',
       // 추천덱
       'decks.title': '랜덤다이스2 추천덱 · 뜨는덱 (디시 갤러리 정리)', 'decks.desc': '랜덤다이스2 디시인사이드 갤러리 화제 추천덱·뜨는덱. 덱별 구성과 해금 비용을 시뮬레이터에서 바로 계산.',
-      'decks.crumb': '추천덱', 'decks.h1': '추천덱 · 뜨는덱', 'decks.lead': 'DC 갤러리 화제 덱 · {updated} 정리 · 데이터 v{ver}',
+      'decks.h1': '추천덱 · 뜨는덱', 'decks.lead': 'DC 갤러리 화제 덱 · {updated} 정리 · 데이터 v{ver}',
       'decks.note1': '원문 링크 확인 · 패치로 달라질 수 있음', 'decks.note2': '비용은 선행 포함 0 기준 · 내 재화 가능 여부는 시뮬레이터 ‘재화’에 입력',
       'decks.role.support': '서폿', 'decks.role.dealer': '딜러', 'decks.deckWord': '덱', 'decks.h2.other': '기타',
       'decks.cost': '0에서 전부 해금:', 'decks.special': '특수 해금:', 'decks.cta': '경로 계산 →', 'decks.source': '출처:',
@@ -141,7 +153,7 @@
       'decks.d12.note': '치명타 피해용 전기덱. 남은 한 자리 자유(공명 등).',
       // 업데이트
       'upd.title': '랜덤다이스2 업데이트 기록 — 버전별 변화 요약', 'upd.desc': '랜덤다이스2 버전별 업데이트 기록. 1.0 출시부터 v1.2.4(대공황·지옥 난이도)까지 변화 요약.',
-      'upd.crumb': '업데이트 기록', 'upd.h1': '랜덤다이스2 업데이트 기록', 'upd.lead': 'rd2-lab 버전별 변화 요약 · 데이터 스냅샷 v{ver}',
+      'upd.h1': '랜덤다이스2 업데이트 기록', 'upd.lead': 'rd2-lab 버전별 변화 요약 · 데이터 스냅샷 v{ver}',
       'upd.notice': '최신 게임 v1.2.5 · 사이트 데이터는 rd2-lab v{ver} 스냅샷',
       'upd.h2': '버전별 기록 ({n})', 'upd.badge.site': '이 사이트 데이터', 'upd.badge.new': '최신', 'upd.noticeLink': '공식 공지',
       'upd.nodes': '노드 {n}', 'upd.cta': '시뮬레이터 열기 →',
@@ -160,7 +172,7 @@
       // 가이드
       'guide.title': '사용 가이드 & 5계열 안내 - 랜덤다이스2 다이스트리 시뮬레이터', 'guide.desc': '랜덤다이스2 다이스트리 5계열 특징, 사용법, 용어, FAQ.',
       'guide.h1': '랜덤다이스2 다이스트리 가이드', 'guide.ver': '게임 v1.2.4 기준 (rd2-lab 스냅샷) · 최신 게임 v1.2.5',
-      'guide.crumb': '가이드', 'guide.intro': '골드·다이스 코어로 주사위·룬·패시브·특전을 해금하는 성장 트리. 초기화 재화가 아까우니 미리 계산하세요.',
+      'guide.intro': '골드·다이스 코어로 주사위·룬·패시브·특전을 해금하는 성장 트리. 초기화 재화가 아까우니 미리 계산하세요.',
       'guide.s1': '1. 5계열', 'guide.b1': '자연 (위·초록) — 불·바람·얼음·독·가시·빛 · 안정적 초반 딜·서포트',
       'guide.b2': '공학 (왼쪽 아래·주황) — 철갑·기어·톱날·네온·원자·광산 · 배치·지속 화력',
       'guide.b3': '마법 (오른쪽 아래·보라) — 전기·마탄·소환·콤보·적응·연금 · 합성·순환',
@@ -180,7 +192,7 @@
       'guide.s5': '5. 면책', 'guide.dis1': '비공식 팬 시뮬레이터 · v1.2.4 rd2-lab 공개 데이터 기준 · 최종 수치는 게임 우선 · 출처:', 'guide.disLink': '출처·라이선스',
       // 출처
       'cred.title': '출처·라이선스 | 랜덤다이스2 다이스트리 시뮬레이터', 'cred.desc': '데이터(rd2-lab), 아이콘(rd2-wiki, MIT), 추천덱·팁(디시인사이드)의 출처와 라이선스.',
-      'cred.crumb': '출처·라이선스', 'cred.h1': '출처·라이선스', 'cred.lead': '숫자·그림·글의 출처. 랜덤다이스2는 111 Percent Inc.의 게임이며 비공식 팬 사이트입니다.',
+      'cred.h1': '출처·라이선스', 'cred.lead': '숫자·그림·글의 출처. 랜덤다이스2는 111 Percent Inc.의 게임이며 비공식 팬 사이트입니다.',
       'cred.th.item': '항목', 'cred.th.src': '출처', 'cred.th.lic': '권리·라이선스',
       'cred.i1': '다이스트리 데이터 (노드·비용·효과·랭크)', 'cred.i1s': 'rd2-lab.com 공개 JSON · 스냅샷 1.2.4 (2026-12-19)', 'cred.i1l': '별도 라이선스 없음(공개 API) · 원본 게임 정보 권리는 111%',
       'cred.i2': '주사위 아이콘 47종', 'cred.i2s': 'rd2-wiki (GitHub)', 'cred.i2l': '코드·구조 MIT · 게임 아이콘·문구는 111% 소유(MIT 아님)',
@@ -195,7 +207,7 @@
       'cred.issue': 'GitHub 저장소 이슈',
       // 개인정보
       'priv.title': '개인정보처리방침 - 랜덤다이스2 다이스트리 시뮬레이터', 'priv.desc': '랜덤다이스2 다이스트리 시뮬레이터 개인정보처리방침.',
-      'priv.h1': '개인정보처리방침', 'priv.crumb': '개인정보',
+      'priv.h1': '개인정보처리방침',
       'priv.s1': '1. 수집·저장', 'priv.p1': '회원가입·로그인 없음 · 서버에 개인정보 미수집 · 노드 레벨·보유 재화는 브라우저 localStorage에만 저장',
       'priv.s2': '2. 쿠키·광고 (Google AdSense)', 'priv.p2': 'Google AdSense 사용 시 제3자 쿠키로 맞춤 광고 표시. Google 광고 설정 또는 aboutads.info에서 거부 가능.',
       'priv.s3': '3. 시행일', 'priv.p3': '2026년 12월 20일부터 적용',
@@ -213,8 +225,9 @@
     },
 
     en: {
-      'nav.home': '← Simulator', 'nav.start': 'Beginner guide', 'nav.dice': 'Dice index', 'nav.guide': 'Guide',
-      'nav.decks': 'Decks', 'nav.tips': 'Tips', 'nav.updates': 'Updates', 'nav.credits': 'Credits', 'nav.privacy': 'Privacy',
+      'nav.home': '← Simulator', 'nav.start': 'Beginner guide', 'nav.dice': 'Dice index', 'nav.guide': 'How to use',
+      'nav.decks': 'Decks', 'nav.tips': 'Bullet DMG tips', 'nav.updates': 'Updates', 'nav.credits': 'Credits', 'nav.privacy': 'Privacy',
+      'nav.sim': 'Simulator', 'nav.startShort': 'Basics', 'nav.diceShort': 'Index', 'nav.menu': 'Menu', 'nav.menuTitle': 'Menu', 'nav.close': 'Close',
       'foot.unofficial': 'Unofficial fan site', 'foot.data': 'Data', 'foot.icons': 'Icons', 'foot.credits': 'Credits & licenses', 'foot.disclaimer': 'not affiliated with 111percent',
       'unit.gold': 'Gold', 'unit.core': 'Cores',
       'type.DICE': 'Dice', 'type.DICE_RUNE': 'Rune', 'type.PLAYER_PASSIVE': 'Passive', 'type.PERK': 'Perk',
@@ -225,14 +238,12 @@
       'sim.search': 'Search', 'sim.deck': 'Deck', 'sim.budget': 'Funds', 'sim.share': 'Share tree', 'sim.shareTitle': 'Copy share link',
       'sim.reset': 'Reset', 'sim.zoomIn': 'Zoom in', 'sim.zoomOut': 'Zoom out', 'sim.center': 'Center',
       'sim.legend.dice': '■ Dice', 'sim.legend.rune': '◆ Rune', 'sim.legend.passive': '● Passive',
-      'sim.legend.start': '👋 Beginner guide', 'sim.legend.guide': 'Guide', 'sim.legend.diceIndex': 'Dice index', 'sim.legend.decks': 'Decks',
-      'sim.legend.tips': 'Tips', 'sim.legend.updates': 'Updates', 'sim.legend.privacy': 'Privacy', 'sim.legend.credits': 'Credits',
       'sim.search.title': '🔍 Search dice & nodes', 'sim.search.ph': 'Name, rune, effect, awakening (e.g. Predator)', 'sim.search.empty': 'No results',
       'sim.search.cost': 'With path · Gold {g} · Cores {c}',
       'sim.budget.title': 'Funds · special unlocks', 'sim.budget.gold': 'Gold held (optional)', 'sim.budget.core': 'Dice Cores held (optional)',
       'sim.budget.phGold': 'e.g. 150000', 'sim.budget.phCore': 'e.g. 40', 'sim.budget.special': 'Special dice (check if owned)',
       'sim.budget.chk4008': '⚖️ Yin-Yang (7-day mission 700)', 'sim.budget.chk5006': '🌀 Greed (bounty 2100)', 'sim.budget.chk5008': '🌀 Void (arena pass 300)',
-      'sim.budget.save': 'Save', 'sim.budget.auto': '✨ Auto build', 'sim.toast.budget': 'Funds saved',
+      'sim.budget.save': 'Save', 'sim.budget.auto': '✨ Allocation wizard', 'sim.toast.budget': 'Funds saved',
       'sim.deck.title': 'Deck unlock (up to 5)', 'sim.deck.clear': 'Clear', 'sim.deck.apply': 'Unlock selected deck',
       'sim.deck.preview': 'Needs: Gold {g} · Cores {c}', 'sim.deck.hint': 'Pick up to 5 dice → shortest path', 'sim.deck.slot': 'Slot {n}',
       'sim.toast.deckMax': 'Up to 5 dice', 'sim.toast.deckPick': 'Pick dice first', 'sim.toast.deckDone': 'Unlocked path for {n} dice',
@@ -241,15 +252,22 @@
       'sim.welcome.title': '👋 First time here?', 'sim.welcome.intro': 'Random Dice 2 Dice Tree Simulator — calculates from your tree only.',
       'sim.welcome.b1': 'Tap a node → path · Gold · Cores', 'sim.welcome.b2': 'Enter funds → shortfall · next pick',
       'sim.welcome.b3': 'New here? 3-minute beginner guide', 'sim.welcome.skip': 'Look around', 'sim.welcome.guide': 'Beginner guide →',
-      'sim.auto.title': '✨ What should I unlock next?', 'sim.auto.sumBudget': 'Held: {bits} · affordable first',
-      'sim.auto.sumNoBudget': 'No funds entered · cost only', 'sim.auto.routes': 'Suggested routes (still needed)', 'sim.auto.passives': 'Best-value next ranks (passive)',
-      'sim.auto.done': '✓ Already open', 'sim.auto.insufficient': 'Not enough funds', 'sim.auto.needSpecial': 'Special unlock needed: {names}', 'sim.auto.lack': '{lack} short', 'sim.auto.ok': '✓ OK',
-      'sim.auto.unlock': 'Unlock path', 'sim.auto.plusOne': '+1 rank', 'sim.auto.line': '+{gain}% · {cost} · {eff}%p per 10k gold',
-      'sim.toast.route': 'Suggested path unlocked', 'sim.toast.rankUp': '{name} → rank {rank}', 'sim.toast.specialNeed': 'Special unlock needed: {names}',
-      'route.1.label': 'Magic → Mimic', 'route.1.why': 'Core opener · also unlocks Summon & Combo',
-      'route.2.label': 'Engineer → Saw·Gear', 'route.2.why': 'Leads to the first Gear deck',
-      'route.3.label': 'Chaos → Predator', 'route.3.why': 'Late-game damage',
-      'route.4.label': 'Order → Yin-Yang·Growth', 'route.4.why': 'Yin-Yang (7-day mission) → Growth',
+      'sim.auto.title': '✨ Funds allocation wizard',
+      'sim.auto.done': '✓ Already open', 'sim.auto.needSpecial': 'Special unlock needed: {names}', 'sim.auto.lack': '{lack} short', 'sim.auto.ok': '✓ OK',
+      'sim.wiz.step1': '① Pick a target deck', 'sim.wiz.step2': '② Allocate the rest',
+      'sim.wiz.budgetGold': 'Gold owned', 'sim.wiz.budgetCore': 'Dice Cores owned',
+      'sim.wiz.budgetHint': 'Leave empty to see the top 10 priority nodes with no limit.',
+      'sim.wiz.remaining': 'Left: Gold {g} · Cores {c}', 'sim.wiz.noLimit': 'No limit',
+      'sim.wiz.pick': 'Pick one target deck', 'sim.wiz.starter': 'Beginner Gear deck',
+      'sim.wiz.unlockDeck': 'Unlock target deck path', 'sim.wiz.deckDone': 'Target deck path unlocked',
+      'sim.wiz.deckChosen': 'Target deck: {name}', 'sim.wiz.back': '← Pick another deck',
+      'sim.wiz.planLead': 'Bullet DMG is spent by band efficiency (0.6% 1–5 → 1.2% 1–5 → 3.0% 1–5 → 6–10 → …), then damage stats by gold efficiency.',
+      'sim.wiz.gain.modam': 'Bullet DMG', 'sim.wiz.gain.dmg': 'Branch DMG', 'sim.wiz.gain.crit': 'Crit chance', 'sim.wiz.gain.skill': 'Skill power', 'sim.wiz.gain.spd': 'Attack speed',
+      'sim.wiz.estTotal': 'Expected gain: {parts}', 'sim.wiz.gainFmt': '+{v}%p', 'sim.wiz.rankFmt': 'R{a} → R{b}',
+      'sim.wiz.items': 'Allocations ({n})', 'sim.wiz.apply': 'Apply allocation', 'sim.wiz.applied': 'Allocation applied to the tree',
+      'sim.wiz.appliedLeft': 'Applied · left: Gold {g} · Cores {c}',
+      'sim.wiz.empty': 'No affordable damage passives left to allocate.',
+      'sim.wiz.specialSkip': 'Nodes that need a special unlock are skipped.',
       'sim.detail.base': 'Base', 'sim.detail.special': 'Special unlock', 'sim.detail.atk': 'Attack', 'sim.detail.spd': 'Interval',
       'sim.detail.tgt': 'Target', 'sim.detail.awk': '✨ 7-dot awakening', 'sim.detail.prereq': 'Prerequisites', 'sim.detail.baseOwned': 'Base dice (always unlocked)',
       'sim.detail.specialLine': 'Special unlock ({cond})', 'sim.detail.noCost': 'No cost', 'sim.detail.markOwned': 'Mark owned (unlock)', 'sim.detail.unmarkOwned': 'Unmark owned',
@@ -261,7 +279,7 @@
       'sim.toast.pathDone': '{name} path unlocked', 'sim.toast.shareCopied': 'Share link copied', 'sim.toast.sameTree': 'Same tree already', 'sim.toast.treeLoaded': 'Shared tree loaded',
       'sim.confirm.tree': 'Load the shared tree?\nYour current tree ({n} nodes) will be replaced.', 'sim.prompt.share': 'Copy this share link',
       'start.title': 'Random Dice 2 Beginner Guide — Dice Tree in 3 Minutes', 'start.desc': 'Random Dice 2 beginner guide: dice tree structure, unlock order, first Gear deck, controls and common mistakes with costs.',
-      'start.crumb': 'Beginner guide', 'start.h1': 'Random Dice 2 Beginner Guide', 'start.lead': '3-minute summary · data v{ver}',
+      'start.h1': 'Random Dice 2 Beginner Guide', 'start.lead': '3-minute summary · data v{ver}',
       'start.sumTitle': 'In one line', 'start.sumBody': 'No gacha: unlock dice directly on the Dice Tree with Gold and Cores. Start with dice that fit almost every deck.',
       'start.s1': '1. What is the Dice Tree', 'start.s1a': 'An account growth tree unlocked outside battle with Gold and Cores (unlocks are permanent)',
       'start.s1b': '4 node types — Dice · Rune · Passive · Perk', 'start.s1c': '5 branches — Nature · Engineer · Magic · Order · Chaos', 'start.s1d': 'Base dice — Fire · Wind · Ice · Metal · Electric',
@@ -280,7 +298,7 @@
       'start.s6': '6. Next', 'start.next1': 'Decks — 13 trending gallery decks', 'start.next2': 'Best Bullet DMG route', 'start.next3': 'Dice index — 47 dice',
       'start.next4': 'Guide — terms & FAQ', 'start.next5': 'Update history', 'start.cta': 'Open simulator →',
       'tips.title': 'Random Dice 2 Best Bullet DMG Route — Efficiency Order | Dice Tree Tips', 'tips.desc': 'Random Dice 2: structure and gold-efficiency order of the 15 All-Dice Bullet DMG passive nodes, computed from data.',
-      'tips.crumb': 'Tips', 'tips.h1': 'Best Bullet DMG route', 'tips.lead': 'Random Dice 2 Dice Tree tips · data v{ver} · computed from rd2-lab values',
+      'tips.h1': 'Best Bullet DMG route', 'tips.lead': 'Random Dice 2 Dice Tree tips · data v{ver} · computed from rd2-lab values',
       'tips.intro': 'Bullet DMG = the 15 passives named “All Dice Damage” (5 branches × 3). Rank curves and value differ by type.',
       'tips.s1': '① Three types', 'tips.th.form': 'Type', 'tips.th.maxrank': 'Max rank', 'tips.th.r1': 'Rank 1', 'tips.th.per': 'Per rank',
       'tips.th.full': 'Max total', 'tips.th.maxgold': 'Max gold', 'tips.th.maxcore': 'Max cores',
@@ -299,7 +317,7 @@
       'tips.w2': 'Yin-Yang·Greed·Terror·Void are special unlocks — without them that branch’s passive stays locked', 'tips.w3': 'Rank-ups need Cores — check cores',
       'tips.cta': 'Calculate on my tree in the simulator →',
       'decks.title': 'Random Dice 2 Decks — Trending & Recommended (DC Gallery)', 'decks.desc': 'Random Dice 2 community decks from DC Inside gallery. Dice setup and unlock cost calculated in the simulator.',
-      'decks.crumb': 'Decks', 'decks.h1': 'Decks · Trending', 'decks.lead': 'DC Gallery hot decks · updated {updated} · data v{ver}',
+      'decks.h1': 'Decks · Trending', 'decks.lead': 'DC Gallery hot decks · updated {updated} · data v{ver}',
       'decks.note1': 'Check the source post · may change with patches', 'decks.note2': 'Cost from 0 incl. prerequisites · enter funds in the simulator to compare',
       'decks.role.support': 'Support', 'decks.role.dealer': 'Dealer', 'decks.deckWord': 'Decks', 'decks.h2.other': 'Other',
       'decks.cost': 'Unlock all from 0:', 'decks.special': 'Special unlock:', 'decks.cta': 'Calc path →', 'decks.source': 'Source:',
@@ -319,7 +337,7 @@
      
       'decks.d12.note': 'Crit-damage Electric. Last slot free (e.g. Resonance).',
       'upd.title': 'Random Dice 2 Update History — Version Summaries', 'upd.desc': 'Random Dice 2 version history from 1.0 launch to v1.2.4 (Mayhem, Hell difficulty).',
-      'upd.crumb': 'Update history', 'upd.h1': 'Random Dice 2 update history', 'upd.lead': 'rd2-lab changelog summary · data snapshot v{ver}',
+      'upd.h1': 'Random Dice 2 update history', 'upd.lead': 'rd2-lab changelog summary · data snapshot v{ver}',
       'upd.notice': 'Latest game v1.2.5 · this site uses the rd2-lab v{ver} snapshot',
       'upd.h2': 'By version ({n})', 'upd.badge.site': 'Site data', 'upd.badge.new': 'Latest', 'upd.noticeLink': 'Official notice',
       'upd.nodes': 'Nodes {n}', 'upd.cta': 'Open simulator →',
@@ -337,7 +355,7 @@
       'upd.v1_2_4': 'Terror transcend ‘Mayhem’(5502) + rune (5602). Co-op ‘Hell (Beta)’, 13 hell bosses, 42 hell·67 arena shop items. ‘Monster Rampage’·‘Poker Time’ disabled. 258 nodes',
       'guide.title': 'Guide & 5 Branches - Random Dice 2 Dice Tree Simulator', 'guide.desc': 'Random Dice 2 Dice Tree: 5 branches, usage, terms, FAQ.',
       'guide.h1': 'Random Dice 2 Dice Tree Guide', 'guide.ver': 'Game v1.2.4 baseline (rd2-lab snapshot) · latest game v1.2.5',
-      'guide.crumb': 'Guide', 'guide.intro': 'A growth tree unlocked with Gold and Cores. Reset items are limited — plan ahead.',
+      'guide.intro': 'A growth tree unlocked with Gold and Cores. Reset items are limited — plan ahead.',
       'guide.s1': '1. 5 branches', 'guide.b1': 'Nature (top·green) — Fire·Wind·Ice·Poison·Thorn·Light · steady early damage·support',
       'guide.b2': 'Engineer (bottom left·orange) — Metal·Gear·Saw·Neon·Atomic·Mine · placement·sustained DPS',
       'guide.b3': 'Magic (bottom right·purple) — Electric·Hex Bullet·Summon·Combo·Mimic·Alchemy · merge·field cycle',
@@ -356,7 +374,7 @@
       'guide.q4': 'Q. Why is a special dice cost 0?', 'guide.a4': 'Special unlock nodes need the owned check in the ‘Funds’ modal.',
       'guide.s5': '5. Disclaimer', 'guide.dis1': 'Unofficial fan simulator · v1.2.4 rd2-lab public data · in-game values prevail · source:', 'guide.disLink': 'Credits & licenses',
       'cred.title': 'Credits & Licenses | Random Dice 2 Dice Tree Simulator', 'cred.desc': 'Sources and licenses for data (rd2-lab), icons (rd2-wiki, MIT), decks and tips (DC Inside).',
-      'cred.crumb': 'Credits & licenses', 'cred.h1': 'Credits & licenses', 'cred.lead': 'Where the numbers, images and text come from. Random Dice 2 is a game by 111 Percent Inc.; this is an unofficial fan site.',
+      'cred.h1': 'Credits & licenses', 'cred.lead': 'Where the numbers, images and text come from. Random Dice 2 is a game by 111 Percent Inc.; this is an unofficial fan site.',
       'cred.th.item': 'Item', 'cred.th.src': 'Source', 'cred.th.lic': 'Rights · license',
       'cred.i1': 'Dice Tree data (nodes·costs·effects·ranks)', 'cred.i1s': 'rd2-lab.com public JSON · snapshot 1.2.4 (verified 2026-12-19)', 'cred.i1l': 'No separate license (public API) · original game info © 111%',
       'cred.i2': '47 dice icons', 'cred.i2s': 'rd2-wiki (GitHub)', 'cred.i2l': 'Code·structure MIT · game icons·text owned by 111% (not MIT)',
@@ -370,7 +388,7 @@
       'cred.s4': 'Disclaimer', 'cred.p4': 'Unofficial fan site, not affiliated with or endorsed by 111 Percent Inc. Values may change with patches; verify in game. Report issues on GitHub.',
       'cred.issue': 'GitHub issues',
       'priv.title': 'Privacy Policy - Random Dice 2 Dice Tree Simulator', 'priv.desc': 'Privacy policy for the Random Dice 2 Dice Tree Simulator.',
-      'priv.h1': 'Privacy policy', 'priv.crumb': 'Privacy',
+      'priv.h1': 'Privacy policy',
       'priv.s1': '1. Collection·storage', 'priv.p1': 'No sign-up·login · no personal data on servers · node ranks·funds stay in browser localStorage only',
       'priv.s2': '2. Cookies·ads (Google AdSense)', 'priv.p2': 'Google AdSense may use third-party cookies for personalized ads. Opt out via Google Ads Settings or aboutads.info.',
       'priv.s3': '3. Effective date', 'priv.p3': 'Effective December 20, 2026',
@@ -387,8 +405,9 @@
     },
 
     ja: {
-      'nav.home': '← シミュレーター', 'nav.start': '初心者ガイド', 'nav.dice': 'ダイス図鑑', 'nav.guide': 'ガイド',
-      'nav.decks': 'おすすめデッキ', 'nav.tips': 'コツ', 'nav.updates': '更新履歴', 'nav.credits': '出典', 'nav.privacy': 'プライバシー',
+      'nav.home': '← シミュレーター', 'nav.start': '初心者ガイド', 'nav.dice': 'ダイス図鑑', 'nav.guide': '使い方',
+      'nav.decks': 'おすすめデッキ', 'nav.tips': 'ブルットDMGのコツ', 'nav.updates': '更新履歴', 'nav.credits': '出典', 'nav.privacy': 'プライバシー',
+      'nav.sim': 'シミュレーター', 'nav.startShort': '初心者', 'nav.diceShort': '図鑑', 'nav.menu': 'メニュー', 'nav.menuTitle': 'メニュー', 'nav.close': '閉じる',
       'foot.unofficial': '非公式ファンサイト', 'foot.data': 'データ', 'foot.icons': 'アイコン', 'foot.credits': '出典・ライセンス', 'foot.disclaimer': '111percentとは無関係',
       'unit.gold': 'ゴールド', 'unit.core': 'コア',
       'type.DICE': 'ダイス', 'type.DICE_RUNE': 'ルーン', 'type.PLAYER_PASSIVE': 'パッシブ', 'type.PERK': '特典',
@@ -399,14 +418,12 @@
       'sim.search': '検索', 'sim.deck': 'デッキ', 'sim.budget': '資源', 'sim.share': 'ツリー共有', 'sim.shareTitle': '共有リンクをコピー',
       'sim.reset': 'リセット', 'sim.zoomIn': '拡大', 'sim.zoomOut': '縮小', 'sim.center': '中央へ',
       'sim.legend.dice': '■ ダイス', 'sim.legend.rune': '◆ ルーン', 'sim.legend.passive': '● パッシブ',
-      'sim.legend.start': '👋 初心者ガイド', 'sim.legend.guide': 'ガイド', 'sim.legend.diceIndex': 'ダイス図鑑', 'sim.legend.decks': 'おすすめデッキ',
-      'sim.legend.tips': 'コツ', 'sim.legend.updates': '更新履歴', 'sim.legend.privacy': 'プライバシー', 'sim.legend.credits': '出典',
       'sim.search.title': '🔍 ダイス・ノード検索', 'sim.search.ph': '名前・ルーン・効果・覚醒を検索 (例: 捕食)', 'sim.search.empty': '検索結果なし',
       'sim.search.cost': '経路込み · ゴールド {g} · コア {c}',
       'sim.budget.title': '所持資源・特殊解放', 'sim.budget.gold': '所持ゴールド (任意)', 'sim.budget.core': '所持ダイスコア (任意)',
       'sim.budget.phGold': '例: 150000', 'sim.budget.phCore': '例: 40', 'sim.budget.special': '特殊解放ダイス (所持ならチェック)',
       'sim.budget.chk4008': '⚖️ 陰陽 (7日ミッション 700)', 'sim.budget.chk5006': '🌀 貪欲 (討伐報酬 2100)', 'sim.budget.chk5008': '🌀 空虚 (アリーナパス 300)',
-      'sim.budget.save': '保存', 'sim.budget.auto': '✨ 自動ビルド提案', 'sim.toast.budget': '所持資源を保存',
+      'sim.budget.save': '保存', 'sim.budget.auto': '✨ 資源分配ウィザード', 'sim.toast.budget': '所持資源を保存',
       'sim.deck.title': 'デッキ解放 (最大5枚)', 'sim.deck.clear': 'クリア', 'sim.deck.apply': '選択デッキを一括解放',
       'sim.deck.preview': '追加必要: ゴールド {g} · コア {c}', 'sim.deck.hint': 'ダイス最大5枚を選択 → 最短経路を計算', 'sim.deck.slot': 'スロット {n}',
       'sim.toast.deckMax': '最大5枚まで', 'sim.toast.deckPick': '先にダイスを選択', 'sim.toast.deckDone': '{n}枚のダイス経路を解放',
@@ -415,15 +432,22 @@
       'sim.welcome.title': '👋 初めまして？', 'sim.welcome.intro': 'ランダムダイス2 ダイスツリーシミュレーター — 自分のツリー基準で計算します。',
       'sim.welcome.b1': 'ノードをタップ → 前提経路・ゴールド・コアを計算', 'sim.welcome.b2': '資源を入力 → 不足量・次のおすすめ',
       'sim.welcome.b3': '初めてなら3分の初心者ガイド', 'sim.welcome.skip': '見てみる', 'sim.welcome.guide': '初心者ガイド →',
-      'sim.auto.title': '✨ 手持ちで何を取る？', 'sim.auto.sumBudget': '所持 {bits} · 可能なものから',
-      'sim.auto.sumNoBudget': '所持資源未入力 · 必要量のみ表示', 'sim.auto.routes': 'おすすめ経路 (追加必要量)', 'sim.auto.passives': 'コスパの良い次のランク (パッシブ)',
-      'sim.auto.done': '✓ 解放済み', 'sim.auto.insufficient': '所持資源不足', 'sim.auto.needSpecial': '特殊解放が必要: {names}', 'sim.auto.lack': '{lack} 不足', 'sim.auto.ok': '✓ 可能',
-      'sim.auto.unlock': '経路を解放', 'sim.auto.plusOne': '+1ランク', 'sim.auto.line': '+{gain}% · {cost} · 1万ゴールドあたり {eff}%p',
-      'sim.toast.route': 'おすすめ経路を解放', 'sim.toast.rankUp': '{name} を{rank}ランクに', 'sim.toast.specialNeed': '特殊解放が必要: {names}',
-      'route.1.label': '魔法 → 適応', 'route.1.why': '展開の要 · 召喚・コンボも同時解放',
-      'route.2.label': '工学 → ノコ刃・歯車', 'route.2.why': '初心者の最初のデッキ(歯車)',
-      'route.3.label': 'カオス → 捕食', 'route.3.why': '終盤の高火力アタッカー',
-      'route.4.label': '秩序 → 陰陽・成長', 'route.4.why': '陰陽(7日ミッション) → 成長',
+      'sim.auto.title': '✨ 資源分配ウィザード',
+      'sim.auto.done': '✓ 解放済み', 'sim.auto.needSpecial': '特殊解放が必要: {names}', 'sim.auto.lack': '{lack} 不足', 'sim.auto.ok': '✓ 可能',
+      'sim.wiz.step1': '① 目標デッキ選択', 'sim.wiz.step2': '② 残り資源を分配',
+      'sim.wiz.budgetGold': '所持ゴールド', 'sim.wiz.budgetCore': '所持ダイスコア',
+      'sim.wiz.budgetHint': '空欄なら上限なしで優先順位の上位10ノードまで表示します。',
+      'sim.wiz.remaining': '残り資源: ゴールド {g} · コア {c}', 'sim.wiz.noLimit': '上限なし',
+      'sim.wiz.pick': '目標デッキを1つ選んでください', 'sim.wiz.starter': '初心者ギアデッキ',
+      'sim.wiz.unlockDeck': '目標デッキの経路を解放', 'sim.wiz.deckDone': '目標デッキの経路を解放しました',
+      'sim.wiz.deckChosen': '目標デッキ：{name}', 'sim.wiz.back': '← デッキを選び直す',
+      'sim.wiz.planLead': 'ブルットDMGは帯効率順（0.6%型 1〜5 → 1.2%型 1〜5 → 3.0%型 1〜5 → 6〜10 → …）、その後ダメージステータスをゴールド効率順に分配します。',
+      'sim.wiz.gain.modam': 'ブルットDMG', 'sim.wiz.gain.dmg': '系統ダメージ', 'sim.wiz.gain.crit': '会心率', 'sim.wiz.gain.skill': 'スキルパワー', 'sim.wiz.gain.spd': '攻撃速度',
+      'sim.wiz.estTotal': '予想上昇：{parts}', 'sim.wiz.gainFmt': '+{v}%p', 'sim.wiz.rankFmt': 'R{a} → R{b}',
+      'sim.wiz.items': '分配項目 ({n})', 'sim.wiz.apply': 'おすすめ分配を一括適用', 'sim.wiz.applied': 'おすすめ分配をツリーに適用しました',
+      'sim.wiz.appliedLeft': '適用完了 · 残り: ゴールド {g} · コア {c}',
+      'sim.wiz.empty': '分配できるダメージパッシブがないか、残り資源が足りません。',
+      'sim.wiz.specialSkip': '特殊解放が必要なノードはスキップします。',
       'sim.detail.base': '基本支給', 'sim.detail.special': '特殊解放', 'sim.detail.atk': '攻撃力', 'sim.detail.spd': '攻撃間隔',
       'sim.detail.tgt': '対象', 'sim.detail.awk': '✨ 7出目覚醒', 'sim.detail.prereq': '前提条件', 'sim.detail.baseOwned': '基本支給 (常に解放)',
       'sim.detail.specialLine': '特殊解放 ({cond})', 'sim.detail.noCost': '資源 0', 'sim.detail.markOwned': '所持チェック (解放)', 'sim.detail.unmarkOwned': '所持チェック解除',
@@ -435,7 +459,7 @@
       'sim.toast.pathDone': '{name} の経路を解放', 'sim.toast.shareCopied': '共有リンクをコピー', 'sim.toast.sameTree': '既に同じツリー', 'sim.toast.treeLoaded': '共有ツリーを読み込み',
       'sim.confirm.tree': '共有されたツリーを読み込みますか？\n現在のツリー({n}ノード)が置き換わります。', 'sim.prompt.share': '共有リンクをコピーしてください',
       'start.title': 'ランダムダイス2 初心者ガイド — ダイスツリー3分まとめ', 'start.desc': 'ランダムダイス2 初心者ガイド。ダイスツリーの構造、解放順、最初のデッキ(歯車)、操作、よくある失敗をコスト付きで整理。',
-      'start.crumb': '初心者ガイド', 'start.h1': 'ランダムダイス2 初心者ガイド', 'start.lead': '3分まとめ · データ v{ver} 基準',
+      'start.h1': 'ランダムダイス2 初心者ガイド', 'start.lead': '3分まとめ · データ v{ver} 基準',
       'start.sumTitle': 'ひとことで', 'start.sumBody': 'ガチャなし。ゴールドとコアでダイスツリーからダイスを直接解放。汎用ダイスから開けるのがおすすめ。',
       'start.s1': '1. ダイスツリーとは', 'start.s1a': '戦闘外でゴールド・コアを使ってノードを開くアカウント成長ツリー (解放は永続)',
       'start.s1b': 'ノード4種 — ダイス・ルーン・パッシブ・特典', 'start.s1c': '5系統 — 自然・工学・魔法・秩序・カオス', 'start.s1d': '基本支給 — 火・風・氷・鉄甲・電気',
@@ -454,7 +478,7 @@
       'start.s6': '6. 次', 'start.next1': 'おすすめデッキ — ギャラリー話題13個', 'start.next2': 'ブルットDMG最適ルート', 'start.next3': 'ダイス図鑑 — 47種',
       'start.next4': 'ガイド — 用語・FAQ', 'start.next5': '更新履歴', 'start.cta': 'シミュレーターを開く →',
       'tips.title': 'ランダムダイス2 ブルットDMG最適ルート — 効率順 | ダイスツリーツール', 'tips.desc': 'ランダムダイス2 ブルットDMG(全ダイス弾丸ダメージ)15ノードの構造とゴールド効率順をデータで計算。',
-      'tips.crumb': 'コツ', 'tips.h1': 'ブルットDMG最適ルート', 'tips.lead': 'ランダムダイス2 ダイスツリーのコツ · データ v{ver} 基準 · rd2-lab数値で計算',
+      'tips.h1': 'ブルットDMG最適ルート', 'tips.lead': 'ランダムダイス2 ダイスツリーのコツ · データ v{ver} 基準 · rd2-lab数値で計算',
       'tips.intro': 'ブルットDMG = 名前が「全ダイスダメージ」のパッシブ15個(5系統×3種)。型ごとにランク・コスパが違います。',
       'tips.s1': '① 3タイプ', 'tips.th.form': 'タイプ', 'tips.th.maxrank': '最大ランク', 'tips.th.r1': '1ランク', 'tips.th.per': '1ランクあたり',
       'tips.th.full': '最大合計', 'tips.th.maxgold': '最大ゴールド', 'tips.th.maxcore': '最大コア',
@@ -473,7 +497,7 @@
       'tips.w2': '陰陽・貪欲・恐怖・空虚は特殊解放 — 未所持ならその系統のパッシブはロック', 'tips.w3': 'ランクアップにコアが必要 — コアを確認',
       'tips.cta': 'シミュレーターで自分のツリーで計算 →',
       'decks.title': 'ランダムダイス2 おすすめデッキ・話題デッキ (DCギャラリーまとめ)', 'decks.desc': 'ランダムダイス2 DCインサイドギャラリーの話題デッキ。構成と解放コストをシミュレーターで計算。',
-      'decks.crumb': 'おすすめデッキ', 'decks.h1': 'おすすめデッキ・話題デッキ', 'decks.lead': 'DCギャラリーの話題デッキ · {updated} 整理 · データ v{ver}',
+      'decks.h1': 'おすすめデッキ・話題デッキ', 'decks.lead': 'DCギャラリーの話題デッキ · {updated} 整理 · データ v{ver}',
       'decks.note1': '元記事リンクを確認 · パッチで変わる場合あり', 'decks.note2': 'コストは前提込み0基準 · 所持資源との比較はシミュレーターの「資源」に入力',
       'decks.role.support': 'サポート', 'decks.role.dealer': 'アタッカー', 'decks.deckWord': 'デッキ', 'decks.h2.other': 'その他',
       'decks.cost': '0から全解放:', 'decks.special': '特殊解放:', 'decks.cta': '経路計算 →', 'decks.source': '出典:',
@@ -493,7 +517,7 @@
      
       'decks.d12.note': '会心ダメージ用の電気。残り1枠は自由(共鳴など)。',
       'upd.title': 'ランダムダイス2 更新履歴 — バージョン別まとめ', 'upd.desc': 'ランダムダイス2 のバージョン別更新履歴。1.0リリースからv1.2.4(大恐慌・地獄)まで。',
-      'upd.crumb': '更新履歴', 'upd.h1': 'ランダムダイス2 更新履歴', 'upd.lead': 'rd2-lab バージョン別変化まとめ · データスナップショット v{ver}',
+      'upd.h1': 'ランダムダイス2 更新履歴', 'upd.lead': 'rd2-lab バージョン別変化まとめ · データスナップショット v{ver}',
       'upd.notice': '最新ゲーム v1.2.5 · 本サイトは rd2-lab v{ver} スナップショット',
       'upd.h2': 'バージョン別記録 ({n})', 'upd.badge.site': '本サイトのデータ', 'upd.badge.new': '最新', 'upd.noticeLink': '公式告知',
       'upd.nodes': 'ノード {n}', 'upd.cta': 'シミュレーターを開く →',
@@ -511,7 +535,7 @@
       'upd.v1_2_4': '恐怖超越「大恐慌」(5502)・ルーン(5602)追加。協力「地獄(Beta)」、地獄ボス13種、地獄ショップ42・アリーナショップ67。「モンスター暴走」・「ポーカータイム」無効化。ノード258',
       'guide.title': '使い方ガイド & 5系統 - ランダムダイス2 ダイスツリーシミュレーター', 'guide.desc': 'ランダムダイス2 ダイスツリーの5系統、使い方、用語、FAQ。',
       'guide.h1': 'ランダムダイス2 ダイスツリーガイド', 'guide.ver': 'ゲーム v1.2.4 基準 (rd2-labスナップショット) · 最新ゲーム v1.2.5',
-      'guide.crumb': 'ガイド', 'guide.intro': 'ゴールド・ダイスコアでダイス・ルーン・パッシブ・特典を解放する成長ツリー。初期化資源がもったいないので事前に計算を。',
+      'guide.intro': 'ゴールド・ダイスコアでダイス・ルーン・パッシブ・特典を解放する成長ツリー。初期化資源がもったいないので事前に計算を。',
       'guide.s1': '1. 5系統', 'guide.b1': '自然 (上・緑) — 火・風・氷・毒・トゲ・光 · 安定した序盤ダメージ・サポート',
       'guide.b2': '工学 (左下・橙) — 鉄甲・歯車・ノコ刃・ネオン・原子・鉱山 · 配置・持続火力',
       'guide.b3': '魔法 (右下・紫) — 電気・魔弾・召喚・コンボ・適応・錬金 · 合成・循環',
@@ -530,7 +554,7 @@
       'guide.q4': 'Q. 特殊ダイスのコストが0なのは？', 'guide.a4': '特殊解放ノードのため、「資源」ウィンドウで所持チェックが必要です。',
       'guide.s5': '5. 免責', 'guide.dis1': '非公式ファンシミュレーター · v1.2.4 rd2-lab公開データ基準 · 最終数値はゲーム優先 · 出典:', 'guide.disLink': '出典・ライセンス',
       'cred.title': '出典・ライセンス | ランダムダイス2 ダイスツリーシミュレーター', 'cred.desc': 'データ(rd2-lab)、アイコン(rd2-wiki, MIT)、デッキ・コツ(DCインサイド)の出典とライセンス。',
-      'cred.crumb': '出典・ライセンス', 'cred.h1': '出典・ライセンス', 'cred.lead': '数値・画像・文章の出典。ランダムダイス2は111 Percent Inc.のゲームで、本サイトは非公式ファンサイトです。',
+      'cred.h1': '出典・ライセンス', 'cred.lead': '数値・画像・文章の出典。ランダムダイス2は111 Percent Inc.のゲームで、本サイトは非公式ファンサイトです。',
       'cred.th.item': '項目', 'cred.th.src': '出典', 'cred.th.lic': '権利・ライセンス',
       'cred.i1': 'ダイスツリーデータ (ノード・コスト・効果・ランク)', 'cred.i1s': 'rd2-lab.com 公開JSON · スナップショット 1.2.4 (2026-12-19)', 'cred.i1l': '別ライセンスなし(公開API) · 元ゲーム情報の権利は111%',
       'cred.i2': 'ダイスアイコン47種', 'cred.i2s': 'rd2-wiki (GitHub)', 'cred.i2l': 'コード・構造はMIT · ゲームアイコン・文言は111%所有(MIT対象外)',
@@ -544,7 +568,7 @@
       'cred.s4': '免責', 'cred.p4': '111 Percent Inc.との提携・後援・承認のない非公式ファンサイト。数値はパッチで変わる場合があり、ゲーム内で確認を。誤りはGitHub Issuesへ。',
       'cred.issue': 'GitHubリポジトリ Issues',
       'priv.title': 'プライバシーポリシー - ランダムダイス2 ダイスツリーシミュレーター', 'priv.desc': 'ランダムダイス2 ダイスツリーシミュレーターのプライバシーポリシー。',
-      'priv.h1': 'プライバシーポリシー', 'priv.crumb': 'プライバシー',
+      'priv.h1': 'プライバシーポリシー',
       'priv.s1': '1. 収集・保存', 'priv.p1': '会員登録・ログインなし · サーバーに個人情報を収集しない · ノードランク・所持資源はブラウザのlocalStorageのみに保存',
       'priv.s2': '2. Cookie・広告 (Google AdSense)', 'priv.p2': 'Google AdSense使用時は第三者Cookieで個別広告を表示。Google広告設定または aboutads.info で拒否可能。',
       'priv.s3': '3. 施行日', 'priv.p3': '2026年12月20日から適用',
@@ -561,8 +585,9 @@
     },
 
     'zh-tw': {
-      'nav.home': '← 模擬器', 'nav.start': '新手攻略', 'nav.dice': '骰子圖鑑', 'nav.guide': '指南',
-      'nav.decks': '推薦牌組', 'nav.tips': '技巧', 'nav.updates': '更新紀錄', 'nav.credits': '來源', 'nav.privacy': '隱私',
+      'nav.home': '← 模擬器', 'nav.start': '新手攻略', 'nav.dice': '骰子圖鑑', 'nav.guide': '使用說明',
+      'nav.decks': '推薦牌組', 'nav.tips': '彈幕傷害技巧', 'nav.updates': '更新紀錄', 'nav.credits': '來源', 'nav.privacy': '隱私',
+      'nav.sim': '模擬器', 'nav.startShort': '新手', 'nav.diceShort': '圖鑑', 'nav.menu': '選單', 'nav.menuTitle': '選單', 'nav.close': '關閉',
       'foot.unofficial': '非官方粉絲網站', 'foot.data': '資料', 'foot.icons': '圖示', 'foot.credits': '來源・授權', 'foot.disclaimer': '與111percent無關',
       'unit.gold': '金幣', 'unit.core': '核心',
       'type.DICE': '骰子', 'type.DICE_RUNE': '符文', 'type.PLAYER_PASSIVE': '被動', 'type.PERK': '特權',
@@ -573,14 +598,12 @@
       'sim.search': '搜尋', 'sim.deck': '牌組', 'sim.budget': '資源', 'sim.share': '分享樹', 'sim.shareTitle': '複製分享連結',
       'sim.reset': '重置', 'sim.zoomIn': '放大', 'sim.zoomOut': '縮小', 'sim.center': '置中',
       'sim.legend.dice': '■ 骰子', 'sim.legend.rune': '◆ 符文', 'sim.legend.passive': '● 被動',
-      'sim.legend.start': '👋 新手攻略', 'sim.legend.guide': '指南', 'sim.legend.diceIndex': '骰子圖鑑', 'sim.legend.decks': '推薦牌組',
-      'sim.legend.tips': '技巧', 'sim.legend.updates': '更新紀錄', 'sim.legend.privacy': '隱私', 'sim.legend.credits': '來源',
       'sim.search.title': '🔍 骰子・節點搜尋', 'sim.search.ph': '名稱・符文・效果・覺醒（例：吞噬）', 'sim.search.empty': '查無結果',
       'sim.search.cost': '含路徑 · 金幣 {g} · 核心 {c}',
       'sim.budget.title': '持有資源・特殊解鎖', 'sim.budget.gold': '持有金幣（選填）', 'sim.budget.core': '持有骰子核心（選填）',
       'sim.budget.phGold': '例：150000', 'sim.budget.phCore': '例：40', 'sim.budget.special': '特殊解鎖骰子（持有請勾選）',
       'sim.budget.chk4008': '⚖️ 陰陽（七日任務 700）', 'sim.budget.chk5006': '🌀 貪婪（討伐獎勵 2100）', 'sim.budget.chk5008': '🌀 空虛（競技場通行證 300）',
-      'sim.budget.save': '儲存', 'sim.budget.auto': '✨ 自動推薦', 'sim.toast.budget': '已儲存持有資源',
+      'sim.budget.save': '儲存', 'sim.budget.auto': '✨ 資源分配精靈', 'sim.toast.budget': '已儲存持有資源',
       'sim.deck.title': '牌組解鎖（最多 5 個）', 'sim.deck.clear': '清空', 'sim.deck.apply': '一鍵解鎖所選牌組',
       'sim.deck.preview': '還需：金幣 {g} · 核心 {c}', 'sim.deck.hint': '選最多 5 個骰子 → 計算最短路徑', 'sim.deck.slot': '欄位 {n}',
       'sim.toast.deckMax': '最多選 5 個', 'sim.toast.deckPick': '請先選骰子', 'sim.toast.deckDone': '已解鎖 {n} 個骰子的路徑',
@@ -589,15 +612,22 @@
       'sim.welcome.title': '👋 第一次來嗎？', 'sim.welcome.intro': '隨機骰子2 骰子樹模擬器 — 只依你的樹計算。',
       'sim.welcome.b1': '點節點 → 前置路徑・金幣・核心', 'sim.welcome.b2': '輸入資源 → 缺口・下一個推薦',
       'sim.welcome.b3': '第一次先看 3 分鐘新手攻略', 'sim.welcome.skip': '隨便逛逛', 'sim.welcome.guide': '新手攻略 →',
-      'sim.auto.title': '✨ 我的資源該點什麼？', 'sim.auto.sumBudget': '持有 {bits} · 從可負擔的開始',
-      'sim.auto.sumNoBudget': '未輸入持有資源 · 只顯示所需量', 'sim.auto.routes': '推薦路線（還需）', 'sim.auto.passives': '高性價比下一級（被動）',
-      'sim.auto.done': '✓ 已解鎖', 'sim.auto.insufficient': '資源不足', 'sim.auto.needSpecial': '需特殊解鎖：{names}', 'sim.auto.lack': '缺 {lack}', 'sim.auto.ok': '✓ 可負擔',
-      'sim.auto.unlock': '解鎖路徑', 'sim.auto.plusOne': '+1 級', 'sim.auto.line': '+{gain}% · {cost} · 每萬金幣 {eff}%p',
-      'sim.toast.route': '已解鎖推薦路徑', 'sim.toast.rankUp': '{name} 升至 {rank} 級', 'sim.toast.specialNeed': '需特殊解鎖：{names}',
-      'route.1.label': '魔法 → 適應', 'route.1.why': '展開核心 · 同時解鎖召喚・連擊',
-      'route.2.label': '工學 → 鋸齒・齒輪', 'route.2.why': '新手首選牌組（齒輪）',
-      'route.3.label': '渾沌 → 吞噬', 'route.3.why': '後期高輸出',
-      'route.4.label': '秩序 → 陰陽・成長', 'route.4.why': '陰陽（七日任務）→ 成長',
+      'sim.auto.title': '✨ 資源分配精靈',
+      'sim.auto.done': '✓ 已解鎖', 'sim.auto.needSpecial': '需特殊解鎖：{names}', 'sim.auto.lack': '缺 {lack}', 'sim.auto.ok': '✓ 可負擔',
+      'sim.wiz.step1': '① 選擇目標牌組', 'sim.wiz.step2': '② 分配剩餘資源',
+      'sim.wiz.budgetGold': '持有金幣', 'sim.wiz.budgetCore': '持有骰子核心',
+      'sim.wiz.budgetHint': '留空則不限額，只顯示優先順序前 10 個節點。',
+      'sim.wiz.remaining': '剩餘資源：金幣 {g} · 核心 {c}', 'sim.wiz.noLimit': '不限額',
+      'sim.wiz.pick': '請選擇一個目標牌組', 'sim.wiz.starter': '新手齒輪牌組',
+      'sim.wiz.unlockDeck': '解鎖目標牌組路徑', 'sim.wiz.deckDone': '已解鎖目標牌組路徑',
+      'sim.wiz.deckChosen': '目標牌組：{name}', 'sim.wiz.back': '← 重選牌組',
+      'sim.wiz.planLead': '彈幕傷害依區間效率順序（0.6%型 1~5 → 1.2%型 1~5 → 3.0%型 1~5 → 6~10 → …），之後傷害屬性依金幣效率順序分配。',
+      'sim.wiz.gain.modam': '彈幕傷害', 'sim.wiz.gain.dmg': '系別傷害', 'sim.wiz.gain.crit': '暴擊率', 'sim.wiz.gain.skill': '技能威力', 'sim.wiz.gain.spd': '攻擊速度',
+      'sim.wiz.estTotal': '預估提升：{parts}', 'sim.wiz.gainFmt': '+{v}%p', 'sim.wiz.rankFmt': 'R{a} → R{b}',
+      'sim.wiz.items': '分配項目（{n}）', 'sim.wiz.apply': '一鍵套用推薦分配', 'sim.wiz.applied': '已將推薦分配套用到樹上',
+      'sim.wiz.appliedLeft': '套用完成 · 剩餘：金幣 {g} · 核心 {c}',
+      'sim.wiz.empty': '沒有可分配的傷害被動，或剩餘資源不足。',
+      'sim.wiz.specialSkip': '需要特殊解鎖的節點會略過。',
       'sim.detail.base': '基本配發', 'sim.detail.special': '特殊解鎖', 'sim.detail.atk': '攻擊力', 'sim.detail.spd': '攻擊間隔',
       'sim.detail.tgt': '目標', 'sim.detail.awk': '✨ 7 點覺醒', 'sim.detail.prereq': '前置條件', 'sim.detail.baseOwned': '基本配發（永久解鎖）',
       'sim.detail.specialLine': '特殊解鎖（{cond}）', 'sim.detail.noCost': '資源 0', 'sim.detail.markOwned': '勾選持有（解鎖）', 'sim.detail.unmarkOwned': '取消勾選持有',
@@ -609,7 +639,7 @@
       'sim.toast.pathDone': '已解鎖 {name} 路徑', 'sim.toast.shareCopied': '已複製分享連結', 'sim.toast.sameTree': '已是同一棵樹', 'sim.toast.treeLoaded': '已載入分享的樹',
       'sim.confirm.tree': '要載入分享的樹嗎？\n目前這棵樹（{n} 個節點）會被替換。', 'sim.prompt.share': '請複製分享連結',
       'start.title': '隨機骰子2 新手攻略 — 3 分鐘看懂骰子樹', 'start.desc': '隨機骰子2 新手攻略：骰子樹結構、解鎖順序、首選牌組（齒輪）、操作與常見錯誤，附費用。',
-      'start.crumb': '新手攻略', 'start.h1': '隨機骰子2 新手攻略', 'start.lead': '3 分鐘總覽 · 資料 v{ver} 基準',
+      'start.h1': '隨機骰子2 新手攻略', 'start.lead': '3 分鐘總覽 · 資料 v{ver} 基準',
       'start.sumTitle': '一句話', 'start.sumBody': '沒有抽卡：用金幣與核心在骰子樹直接解鎖骰子。先解鎖通用骰子。',
       'start.s1': '1. 什麼是骰子樹', 'start.s1a': '戰鬥外投入金幣・核心解鎖節點的帳號成長樹（解鎖永久保留）',
       'start.s1b': '4 種節點 — 骰子・符文・被動・特權', 'start.s1c': '5 大系 — 自然・工學・魔法・秩序・渾沌', 'start.s1d': '基本配發 — 火・風・冰・鐵甲・電',
@@ -628,7 +658,7 @@
       'start.s6': '6. 接下來', 'start.next1': '推薦牌組 — 13 組熱門牌組', 'start.next2': '彈幕傷害最佳路線', 'start.next3': '骰子圖鑑 — 47 種',
       'start.next4': '指南 — 術語・FAQ', 'start.next5': '更新紀錄', 'start.cta': '開啟模擬器 →',
       'tips.title': '隨機骰子2 彈幕傷害最佳路線 — 效率順序 | 骰子樹技巧', 'tips.desc': '隨機骰子2 彈幕傷害（所有骰子子彈傷害）15 個被動節點的結構與金幣效率順序，依資料計算。',
-      'tips.crumb': '技巧', 'tips.h1': '彈幕傷害最佳路線', 'tips.lead': '隨機骰子2 骰子樹技巧 · 資料 v{ver} 基準 · 依 rd2-lab 數值計算',
+      'tips.h1': '彈幕傷害最佳路線', 'tips.lead': '隨機骰子2 骰子樹技巧 · 資料 v{ver} 基準 · 依 rd2-lab 數值計算',
       'tips.intro': '彈幕傷害 = 名為「所有骰子傷害」的被動 15 個（5 系 × 3 種）。各型的等級曲線與性價比不同。',
       'tips.s1': '① 三種類型', 'tips.th.form': '類型', 'tips.th.maxrank': '最高等級', 'tips.th.r1': '1 級', 'tips.th.per': '每級',
       'tips.th.full': '滿級合計', 'tips.th.maxgold': '滿級金幣', 'tips.th.maxcore': '滿級核心',
@@ -647,7 +677,7 @@
       'tips.w2': '陰陽・貪婪・恐懼・空虛為特殊解鎖 — 未持有該系被動仍鎖定', 'tips.w3': '升級需要核心 — 請確認核心',
       'tips.cta': '在模擬器用我的樹計算 →',
       'decks.title': '隨機骰子2 推薦牌組・熱門牌組（DC 畫廊整理）', 'decks.desc': '隨機骰子2 DC Inside 畫廊熱門牌組。配置與解鎖費用在模擬器直接計算。',
-      'decks.crumb': '推薦牌組', 'decks.h1': '推薦牌組・熱門牌組', 'decks.lead': 'DC 畫廊熱門牌組 · {updated} 整理 · 資料 v{ver}',
+      'decks.h1': '推薦牌組・熱門牌組', 'decks.lead': 'DC 畫廊熱門牌組 · {updated} 整理 · 資料 v{ver}',
       'decks.note1': '請看原文連結 · 版本更新可能變動', 'decks.note2': '費用為含前置從 0 起算 · 輸入資源可比較持有量',
       'decks.role.support': '輔助', 'decks.role.dealer': '輸出', 'decks.deckWord': '牌組', 'decks.h2.other': '其他',
       'decks.cost': '從 0 全解鎖：', 'decks.special': '特殊解鎖：', 'decks.cta': '計算路徑 →', 'decks.source': '來源：',
@@ -667,7 +697,7 @@
      
       'decks.d12.note': '暴擊傷害用電系。最後一格自由（如共鳴）。',
       'upd.title': '隨機骰子2 更新紀錄 — 版本變化摘要', 'upd.desc': '隨機骰子2 版本更新紀錄。從 1.0 上市到 v1.2.4（大恐慌・地獄難度）。',
-      'upd.crumb': '更新紀錄', 'upd.h1': '隨機骰子2 更新紀錄', 'upd.lead': 'rd2-lab 版本變化摘要 · 資料快照 v{ver}',
+      'upd.h1': '隨機骰子2 更新紀錄', 'upd.lead': 'rd2-lab 版本變化摘要 · 資料快照 v{ver}',
       'upd.notice': '最新遊戲 v1.2.5 · 本站資料為 rd2-lab v{ver} 快照',
       'upd.h2': '版本紀錄（{n}）', 'upd.badge.site': '本站資料', 'upd.badge.new': '最新', 'upd.noticeLink': '官方公告',
       'upd.nodes': '節點 {n}', 'upd.cta': '開啟模擬器 →',
@@ -685,7 +715,7 @@
       'upd.v1_2_4': '恐懼超越「大恐慌」(5502)・符文 (5602)。合作「地獄(Beta)」，地獄首領 13 種，地獄商店 42・競技場商店 67。「怪物暴走」・「撲克時間」停用。節點 258',
       'guide.title': '使用指南 & 5 大系 - 隨機骰子2 骰子樹模擬器', 'guide.desc': '隨機骰子2 骰子樹 5 大系、用法、術語、FAQ。',
       'guide.h1': '隨機骰子2 骰子樹指南', 'guide.ver': '遊戲 v1.2.4 基準（rd2-lab 快照）· 最新遊戲 v1.2.5',
-      'guide.crumb': '指南', 'guide.intro': '用金幣・骰子核心解鎖骰子・符文・被動・特權的成長樹。重置資源有限，先算好再點。',
+      'guide.intro': '用金幣・骰子核心解鎖骰子・符文・被動・特權的成長樹。重置資源有限，先算好再點。',
       'guide.s1': '1. 5 大系', 'guide.b1': '自然（上・綠）— 火・風・冰・毒・尖刺・光 · 穩定前期輸出・輔助',
       'guide.b2': '工學（左下・橘）— 鐵甲・齒輪・鋸齒・霓虹・原子・礦山 · 擺位・持續火力',
       'guide.b3': '魔法（右下・紫）— 電・魔彈・召喚・連擊・適應・煉金 · 合成・循環',
@@ -704,7 +734,7 @@
       'guide.q4': 'Q. 特殊骰子費用為何是 0？', 'guide.a4': '特殊解鎖節點，需在「資源」視窗勾選持有。',
       'guide.s5': '5. 免責', 'guide.dis1': '非官方粉絲模擬器 · v1.2.4 rd2-lab 公開資料基準 · 最終數值以遊戲為準 · 來源：', 'guide.disLink': '來源・授權',
       'cred.title': '來源・授權 | 隨機骰子2 骰子樹模擬器', 'cred.desc': '資料（rd2-lab）、圖示（rd2-wiki, MIT）、牌組・技巧（DC Inside）的來源與授權。',
-      'cred.crumb': '來源・授權', 'cred.h1': '來源・授權', 'cred.lead': '數字・圖片・文字的來源。隨機骰子2 是 111 Percent Inc. 的遊戲，本站為非官方粉絲網站。',
+      'cred.h1': '來源・授權', 'cred.lead': '數字・圖片・文字的來源。隨機骰子2 是 111 Percent Inc. 的遊戲，本站為非官方粉絲網站。',
       'cred.th.item': '項目', 'cred.th.src': '來源', 'cred.th.lic': '權利・授權',
       'cred.i1': '骰子樹資料（節點・費用・效果・等級）', 'cred.i1s': 'rd2-lab.com 公開 JSON · 快照 1.2.4（2026-12-19）', 'cred.i1l': '無獨立授權文件（公開 API）· 原始遊戲資訊權利屬 111%',
       'cred.i2': '骰子圖示 47 種', 'cred.i2s': 'rd2-wiki（GitHub）', 'cred.i2l': '程式・結構 MIT · 遊戲圖示・文案屬 111%（非 MIT）',
@@ -718,7 +748,7 @@
       'cred.s4': '免責', 'cred.p4': '與 111 Percent Inc. 無合作・贊助・認可的非官方粉絲網站。數值可能隨改版變動，請以遊戲內為準。錯誤請回報 GitHub Issues。',
       'cred.issue': 'GitHub 儲存庫 Issues',
       'priv.title': '隱私權政策 - 隨機骰子2 骰子樹模擬器', 'priv.desc': '隨機骰子2 骰子樹模擬器隱私權政策。',
-      'priv.h1': '隱私權政策', 'priv.crumb': '隱私',
+      'priv.h1': '隱私權政策',
       'priv.s1': '1. 收集・儲存', 'priv.p1': '無註冊・登入 · 伺服器不收集個人資料 · 節點等級・持有資源只存在瀏覽器 localStorage',
       'priv.s2': '2. Cookie・廣告（Google AdSense）', 'priv.p2': '使用 Google AdSense 時可能以第三方 Cookie 顯示個人化廣告。可在 Google 廣告設定或 aboutads.info 拒絕。',
       'priv.s3': '3. 施行日', 'priv.p3': '2026 年 12 月 20 日起施行',
@@ -944,13 +974,85 @@
     if (document.getElementById('rd2-i18n-style')) return;
     var s = document.createElement('style');
     s.id = 'rd2-i18n-style';
-    s.textContent = '.lang-switch{display:inline-flex;align-items:center;gap:2px;flex-shrink:0}' +
-      '.lang-btn{appearance:none;border:1px solid rgba(148,163,184,.28);background:transparent;color:#94A3B8;' +
-      'font:600 11px/1 -apple-system,BlinkMacSystemFont,"Pretendard",sans-serif;padding:4px 6px;border-radius:6px;' +
-      'cursor:pointer;white-space:nowrap;min-height:24px}' +
-      '.lang-btn.active{background:#FBBF24;color:#0B101B;border-color:transparent;font-weight:700}' +
-      '.lang-btn:hover{border-color:#38BDF8}';
+    var font = '-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans JP","Noto Sans TC",sans-serif';
+    s.textContent = '.lang-switch{display:inline-flex;align-items:center;gap:2px;flex-shrink:0;background:#E5E8EB;border-radius:999px;padding:3px}' +
+      '.lang-btn{appearance:none;border:0;background:transparent;color:#8B95A1;font:600 11px/1 ' + font + ';' +
+      'padding:5px 8px;border-radius:999px;cursor:pointer;white-space:nowrap;min-height:26px;transition:background .15s,color .15s}' +
+      '.lang-btn:hover{color:#4E5968}' +
+      '.lang-btn.active{background:#FFFFFF;color:#3182F6;font-weight:700;box-shadow:0 1px 3px rgba(25,31,40,.10)}' +
+      'body.rd2-drawer-open{overflow:hidden}' +
+      '.rd2-drawer-backdrop{position:fixed;inset:0;background:rgba(25,31,40,.42);z-index:90;opacity:0;pointer-events:none;transition:opacity .2s ease}' +
+      '.rd2-drawer-backdrop.open{opacity:1;pointer-events:auto}' +
+      '.rd2-drawer{position:fixed;top:0;right:0;bottom:0;width:min(304px,84vw);z-index:95;background:#FFFFFF;border-radius:24px 0 0 24px;' +
+      'box-shadow:-12px 0 40px rgba(25,31,40,.16);transform:translateX(105%);transition:transform .24s cubic-bezier(.2,.8,.2,1);' +
+      'display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 12px max(18px,env(safe-area-inset-bottom))}' +
+      '.rd2-drawer.open{transform:translateX(0)}' +
+      '.rd2-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px 14px}' +
+      '.rd2-drawer-title{font-size:18px;font-weight:800;letter-spacing:-.01em;color:#191F28;font-family:' + font + '}' +
+      '.rd2-drawer-close{appearance:none;width:38px;height:38px;border:0;border-radius:12px;background:#F2F4F6;color:#4E5968;' +
+      'font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}' +
+      '.rd2-drawer-nav{display:flex;flex-direction:column;overflow-y:auto;gap:2px}' +
+      '.rd2-drawer-nav a{display:flex;align-items:center;min-height:50px;padding:0 14px;border-radius:14px;font-size:15px;font-weight:600;' +
+      'color:#191F28;text-decoration:none;font-family:' + font + '}' +
+      '.rd2-drawer-nav a:hover{background:#F2F4F6;text-decoration:none}' +
+      '.rd2-drawer-nav a.rd2-drawer-home{color:#3182F6;font-weight:700}' +
+      '.rd2-drawer-sep{height:1px;background:#F2F4F6;margin:8px 14px}';
     (document.head || document.documentElement).appendChild(s);
+  }
+
+  // ☰ 드로어 — 모든 페이지 공용 (링크는 이 스크립트 기준 경로로 만든다)
+  var DRAWER_MAIN = [['start.html', 'nav.start', '초보 가이드'], ['decks.html', 'nav.decks', '추천덱'],
+    ['dice/', 'nav.dice', '주사위 도감'], ['tips.html', 'nav.tips', '모불뎀 팁']];
+  var DRAWER_MORE = [['updates.html', 'nav.updates', '업데이트'], ['guide.html', 'nav.guide', '사용법'],
+    ['credits.html', 'nav.credits', '출처'], ['privacy.html', 'nav.privacy', '개인정보']];
+
+  function setDrawer(open) {
+    var d = document.getElementById('rd2Drawer'), bd = document.getElementById('rd2DrawerBackdrop');
+    if (!d || !bd) return;
+    d.classList.toggle('open', open);
+    bd.classList.toggle('open', open);
+    d.setAttribute('aria-hidden', open ? 'false' : 'true');
+    document.querySelectorAll('#btnMenu, [data-menu-btn]').forEach(function (b) {
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.body.classList.toggle('rd2-drawer-open', open);
+  }
+
+  function mountDrawer() {
+    if (document.getElementById('rd2Drawer')) return;
+    var links = '<a class="rd2-drawer-home" href="' + ROOT + '" data-i18n="nav.sim">시뮬레이터</a>';
+    DRAWER_MAIN.forEach(function (it) {
+      links += '<a href="' + ROOT + it[0] + '" data-i18n="' + it[1] + '">' + it[2] + '</a>';
+    });
+    links += '<div class="rd2-drawer-sep" role="separator"></div>';
+    DRAWER_MORE.forEach(function (it) {
+      links += '<a href="' + ROOT + it[0] + '" data-i18n="' + it[1] + '">' + it[2] + '</a>';
+    });
+    var bd = document.createElement('div');
+    bd.className = 'rd2-drawer-backdrop';
+    bd.id = 'rd2DrawerBackdrop';
+    var d = document.createElement('aside');
+    d.className = 'rd2-drawer';
+    d.id = 'rd2Drawer';
+    d.setAttribute('role', 'dialog');
+    d.setAttribute('aria-hidden', 'true');
+    d.setAttribute('data-i18n-attr', 'aria-label:nav.menuTitle');
+    d.innerHTML = '<div class="rd2-drawer-head"><span class="rd2-drawer-title" data-i18n="nav.menuTitle">메뉴</span>' +
+      '<button type="button" class="rd2-drawer-close" data-i18n-attr="aria-label:nav.close">✕</button></div>' +
+      '<nav class="rd2-drawer-nav">' + links + '</nav>';
+    document.body.appendChild(bd);
+    document.body.appendChild(d);
+    bd.addEventListener('click', function () { setDrawer(false); });
+    d.querySelector('.rd2-drawer-close').addEventListener('click', function () { setDrawer(false); });
+    d.querySelectorAll('.rd2-drawer-nav a').forEach(function (a) {
+      a.addEventListener('click', function () { setDrawer(false); });
+    });
+    document.querySelectorAll('#btnMenu, [data-menu-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function () { setDrawer(!d.classList.contains('open')); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && d.classList.contains('open')) setDrawer(false);
+    });
   }
 
   function notify() {
@@ -981,6 +1083,7 @@
     if (booted) return;
     booted = true;
     injectStyle();
+    mountDrawer();
     lang = detect();
     setHtmlLang();
     mountSwitcher();

@@ -17,7 +17,7 @@ SITE = B.SITE
 TARGET_NAME = "모든 주사위 대미지"
 
 EXTRA_CSS = """<style>
-.tbl-note{font-size:12px;color:#94A3B8;margin:6px 0 0}
+.tbl-note{font-size:12px;color:#8B95A1;margin:8px 0 0}
 .route-list{margin:6px 0 0;padding-left:20px}
 .route-list li{margin-bottom:4px}
 </style>"""
@@ -93,7 +93,6 @@ def main():
 
     body = f"""
 {EXTRA_CSS}
-<p class="crumb"><a href="./" data-i18n="nav.home">← 시뮬레이터</a> › <span data-i18n="tips.crumb">팁</span></p>
 <h1 data-i18n="tips.h1">모불뎀 최적 루트</h1>
 <p class="lead" data-i18n="tips.lead" data-var-ver="{B.VERSION}">랜덤다이스2 다이스트리 팁 · 데이터 v{B.VERSION} 기준 · rd2-lab 수치 계산</p>
 <p data-i18n="tips.intro">모불뎀 = 이름이 ‘모든 주사위 대미지’인 패시브 15개(5계열×3종). 형태별 랭크·가성비가 달라요.</p>

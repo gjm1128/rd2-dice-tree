@@ -20,135 +20,181 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
 -->
 <style>
-/* Theme: dark board, glowing dice-circuit (#0B101B slate + 5 branch colors) */
+/* Theme: Toss-style light (#F2F4F6 / #FFFFFF / #3182F6) + 5 branch colors */
 :root {
-  --bg: #0B101B; --bg-elev: #121A2B; --bg-card: #172136; --bg-input: #0E1524;
-  --border: rgba(148, 163, 184, 0.16); --border-strong: rgba(148, 163, 184, 0.3);
-  --text: #F1F5F9; --text-dim: #94A3B8; --text-muted: #64748B;
-  --gold: #FBBF24; --core: #38BDF8; --danger: #F87171; --success: #34D399;
-  --b1: #34D399; --b2: #F59E0B; --b3: #A78BFA; --b4: #38BDF8; --b5: #F43F5E;
-  --font-display: 'Do Hyeon', 'Pretendard', sans-serif;
-  --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --bg: #F2F4F6; --bg-elev: #FFFFFF; --bg-card: #FFFFFF; --bg-input: #F2F4F6;
+  --border: rgba(25, 31, 40, 0.07); --border-strong: rgba(25, 31, 40, 0.14);
+  --text: #191F28; --text-dim: #4E5968; --text-muted: #8B95A1;
+  --blue: #3182F6; --blue-dark: #1B64DA; --blue-soft: #E8F3FF;
+  --gold: #B26A00; --core: #3182F6; --danger: #F04452; --success: #0B8F69;
+  --danger-soft: #FFEEF0; --success-soft: #E7F7F1;
+  --b1: #0BA36B; --b2: #E67700; --b3: #7048E8; --b4: #3182F6; --b5: #E03131;
+  --font-body: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Noto Sans JP", "Noto Sans TC", sans-serif;
+  --font-display: var(--font-body);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 14px; line-height: 1.45; overscroll-behavior: none; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 14px; line-height: 1.45; overscroll-behavior: none; -webkit-font-smoothing: antialiased; }
 .app { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; min-width: 0; }
 
 /* Top HUD */
-.hud { position: relative; z-index: 20; background: rgba(11, 16, 27, 0.94); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: max(8px, env(safe-area-inset-top)) 10px 8px; display: flex; flex-direction: column; gap: 6px; }
-.hud-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+.hud { position: relative; z-index: 20; background: rgba(255, 255, 255, 0.86); backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px); border-bottom: 1px solid var(--border); padding: max(10px, env(safe-area-inset-top)) 14px 10px; display: flex; flex-direction: column; gap: 8px; }
+.hud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .res-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
 .res-bar::-webkit-scrollbar { display: none; }
-.res-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-elev); border: 1px solid var(--border); border-radius: 999px; padding: 4px 9px; font-family: var(--font-mono); font-size: 12px; white-space: nowrap; flex-shrink: 0; }
+.res-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--bg); border: 0; border-radius: 999px; padding: 6px 11px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 .res-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .res-val { font-weight: 700; color: var(--text); }
 .res-diff { font-size: 11px; font-weight: 600; }
 .res-diff.lack { color: var(--danger); }
 .res-diff.ok { color: var(--success); }
-.hud-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-.btn { appearance: none; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-family: var(--font-body); font-size: 12px; font-weight: 600; padding: 6px 9px; min-height: 34px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease; white-space: nowrap; }
+.hud-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.btn { appearance: none; border: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 13px; font-weight: 700; padding: 8px 12px; min-height: 38px; border-radius: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: transform 0.1s ease, background 0.15s ease; white-space: nowrap; text-decoration: none; }
+.btn:hover { background: #E5E8EB; }
 .btn:active { transform: scale(0.96); }
-.btn-primary { background: #2563EB; border-color: #3B82F6; color: #FFFFFF; }
-.btn-gold { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.4); color: var(--gold); }
-.btn-danger { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.35); color: var(--danger); }
-.btn-sm { min-height: 32px; padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn-primary { background: var(--blue); color: #FFFFFF; }
+.btn-primary:hover { background: var(--blue-dark); }
+.btn-gold { background: var(--blue-soft); color: var(--blue-dark); }
+.btn-gold:hover { background: #D6E8FF; }
+.btn-danger { background: var(--danger-soft); color: var(--danger); }
+.btn-danger:hover { background: #FFE0E4; }
+.btn-sm { min-height: 36px; padding: 6px 10px; font-size: 12.5px; border-radius: 12px; }
+.menu-trigger { width: 36px; padding: 0; font-size: 16px; }
 
 /* Filter row */
 .controls-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.branch-chips { display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
+.branch-chips { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
 .branch-chips::-webkit-scrollbar { display: none; }
-.chip { appearance: none; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-dim); font-family: var(--font-body); font-size: 12px; font-weight: 600; padding: 5px 10px; min-height: 32px; border-radius: 999px; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; }
-.chip.active { color: #0B101B; border-color: transparent; font-weight: 700; }
+.chip { appearance: none; border: 0; background: var(--bg); color: var(--text-dim); font-family: var(--font-body); font-size: 13px; font-weight: 600; padding: 6px 12px; min-height: 34px; border-radius: 999px; cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; transition: background 0.15s ease; }
+.chip.active { color: #FFFFFF; font-weight: 700; }
 
 /* Search */
 .search-trigger { flex-shrink: 0; gap: 4px; }
-.search-results-list { display: flex; flex-direction: column; max-height: 55vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); }
-.search-item { width: 100%; text-align: left; background: transparent; border: none; border-bottom: 1px solid var(--border); padding: 11px 13px; color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; }
+.search-results-list { display: flex; flex-direction: column; max-height: 55vh; overflow-y: auto; border-radius: 16px; background: #FFFFFF; box-shadow: 0 0 0 1px var(--border); }
+.search-item { width: 100%; text-align: left; background: transparent; border: none; border-bottom: 1px solid var(--bg); padding: 12px 13px; color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; }
 .search-item:last-child { border-bottom: none; }
-.search-item:active { background: rgba(255,255,255,0.06); }
+.search-item:active { background: var(--bg); }
 .search-item-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.search-item-cost { font-family: var(--font-mono); font-size: 12px; color: var(--gold); margin-top: 3px; }
-.search-thumb { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; background: #16203a; flex-shrink: 0; }
-.budget-hint { font-size: 13px; font-weight: 600; border-radius: 8px; padding: 6px 9px; }
-.budget-hint.ok { background: rgba(52, 211, 153, 0.12); color: var(--success); }
-.budget-hint.lack { background: rgba(244, 63, 94, 0.12); color: var(--danger); }
+.search-item-cost { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--blue-dark); margin-top: 3px; }
+.search-thumb { width: 36px; height: 36px; border-radius: 10px; object-fit: contain; background: var(--bg); flex-shrink: 0; }
+.budget-hint { font-size: 13px; font-weight: 700; border-radius: 12px; padding: 8px 11px; }
+.budget-hint.ok { background: var(--success-soft); color: var(--success); }
+.budget-hint.lack { background: var(--danger-soft); color: var(--danger); }
 
 /* Workspace */
 .workspace { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; }
-.canvas-wrap { position: relative; flex: 1; min-width: 0; height: 100%; touch-action: none; background: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.06) 0%, transparent 55%), var(--bg); }
+.canvas-wrap { position: relative; flex: 1; min-width: 0; height: 100%; touch-action: none; background: var(--bg); }
 canvas#treeCanvas { display: block; width: 100%; height: 100%; }
 .zoom-controls { position: absolute; right: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px; z-index: 15; }
-.zoom-btn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border-strong); background: rgba(18, 26, 43, 0.9); backdrop-filter: blur(8px); color: var(--text); font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.zoom-btn { width: 44px; height: 44px; border-radius: 16px; border: 0; background: #FFFFFF; color: var(--text); font-size: 20px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(25, 31, 40, 0.08), 0 0 0 1px rgba(25, 31, 40, 0.04); }
 .zoom-btn:active { transform: scale(0.94); }
-.legend-pill { position: absolute; left: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); background: rgba(18, 26, 43, 0.85); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; font-size: 12px; color: var(--text-dim); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; max-width: calc(100% - 72px); z-index: 10; pointer-events: none; }
-.legend-pill a { color: #94A3B8; text-decoration: underline; pointer-events: auto; }
+.legend-pill { position: absolute; left: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; color: var(--text-dim); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; max-width: calc(100% - 76px); z-index: 10; pointer-events: none; box-shadow: 0 2px 10px rgba(25, 31, 40, 0.06), 0 0 0 1px rgba(25, 31, 40, 0.04); }
+.legend-pill .ver { font-family: var(--font-mono); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 /* Detail panel */
-.detail-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: var(--bg-elev); border-top: 1px solid var(--border-strong); border-radius: 18px 18px 0 0; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.65); transform: translateY(105%); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 46vh; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
+.detail-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; background: #FFFFFF; border-top: 0; border-radius: 24px 24px 0 0; box-shadow: 0 -8px 32px rgba(25, 31, 40, 0.16); transform: translateY(105%); transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); max-height: 54vh; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
 .detail-panel.open { transform: translateY(0); }
-.detail-handle { width: 36px; height: 4px; border-radius: 999px; background: var(--border-strong); margin: 8px auto 4px; flex-shrink: 0; }
-.detail-scroll { overflow-y: auto; padding: 8px 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.detail-handle { width: 40px; height: 4px; border-radius: 999px; background: #E5E8EB; margin: 8px auto 4px; flex-shrink: 0; }
+.detail-scroll { overflow-y: auto; padding: 8px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
 .detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .detail-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
-.badge { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--text-dim); }
-.detail-title { margin: 0; font-family: var(--font-display); font-size: 20px; line-height: 1.25; }
-.detail-icon { width: 56px; height: 56px; border-radius: 12px; object-fit: contain; background: #16203a; border: 1px solid var(--border); flex-shrink: 0; }
-.detail-close { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-dim); font-size: 18px; cursor: pointer; flex-shrink: 0; }
-.detail-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
+.badge { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--bg); color: var(--text-dim); }
+.detail-title { margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; }
+.detail-icon { width: 56px; height: 56px; border-radius: 16px; object-fit: contain; background: var(--bg); flex-shrink: 0; }
+.detail-close { width: 36px; height: 36px; border: 0; border-radius: 12px; background: var(--bg); color: var(--text-dim); font-size: 16px; cursor: pointer; flex-shrink: 0; }
+.detail-box { background: var(--bg); border: 0; border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
 .detail-desc { margin: 0; font-size: 15px; color: var(--text); }
-.awaken-box { background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.25); border-radius: 10px; padding: 9px 11px; font-size: 14px; }
-.awaken-label { font-size: 12px; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
+.awaken-box { background: var(--blue-soft); border: 0; border-radius: 14px; padding: 12px 14px; font-size: 14px; color: var(--text); }
+.awaken-label { font-size: 12px; font-weight: 700; color: var(--blue-dark); margin-bottom: 3px; }
 .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.stat-cell { background: var(--bg-input); border-radius: 8px; padding: 7px 9px; }
-.stat-k { font-size: 12px; color: var(--text-muted); }
-.stat-v { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text); }
+.stat-cell { background: var(--bg); border-radius: 14px; padding: 10px 12px; }
+.stat-k { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.stat-v { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 .prereq-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.prereq-chip { appearance: none; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-dim); font-size: 13px; padding: 5px 9px; border-radius: 8px; cursor: pointer; min-height: 36px; }
-.prereq-chip.met { border-color: rgba(52, 211, 153, 0.4); color: var(--success); }
+.prereq-chip { appearance: none; border: 0; background: var(--bg-input); color: var(--text-dim); font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 999px; cursor: pointer; min-height: 36px; }
+.prereq-chip.met { background: var(--blue-soft); color: var(--blue-dark); }
 .rank-controls { display: flex; flex-direction: column; gap: 8px; }
 .rank-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rank-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.rank-btns .btn { padding: 6px 4px; min-height: 40px; font-family: var(--font-mono); }
-.cost-line { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rank-btns .btn { padding: 6px 4px; min-height: 42px; font-family: var(--font-mono); }
+.cost-line { font-size: 13px; font-weight: 600; color: var(--text-dim); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
 
 /* Modal / sheet */
-.modal-backdrop { position: fixed; inset: 0; background: rgba(5, 8, 15, 0.72); backdrop-filter: blur(4px); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(25, 31, 40, 0.5); backdrop-filter: blur(3px); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
 .modal-backdrop.open { display: flex; }
-.modal-sheet { width: 100%; max-width: 560px; max-height: 85vh; background: var(--bg-elev); border: 1px solid var(--border-strong); border-radius: 18px 18px 0 0; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); overflow: hidden; }
-.modal-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
-.modal-title { margin: 0; font-family: var(--font-display); font-size: 18px; }
-.modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
-.field-group { display: flex; flex-direction: column; gap: 5px; }
-.field-label { font-size: 12px; font-weight: 600; color: var(--text-dim); }
-.field-input { width: 100%; height: 42px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-family: var(--font-mono); font-size: 15px; padding: 0 12px; outline: none; }
-.field-input:focus { border-color: var(--core); }
-.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; min-height: 48px; cursor: pointer; }
+.modal-sheet { width: 100%; max-width: 560px; max-height: 88vh; background: #FFFFFF; border: 0; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); overflow: hidden; box-shadow: 0 -8px 40px rgba(25, 31, 40, 0.2); }
+.modal-head { padding: 18px 20px 12px; border-bottom: 0; display: flex; align-items: center; justify-content: space-between; }
+.modal-title { margin: 0; font-family: var(--font-display); font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+.modal-body { padding: 4px 20px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.field-group { display: flex; flex-direction: column; gap: 6px; }
+.field-label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+.field-input { width: 100%; height: 48px; background: var(--bg); border: 1.5px solid transparent; border-radius: 14px; color: var(--text); font-family: var(--font-mono); font-size: 15px; padding: 0 14px; outline: none; }
+.field-input:focus { border-color: var(--blue); background: #FFFFFF; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--bg); border: 0; border-radius: 14px; min-height: 50px; cursor: pointer; font-size: 14px; font-weight: 600; }
+.toggle-row input { width: 20px; height: 20px; accent-color: var(--blue); }
 .btn-row { display: flex; gap: 8px; margin-top: 4px; }
 .btn-row .btn { flex: 1; text-decoration: none; }
 
 /* Deck picker */
 .deck-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.deck-slot { background: var(--bg-input); border: 1px dashed var(--border-strong); border-radius: 10px; min-height: 54px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 11px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
-.deck-slot.filled { border-style: solid; background: var(--bg-card); color: var(--text); }
-.deck-slot-icon { width: 24px; height: 24px; border-radius: 6px; object-fit: contain; margin-bottom: 2px; }
-.dice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 7px; }
-.dice-pick-btn { appearance: none; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 6px; min-height: 48px; color: var(--text); font-family: var(--font-body); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; }
-.dice-pick-btn.selected { border-color: var(--gold); background: rgba(251, 191, 36, 0.14); }
-.dice-pick-btn.unlocked { box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.45); }
-.dice-pick-icon { width: 36px; height: 36px; border-radius: 8px; object-fit: contain; }
-.deck-preview { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); text-align: center; }
-.auto-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 6px; display: flex; gap: 10px; align-items: center; }
+.deck-slot { background: var(--bg); border: 0; border-radius: 14px; min-height: 58px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 11px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+.deck-slot.filled { background: var(--blue-soft); color: var(--blue-dark); }
+.deck-slot-icon { width: 26px; height: 26px; border-radius: 8px; object-fit: contain; margin-bottom: 2px; }
+.dice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.dice-pick-btn { appearance: none; background: var(--bg); border: 2px solid transparent; border-radius: 14px; padding: 8px 6px; min-height: 52px; color: var(--text); font-family: var(--font-body); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; }
+.dice-pick-btn.selected { border-color: var(--blue); background: var(--blue-soft); }
+.dice-pick-btn.unlocked { box-shadow: inset 0 0 0 1.5px rgba(11, 163, 107, 0.55); }
+.dice-pick-icon { width: 38px; height: 38px; border-radius: 10px; object-fit: contain; }
+.deck-preview { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); text-align: center; font-variant-numeric: tabular-nums; }
+.auto-box { background: var(--bg); border: 0; border-radius: 16px; padding: 12px 14px; margin-top: 6px; display: flex; gap: 10px; align-items: center; }
 .auto-box-main { flex: 1; min-width: 0; }
 .auto-box-title { font-size: 14px; font-weight: 700; }
 .auto-box-sub { font-size: 12px; color: var(--text-dim); }
-.auto-box-cost { font-size: 12px; color: #CBD5E1; margin-top: 2px; }
-.auto-sec { font-size: 12px; font-weight: 700; color: var(--gold); margin: 12px 0 2px; }
+.auto-box-cost { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
 .ok-txt { color: var(--success); font-weight: 700; }
-.lack-txt { color: var(--danger); }
+.lack-txt { color: var(--danger); font-weight: 700; }
+
+/* Wizard */
+.wiz-budget { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wiz-hint { font-size: 12px; color: var(--text-muted); margin: -4px 0 0; }
+.wiz-steps { display: flex; gap: 6px; }
+.wiz-step { flex: 1; text-align: center; padding: 9px 6px; border-radius: 12px; background: var(--bg); color: var(--text-muted); font-size: 12.5px; font-weight: 700; }
+.wiz-step.on { background: var(--blue-soft); color: var(--blue-dark); }
+.wiz-sub { font-size: 14px; font-weight: 700; margin: 2px 0 0; }
+.wiz-decks { display: flex; flex-direction: column; gap: 8px; }
+.wiz-deck { appearance: none; width: 100%; text-align: left; background: var(--bg); border: 2px solid transparent; border-radius: 16px; padding: 12px 14px; cursor: pointer; font-family: var(--font-body); color: var(--text); display: flex; flex-direction: column; gap: 8px; transition: border-color 0.15s, background 0.15s; }
+.wiz-deck:hover { background: #EDF0F3; }
+.wiz-deck.sel { border-color: var(--blue); background: #F5F9FF; }
+.wiz-deck-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wiz-deck-name { font-size: 15px; font-weight: 700; }
+.wiz-role { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; background: var(--blue-soft); color: var(--blue-dark); }
+.wiz-deck-cost { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text-dim); font-variant-numeric: tabular-nums; text-align: right; }
+.wiz-deck-cost.ok { color: var(--success); }
+.wiz-deck-cost.lack { color: var(--danger); }
+.wiz-deck-cost.warn { color: var(--gold); }
+.wiz-dice { display: flex; flex-wrap: wrap; gap: 5px; }
+.wiz-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 3px; border-radius: 999px; background: #FFFFFF; font-size: 12px; font-weight: 600; color: var(--text); }
+.wiz-chip img { width: 22px; height: 22px; border-radius: 7px; object-fit: contain; }
+.wiz-actions { display: flex; gap: 8px; align-items: center; margin-top: 2px; }
+.wiz-actions .btn { flex: 1; }
+.wiz-linkbtn { appearance: none; border: 0; background: transparent; color: var(--blue); font-family: var(--font-body); font-size: 13px; font-weight: 700; cursor: pointer; padding: 8px 0; text-align: left; }
+.wiz-summary { background: var(--blue-soft); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.wiz-summary b { font-size: 13px; color: var(--blue-dark); }
+.wiz-summary span { font-size: 13.5px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.wiz-list { display: flex; flex-direction: column; gap: 6px; }
+.wiz-item { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 14px; padding: 10px 14px; }
+.wiz-item-main { flex: 1; min-width: 0; }
+.wiz-item-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wiz-kind { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 7px; background: #FFFFFF; color: var(--text-dim); }
+.wiz-item-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.wiz-item-gain { color: var(--blue-dark); font-weight: 700; }
+.wiz-item-cost { font-size: 12px; font-weight: 600; color: var(--text-dim); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wiz-done { background: var(--success-soft); color: var(--success); border-radius: 14px; padding: 12px 14px; font-size: 13px; font-weight: 700; }
+.wiz-empty { font-size: 13px; color: var(--text-dim); background: var(--bg); border-radius: 14px; padding: 16px 14px; text-align: center; }
 
 /* Toast */
-.toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%) translateY(-10px); background: rgba(23, 33, 54, 0.96); border: 1px solid var(--border-strong); color: var(--text); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; max-width: 90vw; text-align: center; }
+.toast { position: fixed; top: 74px; left: 50%; transform: translateX(-50%) translateY(-10px); background: #191F28; color: #FFFFFF; padding: 10px 16px; border-radius: 14px; font-size: 13px; font-weight: 600; z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; max-width: 90vw; text-align: center; box-shadow: 0 6px 20px rgba(25, 31, 40, 0.2); }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 @media (min-width: 900px) {
@@ -157,7 +203,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
   .detail-panel.open { display: flex; }
   .detail-handle { display: none; }
   .modal-backdrop { align-items: center; }
-  .modal-sheet { border-radius: 18px; max-height: 80vh; }
+  .modal-sheet { border-radius: 24px; max-height: 84vh; }
 }
 </style>
 </head>
@@ -167,7 +213,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
     <div class="hud-top">
       <div class="res-bar">
         <div class="res-pill">
-          <span class="res-dot" style="background: var(--gold)"></span>
+          <span class="res-dot" style="background: #F59F00"></span>
           <span class="res-val" id="sumGold">0</span>
           <span class="res-diff" id="diffGold"></span>
         </div>
@@ -190,12 +236,13 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
         <button class="btn btn-sm" id="btnBudget" data-i18n="sim.budget">재화</button>
         <button class="btn btn-sm" id="btnShare" aria-label="트리 공유" title="내 트리 공유 링크 복사" data-i18n-attr="aria-label:sim.share;title:sim.shareTitle">🔗</button>
         <button class="btn btn-danger btn-sm" id="btnReset" aria-label="초기화" data-i18n-attr="aria-label:sim.reset">↺</button>
+        <button class="btn btn-sm menu-trigger" id="btnMenu" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="rd2Drawer" data-i18n-attr="aria-label:nav.menu">☰</button>
       </div>
     </div>
 
     <div class="controls-row">
       <div class="branch-chips" id="branchChips">
-        <button class="chip active" data-b="0" style="background:#E2E8F0" data-i18n="branch.all">전체</button>
+        <button class="chip active" data-b="0" style="background:#191F28;color:#FFFFFF" data-i18n="branch.all">전체</button>
         <button class="chip" data-b="1"><span class="res-dot" style="background:var(--b1)"></span><span data-i18n="branch.1">자연</span></button>
         <button class="chip" data-b="5"><span class="res-dot" style="background:var(--b5)"></span><span data-i18n="branch.5">혼돈</span></button>
         <button class="chip" data-b="3"><span class="res-dot" style="background:var(--b3)"></span><span data-i18n="branch.3">마법</span></button>
@@ -213,15 +260,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
         <span data-i18n="sim.legend.dice">■ 주사위</span>
         <span data-i18n="sim.legend.rune">◆ 룬</span>
         <span data-i18n="sim.legend.passive">● 패시브</span>
-        <span><a href="./start.html" data-i18n="sim.legend.start">👋 초보 가이드</a></span>
-        <span><a href="./guide.html" data-i18n="sim.legend.guide">가이드</a></span>
-        <span><a href="./dice/" data-i18n="sim.legend.diceIndex">주사위 도감</a></span>
-        <span><a href="./decks.html" data-i18n="sim.legend.decks">추천덱</a></span>
-        <span><a href="./tips.html" data-i18n="sim.legend.tips">팁</a></span>
-        <span><a href="./updates.html" data-i18n="sim.legend.updates">업데이트</a></span>
-        <span><a href="./privacy.html" data-i18n="sim.legend.privacy">개인정보</a></span>
-        <span><a href="./credits.html" data-i18n="sim.legend.credits">출처</a></span>
-        <span id="verLabel" style="font-family:var(--font-mono); opacity:.8;">v1.2.4</span>
+        <span class="ver" id="verLabel">v1.2.4</span>
       </div>
       <div class="zoom-controls">
         <button class="zoom-btn" id="btnZoomIn" aria-label="확대" data-i18n-attr="aria-label:sim.zoomIn">+</button>
@@ -342,22 +381,20 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
   </div>
 </div>
 
-<!-- Auto Build Recommendation Modal -->
+<!-- Funds Allocation Wizard Modal -->
 <div class="modal-backdrop" id="autoModal">
   <div class="modal-sheet">
     <div class="modal-head">
-      <h2 class="modal-title" data-i18n="sim.auto.title">✨ 내 재화로 뭐 찍을까?</h2>
+      <h2 class="modal-title" data-i18n="sim.auto.title">✨ 재화 분배 마법사</h2>
       <button class="detail-close" data-close="autoModal">✕</button>
     </div>
-    <div class="modal-body">
-      <div id="autoSummary" style="font-size:12px; color:var(--text-dim);"></div>
-      <div id="autoResults"></div>
-    </div>
+    <div class="modal-body wiz-body" id="wizBody"></div>
   </div>
 </div>
 
 <script src="i18n-data.js"></script>
 <script src="data.js"></script>
+<script src="decks-data.js"></script>
 <script src="i18n.js"></script>
 <script>
 (function() {
@@ -371,7 +408,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
   const nodeText = I.nodeText;
   const branchName = I.branchName;
 
-  const BRANCH_COLOR = { 1: '#34D399', 2: '#F59E0B', 3: '#A78BFA', 4: '#38BDF8', 5: '#F43F5E' };
+  const BRANCH_COLOR = { 1: '#0BA36B', 2: '#E67700', 3: '#7048E8', 4: '#3182F6', 5: '#E03131' };
   const SPECIAL_KEYS = new Set(['CORE_SOLAR', 'CORE_GEAR_SECOND', 'CORE_EXTREME', 'CORE_TRANSMUTE', 'CORE_PANIC']);
   const SPECIAL_IDS = ['4008', '5006', '5008'];
 
@@ -468,8 +505,9 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
   }
 
   // All ancestors needed to unlock targetIds, with rank requirements
-  function computeUnlockPlan(targetIds) {
-    const plan = Object.assign({}, ranks);
+  function computeUnlockPlan(targetIds, baseRanks) {
+    const base = baseRanks || ranks;
+    const plan = Object.assign({}, base);
     const needed = new Map();
     const queue = [];
     function requestNode(id, minRank) {
@@ -488,7 +526,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
       if (n.free && !n.base && !specialOwned[id]) blockedSpecial.push(id);
       if (!n.base && !n.free) plan[id] = Math.max(plan[id] || 0, minR);
     }
-    const before = getTotalResources(ranks);
+    const before = getTotalResources(base);
     const after = getTotalResources(plan);
     return { plan, addedGold: after.gold - before.gold, addedCore: after.core - before.core, blockedSpecial };
   }
@@ -637,7 +675,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
 
     const step = 600 * cam.scale;
     if (step > 24) {
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
+      ctx.strokeStyle = 'rgba(25, 31, 40, 0.05)';
       ctx.lineWidth = 1;
       const cx = (w / 2 - cam.x * cam.scale) % step;
       const cy = (h / 2 - cam.y * cam.scale) % step;
@@ -652,13 +690,13 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
     ctx.save();
     ctx.beginPath();
     ctx.arc(cPos.x, cPos.y, coreR, 0, Math.PI * 2);
-    ctx.fillStyle = '#172136';
+    ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#38BDF8';
+    ctx.strokeStyle = '#3182F6';
     ctx.stroke();
     if (cam.scale > 0.08) {
-      ctx.fillStyle = '#E2E8F0';
+      ctx.fillStyle = '#191F28';
       ctx.font = `700 ${Math.max(10, Math.min(16, 85 * cam.scale))}px JetBrains Mono, monospace`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -678,19 +716,19 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
       const ua = isUnlocked(a.id), ub = isUnlocked(b.id);
       const onPath = pathInfo.edgeSet.has(e.from + '->' + e.to);
       const dimmed = !onPath && activeBranch !== 0 && a.b !== activeBranch && b.b !== activeBranch;
-      const bColor = BRANCH_COLOR[b.b] || '#94A3B8';
+      const bColor = BRANCH_COLOR[b.b] || '#8B95A1';
 
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(pa.x, pa.y);
       ctx.lineTo(pb.x, pb.y);
       if (onPath) {
-        ctx.strokeStyle = '#FBBF24';
+        ctx.strokeStyle = '#3182F6';
         ctx.lineWidth = Math.max(3, 18 * cam.scale);
-        ctx.shadowColor = '#FBBF24';
+        ctx.shadowColor = 'rgba(49, 130, 246, 0.35)';
         ctx.shadowBlur = 8;
       } else if (dimmed) {
-        ctx.strokeStyle = 'rgba(100, 116, 139, 0.12)';
+        ctx.strokeStyle = 'rgba(25, 31, 40, 0.05)';
         ctx.lineWidth = 1;
       } else if (ua && ub) {
         ctx.strokeStyle = bColor;
@@ -700,7 +738,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
         ctx.setLineDash([5, 4]);
         ctx.lineWidth = Math.max(1.8, 10 * cam.scale);
       } else {
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
+        ctx.strokeStyle = 'rgba(25, 31, 40, 0.16)';
         ctx.lineWidth = Math.max(1.5, 8 * cam.scale);
       }
       ctx.stroke();
@@ -716,7 +754,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
       const isSel = selectedId === n.id;
       const onPath = pathInfo.nodeSet.has(n.id);
       const dimmed = !onPath && activeBranch !== 0 && n.b !== activeBranch;
-      const bColor = BRANCH_COLOR[n.b] || '#94A3B8';
+      const bColor = BRANCH_COLOR[n.b] || '#8B95A1';
       const baseSize = n.t === 'DICE' ? 115 : (n.big || n.t === 'PERK' ? 105 : 78);
       const sz = Math.max(7, baseSize * cam.scale);
 
@@ -726,10 +764,10 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
       if (isSel || onPath) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, sz * (isSel ? 1.55 : 1.3), 0, Math.PI * 2);
-        ctx.fillStyle = isSel ? 'rgba(255, 255, 255, 0.16)' : 'rgba(251, 191, 36, 0.14)';
+        ctx.fillStyle = isSel ? 'rgba(49, 130, 246, 0.16)' : 'rgba(49, 130, 246, 0.10)';
         ctx.fill();
         ctx.lineWidth = isSel ? 2.5 : 1.8;
-        ctx.strokeStyle = isSel ? '#FFFFFF' : '#FBBF24';
+        ctx.strokeStyle = '#3182F6';
         ctx.stroke();
       }
 
@@ -745,16 +783,16 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
       }
 
       if (unlocked) {
-        ctx.fillStyle = n.t === 'DICE' ? bColor : '#1E293B';
+        ctx.fillStyle = n.t === 'DICE' ? bColor : '#FFFFFF';
         ctx.fill();
         ctx.lineWidth = Math.max(2, 12 * cam.scale);
-        ctx.strokeStyle = onPath && !isSel ? '#FBBF24' : bColor;
+        ctx.strokeStyle = onPath && !isSel ? '#3182F6' : bColor;
         ctx.stroke();
       } else {
-        ctx.fillStyle = '#121A2B';
+        ctx.fillStyle = '#FFFFFF';
         ctx.fill();
         ctx.lineWidth = Math.max(1.5, 9 * cam.scale);
-        ctx.strokeStyle = onPath ? '#FBBF24' : (arePrereqsMet(n.id) ? bColor + 'BB' : 'rgba(148, 163, 184, 0.48)');
+        ctx.strokeStyle = onPath ? '#3182F6' : (arePrereqsMet(n.id) ? bColor + 'BB' : 'rgba(25, 31, 40, 0.22)');
         ctx.stroke();
       }
 
@@ -782,14 +820,14 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         if (n.t === 'DICE' && unlocked && !drewIcon) {
-          ctx.fillStyle = '#0B101B';
+          ctx.fillStyle = '#FFFFFF';
           ctx.fillText(name.slice(0, isKo ? 5 : 8), p.x, p.y);
         } else {
           ctx.lineWidth = 3;
-          ctx.strokeStyle = 'rgba(11, 16, 27, 0.92)';
+          ctx.strokeStyle = 'rgba(242, 244, 246, 0.94)';
           const label = name.slice(0, isKo ? 8 : 12);
           ctx.strokeText(label, p.x, p.y + sz + fs * 0.9);
-          ctx.fillStyle = onPath ? '#FDE68A' : (unlocked ? '#F1F5F9' : '#CBD5E1');
+          ctx.fillStyle = onPath ? '#1B64DA' : (unlocked ? '#191F28' : '#8B95A1');
           ctx.fillText(label, p.x, p.y + sz + fs * 0.9);
         }
       }
@@ -899,7 +937,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
     const n = NODE_MAP.get(selectedId);
     if (!n) return;
     const nt = nodeText(n);
-    const bColor = BRANCH_COLOR[n.b] || '#94A3B8';
+    const bColor = BRANCH_COLOR[n.b] || '#4E5968';
     const r = getRank(n.id);
     const unlocked = r > 0;
     const prereqsMet = arePrereqsMet(n.id);
@@ -1048,9 +1086,10 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
     if (!chip) return;
     const b = Number(chip.dataset.b);
     activeBranch = b;
-    document.querySelectorAll('#branchChips .chip').forEach(c => { c.classList.remove('active'); c.style.background = ''; });
+    document.querySelectorAll('#branchChips .chip').forEach(c => { c.classList.remove('active'); c.style.background = ''; c.style.color = ''; });
     chip.classList.add('active');
-    chip.style.background = b === 0 ? '#E2E8F0' : BRANCH_COLOR[b];
+    chip.style.background = b === 0 ? '#191F28' : BRANCH_COLOR[b];
+    chip.style.color = '#FFFFFF';
     if (b === 0) {
       cam = { x: 0, y: 0, scale: 0.14 };
     } else {
@@ -1089,7 +1128,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
       <button class="search-item" data-id="${n.id}">
         ${thumb}
         <div style="min-width:0; flex:1;">
-          <div><strong style="color:${BRANCH_COLOR[n.b] || '#94A3B8'}">${esc(branchName(n.b))}</strong> · ${esc(nt.name)} ${isUnlocked(n.id) ? '<span style="color:var(--success);font-size:11px;">✓</span>' : ''}</div>
+          <div><strong style="color:${BRANCH_COLOR[n.b] || '#4E5968'}">${esc(branchName(n.b))}</strong> · ${esc(nt.name)} ${isUnlocked(n.id) ? '<span style="color:var(--success);font-size:11px;">✓</span>' : ''}</div>
           ${sub}${costLine}
         </div>
         <span class="badge" style="flex-shrink:0;">${esc(typeLabel(n.t))}</span>
@@ -1151,102 +1190,273 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
     saveRanks(); updateHUD(); renderDetail(); draw(); closeModal('resetModal'); showToast(t('sim.toast.reset'));
   };
 
-  // Auto build recommendation
-  const AUTO_ROUTE_IDS = [['3006'], ['2003', '2006'], ['5007'], ['4004']];
-  function budgetNums() {
-    const g = budget.gold !== '' && !isNaN(Number(budget.gold)) ? Number(budget.gold) : null;
-    const c = budget.core !== '' && !isNaN(Number(budget.core)) ? Number(budget.core) : null;
-    return { g, c };
+  // ── 재화 분배 마법사: ① 목표 추천덱 해금 → ② 남은 재화를 데미지 우선순위로 분배 ──
+  const MODAM_NAME = '모든 주사위 대미지';
+  const DMG_PASSIVE_RE = /(주사위 대미지|주사위 치명타 확률|주사위 스킬 파워|주사위 공격속도)$/;
+  const ROLE_KEY = { '서폿': 'decks.role.support', '딜러': 'decks.role.dealer' };
+  const DICE_BY_NAME = {};
+  NODES.forEach(n => { if (n.t === 'DICE') DICE_BY_NAME[n.name] = n; });
+  const WIZ_CAP_ROWS = 10;
+  let wizStep = 1, wizDeckKey = null, wizApplied = null;
+
+  function statKind(n) {
+    if (n.t !== 'PLAYER_PASSIVE') return null;
+    if (n.name === MODAM_NAME) return 'modam';
+    if (!DMG_PASSIVE_RE.test(n.name)) return null;
+    if (n.name.indexOf('치명타') >= 0) return 'crit';
+    if (n.name.indexOf('스킬 파워') >= 0) return 'skill';
+    if (n.name.indexOf('공격속도') >= 0) return 'spd';
+    return 'dmg';
   }
-  function autoPassivePicks() {
-    const picks = [];
+  function stateRank(n, st) {
+    if (n.base) return 1;
+    if (n.free) return specialOwned[n.id] ? 1 : 0;
+    return st[n.id] || 0;
+  }
+  // 다음 랭크 1단계의 비용과 오르는 %p (해금 전이면 선행 경로 포함). 특수 해금·특수 코어가 필요하면 null
+  function nextStep(n, st) {
+    const r = stateRank(n, st);
+    if (r >= n.mr) return null;
+    if (n.free && !specialOwned[n.id]) return null;
+    if (r === 0) {
+      const p = computeUnlockPlan([n.id], st);
+      if (p.blockedSpecial.length) return null;
+      return { to: 1, gold: p.addedGold, core: p.addedCore, gain: Number(n.pv) || 0, plan: p.plan };
+    }
+    const c0 = getNodeCost(n, r), c1 = getNodeCost(n, r + 1);
+    const sp = Object.assign({}, c1.special);
+    Object.keys(c0.special).forEach(k => { sp[k] = (sp[k] || 0) - c0.special[k]; });
+    if (Object.values(sp).some(v => v > 0)) return null;
+    return { to: r + 1, gold: c1.gold - c0.gold, core: c1.core - c0.core, gain: Number(n.pa) || 0, plan: null };
+  }
+  // 모불뎀(모든 주사위 대미지): 형태(0.6/1.2/3.0%형) × 5랭크 구간 밴드를 1만 골드당 %p 효율 순으로
+  function modamBands() {
+    const forms = {};
     NODES.forEach(n => {
-      if (n.t !== 'PLAYER_PASSIVE' || (n.mr || 1) <= 1) return;
-      const r = getRank(n.id);
-      if (r <= 0 || r >= n.mr) return;
-      const c0 = getNodeCost(n, r), c1 = getNodeCost(n, r + 1);
-      const dg = c1.gold - c0.gold, dc = c1.core - c0.core;
-      if (dg <= 0 && dc <= 0) return;
-      const gain = Number(n.pa || 0);
-      if (!(gain > 0)) return;
-      picks.push({ n, r, dg, dc, gain, eff: dg > 0 ? (gain / dg * 10000) : 9999 });
+      if (n.t !== 'PLAYER_PASSIVE' || n.name !== MODAM_NAME) return;
+      const pa = Number(n.pa) || 0;
+      if (!forms[pa]) forms[pa] = { pa, pv: Number(n.pv) || 0, nodes: [] };
+      forms[pa].nodes.push(n);
     });
-    picks.sort((a, b) => b.eff - a.eff || a.dg - b.dg);
-    return picks;
-  }
-  function renderAutoModal() {
-    const box = document.getElementById('autoResults');
-    const sum = document.getElementById('autoSummary');
-    const bn = budgetNums();
-    const bits = [];
-    if (bn.g !== null) bits.push(`${t('unit.gold')} ${formatNum(bn.g)}`);
-    if (bn.c !== null) bits.push(`${t('unit.core')} ${formatNum(bn.c)}`);
-    sum.textContent = bits.length ? t('sim.auto.sumBudget', { bits: bits.join(' · ') }) : t('sim.auto.sumNoBudget');
-
-    let html = `<div class="auto-sec">${esc(t('sim.auto.routes'))}</div>`;
-    AUTO_ROUTE_IDS.forEach((ids, i) => {
-      const p = computeUnlockPlan(ids);
-      const done = p.addedGold === 0 && p.addedCore === 0;
-      const names = blockedNames(p.blockedSpecial);
-      const blocked = names.length > 0;
-      let status = '';
-      if (done && !blocked) status = `<span class="ok-txt">${esc(t('sim.auto.done'))}</span>`;
-      else if (blocked) status = `<span class="lack-txt">${esc(t('sim.auto.needSpecial', { names: names.join(', ') }))}</span>`;
-      else if (bn.g !== null || bn.c !== null) {
-        const lack = [];
-        if (bn.g !== null && p.addedGold > bn.g) lack.push(`${t('unit.gold')} ${formatNum(p.addedGold - bn.g)}`);
-        if (bn.c !== null && p.addedCore > bn.c) lack.push(`${t('unit.core')} ${formatNum(p.addedCore - bn.c)}`);
-        status = lack.length ? `<span class="lack-txt">${esc(t('sim.auto.lack', { lack: lack.join(' · ') }))}</span>`
-                             : `<span class="ok-txt">${esc(t('sim.auto.ok'))}</span>`;
+    const bands = [];
+    Object.values(forms).forEach(f => {
+      const gc = f.nodes[0].gc || [];
+      const maxB = Math.floor(Math.min.apply(null, f.nodes.map(n => n.mr)) / 5);
+      for (let b = 0; b < maxB; b++) {
+        let cost = 0;
+        for (let i = b * 5; i < b * 5 + 5; i++) cost += gc[i] || 0;
+        const val = b === 0 ? f.pv + f.pa * 4 : f.pa * 5;
+        bands.push({ pa: f.pa, b, eff: cost ? val / cost * 10000 : 0, nodes: f.nodes.slice().sort((a, c) => a.b - c.b) });
       }
-      const cost = `${t('unit.gold')} ${formatNum(p.addedGold)} · ${t('unit.core')} ${formatNum(p.addedCore)}`;
-      const btn = (done && !blocked) ? '' :
-        `<button class="btn btn-primary btn-sm" data-auto-target="${ids.join(',')}"${blocked ? ' disabled' : ''} style="flex-shrink:0">${esc(t('sim.auto.unlock'))}</button>`;
-      html += `<div class="auto-box"><div class="auto-box-main">`
-        + `<div class="auto-box-title">${esc(t(`route.${i + 1}.label`))}</div>`
-        + `<div class="auto-box-sub">${esc(t(`route.${i + 1}.why`))}</div>`
-        + `<div class="auto-box-cost">${esc(cost)} ${status}</div></div>${btn}</div>`;
+    });
+    bands.sort((a, b) => b.eff - a.eff || a.pa - b.pa || a.b - b.b);
+    return bands;
+  }
+  function budgetLimit(v) { return v !== '' && v !== null && v !== undefined && !isNaN(Number(v)) ? Number(v) : null; }
+
+  function computeAllocation(baseRanks) {
+    const bG = budgetLimit(budget.gold), bC = budgetLimit(budget.core);
+    const hasBudget = bG !== null || bC !== null;
+    const cur = getTotalResources(baseRanks);
+    let leftG = bG === null ? Infinity : Math.max(0, bG - cur.gold);
+    let leftC = bC === null ? Infinity : Math.max(0, bC - cur.core);
+    let st = Object.assign({}, baseRanks);
+    const agg = {}, order = [];
+    const gain = { modam: 0, dmg: 0, crit: 0, skill: 0, spd: 0 };
+
+    function applyStep(n, kind, s) {
+      if (!hasBudget && !agg[n.id] && order.length >= WIZ_CAP_ROWS) return false;
+      if (!s || s.gold > leftG || s.core > leftC) return false;
+      const from0 = stateRank(n, baseRanks);
+      if (s.plan) st = s.plan; else st[n.id] = s.to;
+      leftG -= s.gold; leftC -= s.core;
+      const a = agg[n.id];
+      if (a) { a.to = s.to; a.gold += s.gold; a.core += s.core; a.gain += s.gain; }
+      else { agg[n.id] = { id: n.id, kind, from: from0, to: s.to, gold: s.gold, core: s.core, gain: s.gain }; order.push(n.id); }
+      gain[kind] += s.gain;
+      return true;
+    }
+
+    // 1) 모불뎀 — 밴드 효율 순, 밴드 안에서는 랭크 순서 → 계열 순
+    modamBands().forEach(band => {
+      for (let k = band.b * 5 + 1; k <= band.b * 5 + 5; k++) {
+        band.nodes.forEach(n => {
+          if (stateRank(n, st) === k - 1) applyStep(n, 'modam', nextStep(n, st));
+        });
+      }
     });
 
-    const picks = autoPassivePicks();
-    if (picks.length) {
-      html += `<div class="auto-sec">${esc(t('sim.auto.passives'))}</div>`;
-      picks.slice(0, 3).forEach(p => {
-        const fits = (bn.g === null || p.dg <= bn.g) && (bn.c === null || p.dc <= bn.c);
-        const cost = [p.dg ? `${t('unit.gold')} ${formatNum(p.dg)}` : '', p.dc ? `${t('unit.core')} ${formatNum(p.dc)}` : ''].filter(Boolean).join(' · ');
-        const line = t('sim.auto.line', { gain: Math.round(p.gain * 10) / 10, cost, eff: Math.round(p.eff * 100) / 100 });
-        html += `<div class="auto-box"><div class="auto-box-main">`
-          + `<div class="auto-box-title">${esc(nodeText(p.n).name)} <span style="font-size:12px;color:#94A3B8;">${p.r}→${p.r + 1}</span></div>`
-          + `<div class="auto-box-sub">${esc(line)}</div>`
-          + `<div style="font-size:12px;margin-top:2px;">${fits ? `<span class="ok-txt">${esc(t('sim.auto.ok'))}</span>` : `<span class="lack-txt">${esc(t('sim.auto.insufficient'))}</span>`}</div></div>`
-          + `<button class="btn btn-sm" data-auto-passive="${p.n.id}" style="flex-shrink:0">${esc(t('sim.auto.plusOne'))}</button></div>`;
+    // 2) 나머지 데미지 패시브 — 다음 1단계의 골드 효율(1만 골드당 %p) 최댓값부터
+    const others = NODES.filter(n => { const k = statKind(n); return k && k !== 'modam'; });
+    for (let guard = 0; guard < 500; guard++) {
+      let best = null;
+      others.forEach(n => {
+        if (!hasBudget && !agg[n.id] && order.length >= WIZ_CAP_ROWS) return;
+        const s = nextStep(n, st);
+        if (!s || s.gold > leftG || s.core > leftC) return;
+        const unit = s.gold > 0 ? s.gold : (s.core > 0 ? s.core * 10000 : 0);
+        const eff = unit ? s.gain / unit * 10000 : 0;
+        if (!best || eff > best.eff) best = { n, s, eff };
       });
+      if (!best || !applyStep(best.n, statKind(best.n), best.s)) break;
+    }
+
+    const items = order.map(id => agg[id]);
+    return {
+      items, gain, hasBudget, st,
+      spentGold: items.reduce((sum, x) => sum + x.gold, 0),
+      spentCore: items.reduce((sum, x) => sum + x.core, 0),
+      leftG, leftC
+    };
+  }
+
+  function fmtPct(v) { return String(Math.round(v * 100) / 100); }
+  function fmtRes(v) { return v === Infinity ? t('sim.wiz.noLimit') : formatNum(Math.max(0, v)); }
+
+  function wizardDecks() {
+    const D = window.RD2_DECKS || { decks: [], starter: [] };
+    const out = [];
+    const toIds = arr => (arr || []).map(nm => DICE_BY_NAME[nm]).filter(Boolean).map(n => n.id);
+    if (D.starter && D.starter.length) out.push({ key: 'starter', name: t('sim.wiz.starter'), role: '', ids: toIds(D.starter) });
+    (D.decks || []).forEach(d => {
+      out.push({
+        key: String(d.i), name: t('decks.d' + d.i + '.name'),
+        role: d.role ? t(ROLE_KEY[d.role] || '') : '', ids: toIds(d.dice)
+      });
+    });
+    return out;
+  }
+  function deckChips(ids) {
+    return ids.map(id => {
+      const n = NODE_MAP.get(id);
+      return n ? `<span class="wiz-chip"><img src="icons/${id}.png" alt="" width="22" height="22" loading="lazy">${esc(nodeText(n).name)}</span>` : '';
+    }).join('');
+  }
+  function wizBudgetRow() {
+    return `<div class="wiz-budget">
+      <label class="field-group"><span class="field-label">${esc(t('sim.wiz.budgetGold'))}</span>
+        <input class="field-input" id="wizGold" type="number" inputmode="numeric" placeholder="0" value="${esc(budget.gold)}"></label>
+      <label class="field-group"><span class="field-label">${esc(t('sim.wiz.budgetCore'))}</span>
+        <input class="field-input" id="wizCore" type="number" inputmode="numeric" placeholder="0" value="${esc(budget.core)}"></label>
+    </div><p class="wiz-hint">${esc(t('sim.wiz.budgetHint'))}</p>`;
+  }
+  function bindWizBudget(box) {
+    [['wizGold', 'gold'], ['wizCore', 'core']].forEach(([id, key]) => {
+      const el = box.querySelector('#' + id);
+      if (!el) return;
+      el.onchange = () => { budget[key] = el.value.trim(); saveBudget(); updateHUD(); wizApplied = null; renderWizard(); };
+    });
+  }
+  function wizStepBar() {
+    return `<div class="wiz-steps"><span class="wiz-step${wizStep === 1 ? ' on' : ''}">${esc(t('sim.wiz.step1'))}</span>`
+      + `<span class="wiz-step${wizStep === 2 ? ' on' : ''}">${esc(t('sim.wiz.step2'))}</span></div>`;
+  }
+
+  function renderWizardStep1(box) {
+    const bG = budgetLimit(budget.gold), bC = budgetLimit(budget.core);
+    const decks = wizardDecks();
+    let html = wizBudgetRow() + wizStepBar() + `<p class="wiz-sub">${esc(t('sim.wiz.pick'))}</p><div class="wiz-decks">`;
+    decks.forEach(d => {
+      const p = computeUnlockPlan(d.ids);
+      const done = p.addedGold === 0 && p.addedCore === 0;
+      const blocked = p.blockedSpecial.length ? blockedNames(p.blockedSpecial) : [];
+      let cls = '', txt = '';
+      if (done && !blocked.length) { cls = 'ok'; txt = t('sim.auto.done'); }
+      else if (blocked.length) { cls = 'warn'; txt = t('sim.auto.needSpecial', { names: blocked.join(', ') }); }
+      else {
+        txt = `${t('unit.gold')} ${formatNum(p.addedGold)} · ${t('unit.core')} ${formatNum(p.addedCore)}`;
+        if (bG !== null || bC !== null) {
+          const lack = [];
+          if (bG !== null && p.addedGold > bG) lack.push(`${t('unit.gold')} ${formatNum(p.addedGold - bG)}`);
+          if (bC !== null && p.addedCore > bC) lack.push(`${t('unit.core')} ${formatNum(p.addedCore - bC)}`);
+          if (lack.length) { cls = 'lack'; txt += ' · ' + t('sim.auto.lack', { lack: lack.join(' · ') }); }
+          else { cls = 'ok'; txt += ' · ' + t('sim.auto.ok'); }
+        }
+      }
+      html += `<button type="button" class="wiz-deck${wizDeckKey === d.key ? ' sel' : ''}" data-wdeck="${esc(d.key)}">`
+        + `<span class="wiz-deck-top"><span class="wiz-deck-name">${esc(d.name)}</span>${d.role ? `<span class="wiz-role">${esc(d.role)}</span>` : ''}`
+        + `<span class="wiz-deck-cost ${cls}">${esc(txt)}</span></span><span class="wiz-dice">${deckChips(d.ids)}</span></button>`;
+    });
+    html += '</div>';
+    const sel = decks.find(d => d.key === wizDeckKey);
+    if (sel) {
+      const p = computeUnlockPlan(sel.ids);
+      const done = p.addedGold === 0 && p.addedCore === 0 && !p.blockedSpecial.length;
+      html += `<div class="wiz-actions"><button type="button" class="btn btn-primary" id="btnWizUnlock"${done || p.blockedSpecial.length ? ' disabled' : ''}>`
+        + `${esc(done ? t('sim.auto.done') : t('sim.wiz.unlockDeck'))}</button></div>`;
     }
     box.innerHTML = html;
+    bindWizBudget(box);
+    box.querySelectorAll('[data-wdeck]').forEach(el => {
+      el.onclick = () => { wizDeckKey = el.dataset.wdeck; wizApplied = null; renderWizard(); };
+    });
+    const btn = box.querySelector('#btnWizUnlock');
+    if (btn) btn.onclick = () => {
+      const d = wizardDecks().find(x => x.key === wizDeckKey);
+      if (!d) return;
+      const p = computeUnlockPlan(d.ids);
+      if (p.blockedSpecial.length) return;
+      ranks = Object.assign({}, p.plan);
+      saveRanks(); updateHUD(); renderDetail(); draw();
+      wizStep = 2; wizApplied = null;
+      renderWizard();
+      showToast(t('sim.wiz.deckDone'));
+    };
+  }
 
-    box.querySelectorAll('[data-auto-target]').forEach(btn => {
-      btn.onclick = () => {
-        const p = computeUnlockPlan(btn.dataset.autoTarget.split(','));
-        if (p.blockedSpecial.length) { showToast(t('sim.toast.specialNeed', { names: blockedNames(p.blockedSpecial).join(', ') })); return; }
-        ranks = Object.assign({}, p.plan);
-        saveRanks(); updateHUD(); renderDetail(); draw(); renderAutoModal(); showToast(t('sim.toast.route'));
-      };
-    });
-    box.querySelectorAll('[data-auto-passive]').forEach(btn => {
-      btn.onclick = () => {
-        const n = NODE_MAP.get(btn.dataset.autoPassive);
-        if (!n) return;
-        const r = getRank(n.id);
-        if (r >= n.mr) return;
-        ranks[n.id] = r + 1;
-        saveRanks(); updateHUD(); renderDetail(); draw(); renderAutoModal();
-        showToast(t('sim.toast.rankUp', { name: nodeText(n).name, rank: r + 1 }));
-      };
-    });
+  function renderWizardStep2(box) {
+    const decks = wizardDecks();
+    const d = decks.find(x => x.key === wizDeckKey) || decks[0];
+    const res = computeAllocation(ranks);
+    const parts = ['modam', 'dmg', 'crit', 'skill', 'spd']
+      .filter(k => res.gain[k] > 0)
+      .map(k => `${t('sim.wiz.gain.' + k)} ${t('sim.wiz.gainFmt', { v: fmtPct(res.gain[k]) })}`);
+    let html = wizBudgetRow() + wizStepBar();
+    html += `<button type="button" class="wiz-linkbtn" id="btnWizBack">${esc(t('sim.wiz.back'))}</button>`;
+    html += `<p class="wiz-sub">${esc(t('sim.wiz.deckChosen', { name: d ? d.name : '' }))} · ${esc(t('sim.auto.done'))}</p>`;
+    html += `<div class="wiz-summary"><b>${esc(t('sim.wiz.planLead'))}</b><span>${esc(t('sim.wiz.remaining', { g: fmtRes(res.leftG), c: fmtRes(res.leftC) }))}</span>`;
+    if (parts.length) html += `<span>${esc(t('sim.wiz.estTotal', { parts: parts.join(' · ') }))}</span>`;
+    html += `</div>`;
+
+    if (wizApplied) {
+      html += `<div class="wiz-done">${esc(t('sim.wiz.appliedLeft', { g: fmtRes(wizApplied.g), c: fmtRes(wizApplied.c) }))}</div>`;
+    } else if (res.items.length) {
+      html += `<div class="wiz-list">`;
+      res.items.forEach(it => {
+        const n = NODE_MAP.get(it.id);
+        html += `<div class="wiz-item"><div class="wiz-item-main">`
+          + `<div class="wiz-item-title"><span>${esc(nodeText(n).name)}</span><span class="wiz-kind">${esc(t('sim.wiz.gain.' + it.kind))}</span></div>`
+          + `<div class="wiz-item-sub">${esc(t('sim.wiz.rankFmt', { a: it.from, b: it.to }))} · <span class="wiz-item-gain">${esc(t('sim.wiz.gainFmt', { v: fmtPct(it.gain) }))}</span></div>`
+          + `</div><div class="wiz-item-cost">${esc(t('unit.gold'))} ${formatNum(it.gold)}<br>${esc(t('unit.core'))} ${formatNum(it.core)}</div></div>`;
+      });
+      html += `</div>`;
+      html += `<div class="wiz-actions"><button type="button" class="btn btn-primary" id="btnWizApply">${esc(t('sim.wiz.apply'))}</button></div>`;
+    } else {
+      html += `<div class="wiz-empty">${esc(t('sim.wiz.empty'))}</div>`;
+    }
+    box.innerHTML = html;
+    bindWizBudget(box);
+    const back = box.querySelector('#btnWizBack');
+    if (back) back.onclick = () => { wizStep = 1; wizApplied = null; renderWizard(); };
+    const apply = box.querySelector('#btnWizApply');
+    if (apply) apply.onclick = () => {
+      ranks = Object.assign({}, res.st);
+      saveRanks(); updateHUD(); renderDetail(); draw();
+      wizApplied = { g: res.leftG, c: res.leftC };
+      renderWizard();
+      showToast(t('sim.wiz.applied'));
+    };
+  }
+
+  function renderWizard() {
+    const box = document.getElementById('wizBody');
+    if (!box) return;
+    if (wizStep === 1) renderWizardStep1(box); else renderWizardStep2(box);
   }
   document.getElementById('btnOpenAuto').onclick = () => {
     readBudgetInputs(); persistBudget(); closeModal('budgetModal');
-    renderAutoModal(); openModal('autoModal');
+    wizStep = 1; wizDeckKey = null; wizApplied = null;
+    renderWizard(); openModal('autoModal');
   };
 
   // First-visit welcome modal (once per browser)
@@ -1268,7 +1478,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
     for (let i = 0; i < 5; i++) {
       const n = pickedDeck[i] ? NODE_MAP.get(pickedDeck[i]) : null;
       slotsHtml += n
-        ? `<div class="deck-slot filled" data-slot="${i}"><img class="deck-slot-icon" src="icons/${n.id}.png" alt="" width="24" height="24" loading="lazy"><span style="color:${BRANCH_COLOR[n.b] || '#94A3B8'}">${esc(nodeText(n).name)}</span></div>`
+        ? `<div class="deck-slot filled" data-slot="${i}"><img class="deck-slot-icon" src="icons/${n.id}.png" alt="" width="24" height="24" loading="lazy"><span style="color:${BRANCH_COLOR[n.b] || '#4E5968'}">${esc(nodeText(n).name)}</span></div>`
         : `<div class="deck-slot" data-slot="${i}">${esc(t('sim.deck.slot', { n: i + 1 }))}</div>`;
     }
     slotsEl.innerHTML = slotsHtml;
@@ -1295,7 +1505,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
       return `
         <button class="dice-pick-btn ${sel ? 'selected' : ''} ${unl ? 'unlocked' : ''}" data-dice="${n.id}">
           <img class="dice-pick-icon" src="icons/${n.id}.png" alt="" width="36" height="36" loading="lazy">
-          <span style="font-size:10px; color:${BRANCH_COLOR[n.b] || '#94A3B8'}">${esc(branchName(n.b))}</span>
+          <span style="font-size:10px; color:${BRANCH_COLOR[n.b] || '#4E5968'}">${esc(branchName(n.b))}</span>
           <span>${esc(nodeText(n).name)}</span>
         </button>`;
     }).join('');
@@ -1419,7 +1629,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
     renderDetail();
     if (isOpen('searchModal')) runSearch();
     if (isOpen('deckModal')) renderDeckModal();
-    if (isOpen('autoModal')) renderAutoModal();
+    if (isOpen('autoModal')) renderWizard();
     draw();
   });
   updateDocMeta();

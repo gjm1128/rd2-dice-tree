@@ -28,11 +28,12 @@
 | --- | --- |
 | `index.html` | 시뮬레이터 본체 (캔버스·검색·덱·재화·자동추천·환영·초기화 모달) |
 | `data.js` / `i18n-data.js` | 한국어 트리 데이터 / en·ja·zh-tw 노드 텍스트 (둘 다 자동 생성) |
-| `i18n.js` | 공용 i18n 런타임(`RD2I18N`) + 4개 언어 `STR` + 언어 전환 UI |
+| `i18n.js` | 공용 i18n 런타임(`RD2I18N`) + 4개 언어 `STR` + 언어 전환 UI + `☰` 드로어 주입 |
 | `icons/` | 주사위 47종 PNG (`<노드 ID>.png`) |
 | `scripts/build_seo_pages.py` | 공용 헬퍼(`page_shell`·`unlock_plan`·`union_plan`·`node_cost`·포맷) + `dice/*.html`·`sitemap.xml` |
 | `scripts/build_{tips,start,decks,updates}_page.py` | `tips.html` / `start.html` / `decks.html` / `updates.html` |
 | `decks.json` | 추천덱 원본 |
+| `decks-data.js` | 추천덱 공용 데이터 `window.RD2_DECKS` (자동 생성, `scripts/build_decks_data.py`) — `decks.html`·`index.html` 마법사가 읽음 |
 | `guide.html` · `credits.html` · `privacy.html` | 수기 정적 페이지 |
 | `data-src/changelog.json` | rd2-lab changelog 사본 |
 | `THIRD_PARTY_NOTICES.md` · `licenses/` | 제3자 고지·라이선스 (지우지 말 것) |
@@ -40,7 +41,8 @@
 
 ## index.html 메모
 
-- HUD: 재화 pill(`#sumGold`·`#sumCore`·`#sumNodes`) + 버튼(`#btnOpenSearch`·`#btnDeck`·`#btnBudget`·`#btnShare`·`#btnReset`) + 계열 칩(`#branchChips`, `data-b`) + 언어 전환(`#langSwitch`)
+- HUD: 재화 pill(`#sumGold`·`#sumCore`·`#sumNodes`) + 버튼(`#btnOpenSearch`·`#btnDeck`·`#btnBudget`·`#btnShare`·`#btnReset`·`#btnMenu`) + 계열 칩(`#branchChips`, `data-b`) + 언어 전환(`#langSwitch`)
+- 재화 분배 마법사: `#autoModal` → `renderWizard()` (① 추천덱 경로 해금 → ② 남은 재화를 모불뎀 밴드 효율 → 데미지 패시브 효율 순으로 `computeAllocation()`)
 - 상태: `loadState()`/`saveRanks()`/`saveBudget()`/`saveSpecial()` — `localStorage` 키 `rd2_ranks`·`rd2_budget`·`rd2_special`·`rd2_welcome_seen`·`rd2_lang`
 - 계산: `computeUnlockPlan(ids)`(선행 포함 일괄 해금, `blockedSpecial`은 노드 ID), `getAncestorPath(id)`
 - 상세: `selectNode`·`renderDetail`·`focusNode` / 캔버스: `draw()` (`screenY = -y`)
@@ -73,6 +75,7 @@ python3 scripts/build_tips_page.py
 python3 scripts/build_start_page.py
 python3 scripts/build_updates_page.py
 python3 scripts/build_decks_page.py
+python3 scripts/build_decks_data.py
 ```
 
 ## 커밋·배포

@@ -21,21 +21,21 @@ ROLE_KEY = {"서폿": "decks.role.support", "딜러": "decks.role.dealer"}
 
 EXTRA_CSS = """<style>
 .deck-head{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700}
-.deck-head .role{font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;border:1px solid rgba(148,163,184,.4);color:#CBD5E1}
+.deck-head .role{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#E8F3FF;color:#1B64DA}
 .dice-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
-.dice-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 5px;border-radius:999px;border:1px solid rgba(148,163,184,.3);color:#F1F5F9;font-size:14px}
-.dice-chip:hover{text-decoration:none;border-color:#38BDF8}
+.dice-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;border-radius:999px;background:#F2F4F6;color:#191F28;font-size:14px;font-weight:600}
+.dice-chip:hover{text-decoration:none;background:#E8F3FF;color:#1B64DA}
 .dice-chip img{width:26px;height:26px;border-radius:6px;object-fit:contain}
-.deck-note{font-size:13px;color:#94A3B8;margin:6px 0}
+.deck-note{font-size:14px;color:#4E5968;margin:8px 0}
 .deck-links{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
-.deck-links .cta{margin-top:0;padding:7px 12px;font-size:13px}
-.deck-src{font-size:12px;color:#94A3B8}
-.deck-src a{color:#94A3B8}
-.deck-cost{font-size:13px;color:#CBD5E1;margin:6px 0 0}
-.deck-cost b{color:#94A3B8;font-weight:600}
+.deck-links .cta{margin-top:0;padding:9px 14px;font-size:13px;border-radius:12px}
+.deck-src{font-size:12px;color:#8B95A1}
+.deck-src a{color:#8B95A1}
+.deck-cost{font-size:13px;font-weight:600;color:#191F28;margin:8px 0 0;font-variant-numeric:tabular-nums}
+.deck-cost b{color:#8B95A1;font-weight:600}
 .deck-fit{margin-left:6px;font-weight:700}
-.deck-fit.ok{color:#34D399}
-.deck-fit.lack{color:#F87171}
+.deck-fit.ok{color:#0B8F69}
+.deck-fit.lack{color:#F04452}
 </style>"""
 
 
@@ -100,7 +100,6 @@ def main():
     updated = data.get("updated", "")
     parts = [
         EXTRA_CSS,
-        '<p class="crumb"><a href="./" data-i18n="nav.home">← 시뮬레이터</a> › <span data-i18n="decks.crumb">추천덱</span></p>',
         '<h1 data-i18n="decks.h1">추천덱 · 뜨는덱</h1>',
         f'<p class="lead" data-i18n="decks.lead" data-var-updated="{html.escape(updated)}" data-var-ver="{B.VERSION}">'
         f'DC 갤러리 화제 덱 · {html.escape(updated)} 정리 · 데이터 v{B.VERSION}</p>',

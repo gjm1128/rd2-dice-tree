@@ -18,8 +18,8 @@ EXTRA_CSS = """<style>
 .plain-list{margin:0;padding-left:18px}
 .plain-list li{margin-bottom:4px}
 .dice-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.dice-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 5px;border-radius:999px;border:1px solid rgba(148,163,184,.3);color:#F1F5F9;font-size:14px}
-.dice-chip:hover{text-decoration:none;border-color:#38BDF8}
+.dice-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 5px;border-radius:999px;background:#F2F4F6;color:#191F28;font-size:14px;font-weight:600}
+.dice-chip:hover{text-decoration:none;background:#E8F3FF;color:#1B64DA}
 .dice-chip img{width:26px;height:26px;border-radius:6px;object-fit:contain}
 </style>"""
 
@@ -90,11 +90,10 @@ def main():
 
     body = f"""
 {EXTRA_CSS}
-<p class="crumb"><a href="./" data-i18n="nav.home">← 시뮬레이터</a> › <span data-i18n="start.crumb">초보 가이드</span></p>
 <h1 data-i18n="start.h1">랜덤다이스2 초보 가이드</h1>
 <p class="lead" data-i18n="start.lead" data-var-ver="{B.VERSION}">3분 요약 · 데이터 v{B.VERSION} 기준</p>
 
-<div class="card" style="border-color:rgba(251,191,36,.35)">
+<div class="card" style="background:#E8F3FF;box-shadow:none">
 <p style="margin:0"><b data-i18n="start.sumTitle">한 줄 요약</b> — <span data-i18n="start.sumBody">뽑기 없이 골드·코어로 다이스트리에서 주사위를 직접 해금. 범용 주사위부터 여는 게 좋아요.</span></p>
 </div>
 

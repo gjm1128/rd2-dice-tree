@@ -13,7 +13,7 @@
 - **경로 자동 계산** — 노드 선택 시 선행 경로 포함 골드·코어 계산, 일괄 해금
 - **덱 빠른 해금** — 주사위 최대 5개 → 최단 해금 경로·총비용
 - **재화 비교·특수 해금** — 보유 골드/코어 대비 부족량, 특수 주사위 체크
-- **자동 빌드 추천** — 보유 재화 기준 추천 루트·패시브 랭크
+- **재화 분배 마법사** — ① 목표 추천덱 경로 해금 → ② 남은 재화를 모불뎀·데미지 패시브 효율 순으로 자동 분배
 - **검색** — 이름·효과·각성 검색, 딥링크 `?node=`, `?deck=`
 - **저장·공유** — `localStorage` 저장(서버 없음), 🔗 링크 공유(`?t=…&sp=…`)
 - **4개 언어** — 한국어·English·日本語·繁體中文 (`?lang=` 또는 상단 `KO | EN | JA | 繁中`)
@@ -28,6 +28,7 @@
 | `i18n.js` | 공용 i18n 런타임 + 4개 언어 UI 문구(`STR`) + 언어 전환 UI |
 | `icons/` | 주사위 47종 PNG (`<노드 ID>.png`) |
 | `decks.json` · `decks.html` | 추천덱 목록·페이지 (`scripts/build_decks_page.py`) |
+| `decks-data.js` | 추천덱 공용 데이터 (`scripts/build_decks_data.py`) — 시뮬레이터 재화 분배 마법사용 |
 | `tips.html` | 모불뎀 최적 루트 (`scripts/build_tips_page.py`) |
 | `start.html` | 초보 가이드 (`scripts/build_start_page.py`) |
 | `updates.html` | 업데이트 기록 (`scripts/build_updates_page.py`) |

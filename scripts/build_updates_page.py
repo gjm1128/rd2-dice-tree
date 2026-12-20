@@ -76,21 +76,20 @@ def main():
 
     body = f"""
 <style>
-.upd{{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:11px 14px;margin-top:8px}}
+.upd{{background:#FFFFFF;border-radius:16px;padding:14px 16px;margin-top:8px;box-shadow:0 1px 2px rgba(25,31,40,.04),0 0 0 1px rgba(25,31,40,.03)}}
 .upd-head{{display:flex;align-items:center;gap:8px;flex-wrap:wrap}}
 .upd-head b{{font-size:16px}}
-.date{{font-size:12px;color:#94A3B8;margin-left:auto}}
-.badge{{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:rgba(52,211,153,.15);color:#34D399;border:1px solid rgba(52,211,153,.4)}}
-.badge.new{{background:rgba(251,191,36,.15);color:#FBBF24;border-color:rgba(251,191,36,.4)}}
-.upd-body{{font-size:14px;margin-top:3px;color:#CBD5E1}}
-.nodes{{font-size:12px;color:#94A3B8;margin-top:2px}}
+.date{{font-size:12px;color:#8B95A1;margin-left:auto;font-variant-numeric:tabular-nums}}
+.badge{{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#E8F3FF;color:#1B64DA}}
+.badge.new{{background:#FFF4E5;color:#B26A00}}
+.upd-body{{font-size:14px;margin-top:4px;color:#4E5968}}
+.nodes{{font-size:12px;color:#8B95A1;margin-top:2px}}
 .src{{font-size:12px;margin-left:4px}}
 </style>
-<p class="crumb"><a href="./" data-i18n="nav.home">← 시뮬레이터</a> › <span data-i18n="upd.crumb">업데이트 기록</span></p>
 <h1 data-i18n="upd.h1">랜덤다이스2 업데이트 기록</h1>
 <p class="lead" data-i18n="upd.lead" data-var-ver="{B.VERSION}">rd2-lab 버전별 변화 요약 · 데이터 스냅샷 v{B.VERSION}</p>
 
-<div class="card" style="border-color:rgba(251,191,36,.35)">
+<div class="card" style="background:#E8F3FF;box-shadow:none">
 <p style="margin:0;font-size:14px" data-i18n="upd.notice" data-var-ver="{B.VERSION}">최신 게임 v1.2.5 · 사이트 데이터는 rd2-lab v{B.VERSION} 스냅샷</p>
 </div>
 
