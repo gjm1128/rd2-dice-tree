@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gjm1128.github.io/rd2-dice-tree/sitemap.xml

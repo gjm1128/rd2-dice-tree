@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>랜덤다이스2 다이스트리 시뮬레이터 (v1.2.4)</title>
 <meta name="description" content="랜덤다이스2(Random Dice 2) v1.2.4 기준 258개 전체 노드, 골드·다이스 코어 비용 계산, 선행 경로 자동 해금, 덱 빠른 해금 시뮬레이터">
+<link rel="canonical" href="https://gjm1128.github.io/rd2-dice-tree/">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="랜덤다이스2 다이스트리 시뮬레이터">
+<meta property="og:url" content="https://gjm1128.github.io/rd2-dice-tree/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<link rel="sitemap" type="application/xml" href="https://gjm1128.github.io/rd2-dice-tree/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"랜덤다이스2 다이스트리 시뮬레이터","url":"https://gjm1128.github.io/rd2-dice-tree/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","description":"랜덤다이스2 다이스트리 전 노드의 선행 경로와 골드·다이스 코어 비용을 미리 계산해 보는 시뮬레이터","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 <meta property="og:title" content="랜덤다이스2 다이스트리 시뮬레이터">
 <meta property="og:description" content="5개 계열(자연·공학·마법·질서·혼돈) 해금 경로와 필요 재화를 미리 계산해 보세요.">
 <!-- Google AdSense: 발급 후 아래 주석을 해제하고 ca-pub-XXXXXXXXXXXXXXXX 를 본인 ID로 교체하세요.
@@ -792,6 +801,7 @@ canvas#treeCanvas {
         <span>◆ 룬</span>
         <span>● 패시브</span>
         <span><a href="./guide.html" style="color:#94A3B8;text-decoration:underline;">가이드</a></span>
+        <span><a href="./dice/" style="color:#94A3B8;text-decoration:underline;">주사위 도감</a></span>
         <span><a href="./privacy.html" style="color:#94A3B8;text-decoration:underline;">개인정보</a></span>
       </div>
       <div class="zoom-controls">
@@ -1928,6 +1938,14 @@ canvas#treeCanvas {
   window.addEventListener('resize', resizeCanvas);
   updateHUD();
   resizeCanvas();
+
+  // Deep link: ?node=3007 → 해당 노드로 이동 (정적 주사위 도감 페이지에서 연결)
+  try {
+    const nodeParam = new URLSearchParams(location.search).get('node');
+    if (nodeParam && NODE_MAP.has(nodeParam)) {
+      setTimeout(() => focusNode(nodeParam, 0.24), 60);
+    }
+  } catch {}
 })();
 </script>
 </body>

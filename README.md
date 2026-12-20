@@ -15,6 +15,7 @@
 - **보유 재화 비교 · 특수 해금** — 보유 골드/코어를 입력해 계획과 비교하고, 태양 코어 등 특수 해금 상태를 체크할 수 있습니다.
 - **검색** — 주사위 · 룬 · 패시브 · 효과 · 7눈 각성까지 검색해 해당 노드로 이동합니다. 선택한 노드의 선행 경로가 금색으로 강조됩니다.
 - **저장** — 진행 상태는 브라우저 `localStorage`에만 저장됩니다. (서버 없음)
+- **딥링크** — `?node=3007`처럼 노드 ID를 붙이면 해당 노드로 바로 이동합니다. (주사위 도감 페이지에서 연결)
 
 ## 파일 구성
 
@@ -23,6 +24,9 @@
 | `index.html` | 시뮬레이터 본체. CSS · JS 인라인, 프레임워크 · 빌드 도구 없음 |
 | `data.js` | 트리 데이터 (`window.RD2_DATA = { nodes, edges, version }`). **자동 생성 파일 — 직접 수정 금지** |
 | `guide.html` | 사용 가이드 · 5계열 소개 (애드센스 콘텐츠용 정적 페이지) |
+| `dice/` | 주사위 도감 정적 페이지 47종 + `dice/index.html` (SEO용, `scripts/build_seo_pages.py`로 생성) |
+| `sitemap.xml` · `robots.txt` | 검색엔진 색인용 사이트맵 |
+| `scripts/build_seo_pages.py` | `data.js` → `dice/*.html` · `sitemap.xml` 생성 스크립트 |
 | `privacy.html` | 개인정보처리방침 (Google AdSense 쿠키 고지 포함) |
 | `ads.txt` | 애드센스 게시자 확인 파일. `pub-XXXXXXXXXXXXXXXX` 자리를 본인 ID로 바꿔 사용 |
 | `vercel.json` | Vercel로 옮길 때 쓰는 설정 (`cleanUrls`) |
@@ -79,6 +83,7 @@ window.RD2_DATA = {
 2. 한국어 `tree_ko.json` 재생성
 3. `data.js` 다시 쓰기 (`window.RD2_DATA = ...`)
 4. `index.html` 제목 · 메타 설명과 `guide.html`의 기준 버전 문구 갱신
+5. `python3 scripts/build_seo_pages.py` 실행 — 주사위 도감 페이지와 `sitemap.xml` 갱신
 
 ## 면책
 

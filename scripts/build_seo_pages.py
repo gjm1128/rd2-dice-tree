@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""data.js → 주사위 도감 정적 페이지(dice/) + sitemap.xml 생성.
+
+검색엔진에 색인될 수 있도록 주사위(47종)마다 정적 HTML 페이지를 만든다.
+데이터를 갱신한 뒤 한 번 실행하면 된다.
+
+사용: python3 scripts/build_seo_pages.py
+"""
+import html
+import json
+import re
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = "https://gjm1128.github.io/rd2-dice-tree"
+TODAY = date.today().isoformat()
+
+raw = (ROOT / "data.js").read_text(encoding="utf-8")
+m = re.search(r"window\.RD2_DATA\s*=\s*(\{.*\})\s*;?\s*$", raw, re.S)
+DATA = json.loads(m.group(1))
+NODES = DATA["nodes"]
+VERSION = DATA.get("version", "")
+NODE = {n["id"]: n for n in NODES}
+
+BRANCH = {1: "자연", 2: "공학", 3: "마법", 4: "질서", 5: "혼돈"}
+BRANCH_COLOR = {1: "#34D399", 2: "#F59E0B", 3: "#A78BFA", 4: "#38BDF8", 5: "#F43F5E"}
+TYPE = {"DICE": "주사위", "DICE_RUNE": "룬", "PLAYER_PASSIVE": "패시브", "PERK": "특전"}
+SPECIAL = {
+    "CORE_SOLAR": "태양 코어",
+    "CORE_GEAR_SECOND": "기어세컨드 코어",
+    "CORE_EXTREME": "극한 코어",
+    "CORE_TRANSMUTE": "연성 코어",
+    "CORE_PANIC": "대공황 코어",
+}
+
+
+def txt(s):
+    return html.unescape(re.sub(r"<[^>]+>", "", s or "")).strip()
+
+
+def esc(s):
+    return html.escape(txt(s), quote=True)
+
+
+def num(x):
+    return f"{int(x or 0):,}"
+
+
+def node_cost(n, rank=1):
+    """rank까지 올리는 데 드는 비용(골드·코어·특수 코어)."""
+    if n.get("base") or n.get("free"):
+        return {"gold": 0, "core": 0, "special": {}}
+    gc = n.get("gc") or []
+    cc = n.get("cc") or []
+    gold = core = 0
+    special = {}
+    if not gc and not cc:
+        gold = n.get("ug") or 0
+        if n.get("cr") == "NODE_STONE":
+            core = n.get("ucore") or 0
+        elif (n.get("ucore") or 0) > 0:
+            special[n.get("cr")] = n["ucore"]
+    else:
+        for i in range(min(rank, n.get("mr", 1))):
+            gold += gc[i] if i < len(gc) else 0
+            c = cc[i] if i < len(cc) else 0
+            if n.get("cr") == "NODE_STONE":
+                core += c
+            elif c:
+                special[n["cr"]] = special.get(n["cr"], 0) + c
+    return {"gold": gold, "core": core, "special": special}
+
+
+def unlock_plan(target_id):
+    """대상 노드 하나를 해금할 때 필요한 선행 노드 전체와 총비용."""
+    needed = {}
+    stack = [(target_id, 1)]
+    while stack:
+        nid, r = stack.pop()
+        if needed.get(nid, 0) >= r:
+            continue
+        needed[nid] = r
+        n = NODE.get(nid)
+        if not n:
+            continue
+        for p in n.get("in", []):
+            stack.append((p, 1))
+        for req in n.get("rr") or []:
+            stack.append((req["node_id"], req["rank"]))
+
+    rows = []
+    total_gold = total_core = 0
+    special = {}
+    blocked = []
+    for nid, r in needed.items():
+        n = NODE[nid]
+        if n.get("base"):
+            rows.append({"n": n, "rank": 1, "gold": 0, "core": 0, "special": {}, "base": True})
+            continue
+        if n.get("free"):
+            blocked.append(n["name"])
+            rows.append({"n": n, "rank": 1, "gold": 0, "core": 0, "special": {}, "free": True})
+            continue
+        c = node_cost(n, max(1, r))
+        total_gold += c["gold"]
+        total_core += c["core"]
+        for k, v in c["special"].items():
+            special[k] = special.get(k, 0) + v
+        rows.append({"n": n, "rank": max(1, r), "gold": c["gold"], "core": c["core"],
+                     "special": c["special"]})
+    rows.reverse()
+    return {"rows": rows, "gold": total_gold, "core": total_core, "special": special,
+            "blocked": blocked}
+
+
+CSS = """
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0B101B;color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Malgun Gothic',sans-serif;line-height:1.65}
+a{color:#38BDF8;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:760px;margin:0 auto;padding:24px 18px 64px}
+nav.top{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:20px}
+.crumb{font-size:13px;color:#94A3B8;margin:0 0 6px}
+h1{font-size:26px;margin:0 0 4px;line-height:1.3}
+h1 .sub{font-size:15px;color:#94A3B8;font-weight:600}
+h2{font-size:18px;color:#FBBF24;margin:28px 0 8px}
+.lead{color:#94A3B8;font-size:14px;margin:0 0 18px}
+.card{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:16px 18px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stat{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:12px;color:#94A3B8;font-weight:600}
+.stat span{font-size:16px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(148,163,184,.15);text-align:left}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.total{font-weight:700;color:#FBBF24}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.3);margin-right:6px}
+.branch{font-weight:700}
+.cta{display:inline-block;margin-top:16px;padding:11px 16px;border-radius:10px;background:#FBBF24;color:#0B101B;font-weight:700}
+.post{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:12px 14px;margin-top:8px}
+.post .nm{font-weight:700}
+.post .ds{font-size:13px;color:#94A3B8;margin-top:2px}
+footer{margin-top:40px;font-size:12px;color:#64748B}
+"""
+
+
+def page_shell(title, desc, canonical, body, jsonld=None):
+    ld = ""
+    if jsonld:
+        ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n'
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{canonical}">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="랜덤다이스2 다이스트리 시뮬레이터">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+{ld}<style>{CSS}</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../">← 시뮬레이터</a><a href="./">주사위 도감</a><a href="../guide.html">가이드</a><a href="../privacy.html">개인정보</a></nav>
+{body}
+<footer>비공식 팬메이드 사이트 · 데이터 기준 랜덤다이스2 v{VERSION} (rd2-lab.com) · 111percent와 무관</footer>
+</div>
+</body>
+</html>
+"""
+
+
+def dice_page(n):
+    plan = unlock_plan(n["id"])
+    name = esc(n["name"])
+    bname = BRANCH.get(n["b"], "?")
+    bcolor = BRANCH_COLOR.get(n["b"], "#94A3B8")
+    desc_plain = txt(n["desc"])
+    awk_plain = txt(n["awk"])
+    title = f"랜덤다이스2 {txt(n['name'])} 주사위 — 설명·각성·해금 비용 | 다이스트리 시뮬레이터"
+    meta_desc = (f"랜덤다이스2(랜다2) {txt(n['name'])} 주사위의 설명과 7눈 각성 효과, "
+                 f"{bname} 계열 해금 경로와 총비용(골드 {num(plan['gold'])}, 다이스 코어 {num(plan['core'])})을 정리했습니다.")
+    canonical = f"{SITE}/dice/{n['id']}.html"
+
+    stats = ""
+    if n.get("t") == "DICE":
+        stats = f"""
+<div class="stats">
+  <div class="stat"><b>공격력</b><span>{esc(n.get('atk') or '-')}</span></div>
+  <div class="stat"><b>공격 간격</b><span>{esc(n.get('spd') or '-')}{'s' if n.get('spd') else ''}</span></div>
+  <div class="stat"><b>타겟</b><span>{esc(n.get('tgt') or '-')}</span></div>
+</div>"""
+
+    rows = []
+    for r in plan["rows"]:
+        rn = r["n"]
+        rname = esc(rn["name"])
+        if r.get("base"):
+            rows.append(f'<tr><td>{rname}</td><td>기본 지급</td><td class="r">0</td><td class="r">0</td></tr>')
+        elif r.get("free"):
+            rows.append(f'<tr><td>{rname}</td><td>특수 해금</td><td class="r">-</td><td class="r">-</td></tr>')
+        else:
+            rank_txt = f"Lv.{r['rank']}" if r["rank"] > 1 else "1"
+            rows.append(f'<tr><td>{rname}</td><td>{TYPE.get(rn["t"], rn["t"])} · {rank_txt}</td>'
+                        f'<td class="r">{num(r["gold"])}</td><td class="r">{num(r["core"])}</td></tr>')
+    special_txt = ""
+    if plan["special"]:
+        special_txt = ('<p style="font-size:13px;color:#FBBF24;margin:8px 0 0">추가로 필요한 특수 코어: '
+                       + " · ".join(f"{SPECIAL.get(k, k)} {num(v)}" for k, v in plan["special"].items())
+                       + '</p>')
+    blocked_txt = ""
+    if plan["blocked"]:
+        blocked_txt = (f'<p style="font-size:13px;color:#FBBF24;margin-top:8px">※ '
+                       f'{esc(", ".join(plan["blocked"]))}은(는) 게임 내 특수 해금이 필요해 비용에 포함되지 않았습니다.</p>')
+
+    next_links = []
+    for nid in n.get("next", []) or []:
+        nn = NODE.get(nid)
+        if not nn:
+            continue
+        if nn.get("t") == "DICE":
+            next_links.append(f'<a class="tag" href="{nn["id"]}.html">{esc(nn["name"])}</a>')
+        else:
+            next_links.append(f'<span class="tag">{esc(nn["name"])}</span>')
+    next_html = ""
+    if next_links:
+        next_html = f"<h2>이어지는 노드</h2><div class='card'>{''.join(next_links)}</div>"
+
+    body = f"""<p class="crumb"><a href="../">시뮬레이터</a> › <a href="./">주사위 도감</a> › {name}</p>
+<h1>{name} <span class="sub">주사위</span></h1>
+<p class="lead"><span class="branch" style="color:{bcolor}">{bname} 계열</span> · 랜덤다이스2 데이터 v{VERSION}</p>
+<h2>설명</h2>
+<div class="card"><p style="margin:0">{esc(desc_plain) or '설명 없음'}</p>{stats}</div>
+{f'<h2>7눈 각성</h2><div class="card"><p style="margin:0">{esc(awk_plain)}</p></div>' if awk_plain else ''}
+<h2>해금 비용과 선행 경로</h2>
+<div class="card">
+<table>
+<thead><tr><th>노드</th><th>유형</th><th class="r">골드</th><th class="r">코어</th></tr></thead>
+<tbody>
+{''.join(rows)}
+<tr class="total"><td colspan="2">합계</td><td class="r">{num(plan['gold'])}</td><td class="r">{num(plan['core'])}</td></tr>
+</tbody>
+</table>
+{special_txt}
+{blocked_txt}
+<p style="font-size:13px;color:#94A3B8;margin:10px 0 0">아무 노드도 해금하지 않은 상태에서 {name}까지 가는 데 필요한 총량입니다. 최대 랭크까지 올리는 비용은 시뮬레이터에서 확인하세요.</p>
+</div>
+{next_html}
+<a class="cta" href="../?node={n['id']}">시뮬레이터에서 {name} 경로 계산하기 →</a>"""
+
+    jsonld = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "랜덤다이스2 다이스트리 시뮬레이터", "item": f"{SITE}/"},
+            {"@type": "ListItem", "position": 2, "name": "주사위 도감", "item": f"{SITE}/dice/"},
+            {"@type": "ListItem", "position": 3, "name": txt(n["name"]), "item": canonical},
+        ],
+    }
+    return page_shell(title, meta_desc, canonical, body, jsonld)
+
+
+def dice_index_page(dice):
+    total = len(dice)
+    title = f"랜덤다이스2 주사위 도감 — 전체 {total}종 설명·각성·해금 비용"
+    desc = (f"랜덤다이스2(랜다2) 주사위 {total}종을 계열별로 정리했습니다. "
+            f"각 주사위의 설명, 7눈 각성 효과, 해금 경로와 필요한 골드·다이스 코어를 확인하세요.")
+    canonical = f"{SITE}/dice/"
+    parts = [f'<h1>랜덤다이스2 주사위 도감</h1>',
+             f'<p class="lead">v{VERSION} 기준 전체 {total}종 · 계열별 정리</p>']
+    for b in [1, 2, 3, 4, 5]:
+        arr = [n for n in dice if n["b"] == b]
+        if not arr:
+            continue
+        cards = []
+        for n in arr:
+            p = unlock_plan(n["id"])
+            cards.append(
+                f'<div class="post"><a class="nm" href="{n["id"]}.html">{esc(n["name"])}</a>'
+                f'<span class="tag" style="margin-left:6px">골드 {num(p["gold"])} · 코어 {num(p["core"])}</span>'
+                f'<div class="ds">{esc(n["desc"])}</div></div>')
+        parts.append(f'<h2 style="color:{BRANCH_COLOR[b]}">{BRANCH[b]} 계열 ({len(arr)})</h2>' + "".join(cards))
+    parts.append('<p style="margin-top:24px"><a class="cta" href="../">시뮬레이터 열기 →</a></p>')
+
+    jsonld = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": title,
+        "url": canonical,
+        "inLanguage": "ko",
+        "isPartOf": {"@type": "WebSite", "name": "랜덤다이스2 다이스트리 시뮬레이터", "url": f"{SITE}/"},
+    }
+    return page_shell(title, desc, canonical, "\n".join(parts), jsonld)
+
+
+def main():
+    dice = [n for n in NODES if n.get("t") == "DICE"]
+    out = ROOT / "dice"
+    out.mkdir(exist_ok=True)
+    for n in dice:
+        (out / f"{n['id']}.html").write_text(dice_page(n), encoding="utf-8")
+    (out / "index.html").write_text(dice_index_page(dice), encoding="utf-8")
+
+    urls = [f"{SITE}/", f"{SITE}/guide.html", f"{SITE}/dice/"]
+    urls += [f"{SITE}/dice/{n['id']}.html" for n in dice]
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        pri = "1.0" if u == f"{SITE}/" else ("0.8" if u.endswith("/dice/") else "0.7")
+        lines.append(f"  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{pri}</priority></url>")
+    lines.append("</urlset>")
+    (ROOT / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    (ROOT / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\n\nSitemap: " + f"{SITE}/sitemap.xml\n", encoding="utf-8")
+
+    print(f"dice pages: {len(dice)} + index, sitemap urls: {len(urls)}")
+
+
+if __name__ == "__main__":
+    main()

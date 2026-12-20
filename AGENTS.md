@@ -27,6 +27,9 @@
 | `index.html` | 시뮬레이터 본체 (약 57KB, CSS + JS 인라인). 캔버스 트리 렌더링, 검색 모달(`#searchModal`), 덱 모달(`#deckModal`), 재화 모달(`#budgetModal`), 초기화 모달(`#resetModal`) |
 | `data.js` | 트리 데이터. `window.RD2_DATA = { nodes, edges, version }` |
 | `guide.html` | 사용 가이드 · 5계열 소개 정적 페이지 |
+| `dice/` | 주사위 도감 정적 페이지 (`dice/index.html` + `dice/<id>.html` 47종) — `scripts/build_seo_pages.py`로 생성, 직접 편집 금지 |
+| `scripts/build_seo_pages.py` | `data.js` → `dice/*.html` + `sitemap.xml` 생성 |
+| `sitemap.xml` · `robots.txt` | 검색엔진 색인용 |
 | `privacy.html` | 개인정보처리방침 (AdSense 쿠키 고지) |
 | `ads.txt` | AdSense ads.txt 자리 |
 | `vercel.json` | Vercel 설정 (`cleanUrls`) |
@@ -38,6 +41,7 @@
 - 상태: `loadState()` / `saveRanks()` / `saveBudget()` / `saveSpecial()` — `localStorage` 사용
 - 해금 계산: `computeUnlockPlan(targetIds)` — 선행 경로 포함 일괄 해금
 - 경로 강조: `getAncestorPath(targetId)` → `{nodeSet, edgeSet}` (금색 `#FBBF24` 발광)
+- 딥링크: `?node=<id>`로 열면 `focusNode(id, 0.24)`로 해당 노드로 이동 (JS 마지막 부분)
 - 상세 시트: `selectNode(id)` · `renderDetail()` · `focusNode(id)` (모바일에서는 시트에 가리지 않게 카메라 오프셋)
 - 계열 색: 1자연 `#34D399` · 2공학 `#F59E0B` · 3마법 `#A78BFA` · 4질서 `#38BDF8` · 5혼돈 `#F43F5E`
 
@@ -50,6 +54,14 @@ python3 -m http.server 8000   # 저장소 루트에서
 - 브라우저 콘솔 에러가 없는지
 - 노드 클릭 → 상세 시트 → "경로 포함 일괄 해금" 흐름이 동작하는지
 - 모바일 폭(390px)에서 가로 스크롤이 생기지 않는지
+
+## 데이터 갱신 후
+
+`data.js` · `index.html` · `guide.html`을 갱신했으면 잊지 말고:
+
+```bash
+python3 scripts/build_seo_pages.py   # dice/*.html, dice/index.html, sitemap.xml 재생성
+```
 
 ## 커밋 · 배포
 
