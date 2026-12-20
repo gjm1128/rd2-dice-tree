@@ -183,7 +183,7 @@ def main():
         "isPartOf": {"@type": "WebSite", "name": "랜덤다이스2 다이스트리 시뮬레이터", "url": f"{SITE}/"},
     }
     (ROOT / "tips.html").write_text(
-        B.page_shell(title, desc, canonical, body, jsonld), encoding="utf-8")
+        B.page_shell(title, desc, canonical, body, jsonld, root=""), encoding="utf-8")
     print(f"tips.html: {len(mods)} nodes, {len(bands)} band rows")
 
 

@@ -148,11 +148,23 @@ footer{margin-top:40px;font-size:12px;color:#64748B}
 """
 
 
-def page_shell(title, desc, canonical, body, jsonld=None, og_image=None):
+def page_shell(title, desc, canonical, body, jsonld=None, og_image=None, root="../"):
     ld = ""
     if jsonld:
         ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>\n'
     og_img = f'<meta property="og:image" content="{esc(og_image)}">\n' if og_image else ""
+    home = root or "./"
+    nav = (f'<nav class="top"><a href="{home}">← 시뮬레이터</a>'
+           f'<a href="{root}dice/">주사위 도감</a>'
+           f'<a href="{root}guide.html">가이드</a>'
+           f'<a href="{root}decks.html">추천덱</a>'
+           f'<a href="{root}tips.html">팁</a>'
+           f'<a href="{root}credits.html">출처</a>'
+           f'<a href="{root}privacy.html">개인정보</a></nav>')
+    foot = (f'<footer>비공식 팬메이드 사이트 · 데이터 기준 랜덤다이스2 v{VERSION} '
+            f'(<a href="https://rd2-lab.com" style="color:inherit" rel="noopener">rd2-lab.com</a>) · '
+            f'아이콘 <a href="https://github.com/NatsuYukiowob/rd2-wiki" style="color:inherit" rel="noopener">rd2-wiki</a> (MIT) · '
+            f'<a href="{root}credits.html" style="color:inherit">출처·라이선스</a> · 111percent와 무관</footer>')
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -173,9 +185,9 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image=None):
 </head>
 <body>
 <div class="wrap">
-<nav class="top"><a href="../">← 시뮬레이터</a><a href="./">주사위 도감</a><a href="../guide.html">가이드</a><a href="../tips.html">팁</a><a href="../privacy.html">개인정보</a></nav>
+{nav}
 {body}
-<footer>비공식 팬메이드 사이트 · 데이터 기준 랜덤다이스2 v{VERSION} (rd2-lab.com) · 111percent와 무관</footer>
+{foot}
 </div>
 </body>
 </html>
@@ -289,7 +301,7 @@ def dice_index_page(dice):
         for n in arr:
             p = unlock_plan(n["id"])
             cards.append(
-                f'<div class="post"><a class="nm" href="{n["id"]}.html"><img src="icons/{n["id"]}.png" alt="" width="26" height="26" loading="lazy">{esc(n["name"])}</a>'
+                f'<div class="post"><a class="nm" href="{n["id"]}.html"><img src="../icons/{n["id"]}.png" alt="" width="26" height="26" loading="lazy">{esc(n["name"])}</a>'
                 f'<span class="tag" style="margin-left:6px">골드 {num(p["gold"])} · 코어 {num(p["core"])}</span>'
                 f'<div class="ds">{esc(n["desc"])}</div></div>')
         parts.append(f'<h2 style="color:{BRANCH_COLOR[b]}">{BRANCH[b]} 계열 ({len(arr)})</h2>' + "".join(cards))
@@ -314,7 +326,7 @@ def main():
         (out / f"{n['id']}.html").write_text(dice_page(n), encoding="utf-8")
     (out / "index.html").write_text(dice_index_page(dice), encoding="utf-8")
 
-    urls = [f"{SITE}/", f"{SITE}/guide.html", f"{SITE}/dice/", f"{SITE}/decks.html", f"{SITE}/tips.html"]
+    urls = [f"{SITE}/", f"{SITE}/guide.html", f"{SITE}/dice/", f"{SITE}/decks.html", f"{SITE}/tips.html", f"{SITE}/credits.html"]
     urls += [f"{SITE}/dice/{n['id']}.html" for n in dice]
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

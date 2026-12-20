@@ -123,7 +123,7 @@ def main():
         "isPartOf": {"@type": "WebSite", "name": "랜덤다이스2 다이스트리 시뮬레이터", "url": f"{SITE}/"},
     }
     (ROOT / "decks.html").write_text(
-        B.page_shell(title, desc, canonical, "\n".join(parts), jsonld), encoding="utf-8")
+        B.page_shell(title, desc, canonical, "\n".join(parts), jsonld, root=""), encoding="utf-8")
     print(f"decks.html: {len(decks)} decks")
 
 

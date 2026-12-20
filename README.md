@@ -28,6 +28,8 @@
 | `decks.json` · `decks.html` | 디시인사이드 갤러리에서 모은 추천덱·뜨는덱 목록과 페이지 (`scripts/build_decks_page.py`로 생성) |
 | `tips.html` | 팁 페이지 — 모불뎀(모든 주사위 불렛 대미지) 최적 루트 (`scripts/build_tips_page.py`로 생성) |
 | `guide.html` | 사용 가이드 · 5계열 소개 (애드센스 콘텐츠용 정적 페이지) |
+| `credits.html` | 출처·라이선스 안내 페이지 |
+| `THIRD_PARTY_NOTICES.md` · `licenses/` | 제3자 출처 고지, rd2-wiki MIT 전문·게임 자산 고지 |
 | `dice/` | 주사위 도감 정적 페이지 47종 + `dice/index.html` (SEO용, `scripts/build_seo_pages.py`로 생성) |
 | `sitemap.xml` · `robots.txt` | 검색엔진 색인용 사이트맵 |
 | `scripts/build_seo_pages.py` | `data.js` → `dice/*.html` · `sitemap.xml` 생성 스크립트 |
