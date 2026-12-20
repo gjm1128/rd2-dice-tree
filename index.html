@@ -847,10 +847,12 @@ canvas#treeCanvas {
         <span>■ 주사위</span>
         <span>◆ 룬</span>
         <span>● 패시브</span>
+        <span><a href="./start.html" style="color:#94A3B8;text-decoration:underline;">👋 초보 가이드</a></span>
         <span><a href="./guide.html" style="color:#94A3B8;text-decoration:underline;">가이드</a></span>
         <span><a href="./dice/" style="color:#94A3B8;text-decoration:underline;">주사위 도감</a></span>
         <span><a href="./decks.html" style="color:#94A3B8;text-decoration:underline;">추천덱</a></span>
         <span><a href="./tips.html" style="color:#94A3B8;text-decoration:underline;">팁</a></span>
+        <span><a href="./updates.html" style="color:#94A3B8;text-decoration:underline;">업데이트</a></span>
         <span><a href="./privacy.html" style="color:#94A3B8;text-decoration:underline;">개인정보</a></span>
         <span><a href="./credits.html" style="color:#94A3B8;text-decoration:underline;">출처</a></span>
         <span id="verLabel" style="font-family:var(--font-mono); opacity:.8;">v1.2.4</span>
@@ -914,7 +916,10 @@ canvas#treeCanvas {
           <input type="checkbox" id="chk5008">
         </label>
       </div>
-      <button class="btn btn-primary" id="btnSaveBudget">저장</button>
+      <div style="display:flex; gap:8px; margin-top:4px;">
+        <button class="btn" id="btnSaveBudget" style="flex:1">저장</button>
+        <button class="btn btn-primary" id="btnOpenAuto" style="flex:2">✨ 자동 빌드 추천</button>
+      </div>
     </div>
   </div>
 </div>
@@ -957,6 +962,42 @@ canvas#treeCanvas {
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- First Visit Welcome Modal -->
+<div class="modal-backdrop" id="welcomeModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2 class="modal-title">👋 처음 오셨나요?</h2>
+      <button class="detail-close" data-close="welcomeModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0 0 8px; font-size:14px;">이 화면은 <b>랜덤다이스2 다이스트리 시뮬레이터</b>예요. 258개 노드 중 내가 찍은 것만 계산해서 보여 줘요.</p>
+      <ul style="margin:0 0 10px; padding-left:18px; font-size:14px; color:var(--text-dim);">
+        <li>노드를 탭하면 선행 경로와 필요한 골드·코어를 계산해요.</li>
+        <li>상단 ‘재화’에 보유 재화를 넣으면 부족한 양과 다음 추천을 알려 줘요.</li>
+        <li>처음이시면 3분짜리 초보 가이드부터 보세요.</li>
+      </ul>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="btnWelcomeClose" style="flex:1">그냥 둘러보기</button>
+        <a class="btn btn-primary" id="btnWelcomeGuide" href="./start.html" style="flex:2; text-decoration:none;">초보 가이드 보기 →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Auto Build Recommendation Modal -->
+<div class="modal-backdrop" id="autoModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2 class="modal-title">✨ 내 재화로 뭐 찍을까?</h2>
+      <button class="detail-close" data-close="autoModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="autoSummary" style="font-size:12px; color:var(--text-dim); margin-bottom:4px;"></div>
+      <div id="autoResults"></div>
+    </div>
+  </div>
+</div>
 
 <script src="data.js"></script>
 <script>
@@ -1982,6 +2023,137 @@ canvas#treeCanvas {
     closeModal('resetModal');
     showToast('트리를 초기화했어요');
   };
+
+  // 자동 빌드 추천 (보유 재화 기준)
+  const AUTO_ROUTES = [
+    { ids: ['3006'], label: '마법 → 적응', why: '거의 모든 덱에 쓰는 전개 주사위 · 소환·콤보도 같이 열려요' },
+    { ids: ['2003', '2006'], label: '공학 → 톱날 · 기어', why: '초보 첫 덱인 기어덱으로 이어져요' },
+    { ids: ['5007'], label: '혼돈 → 포식', why: '후반 고점 딜러 · 천천히 열어도 돼요' },
+    { ids: ['4004'], label: '질서 → 태극 · 성장', why: '태극(7일 임무) 뒤 성장 · 성장형 덱 필수' }
+  ];
+  function budgetNums() {
+    const g = budget.gold !== '' && !isNaN(Number(budget.gold)) ? Number(budget.gold) : null;
+    const c = budget.core !== '' && !isNaN(Number(budget.core)) ? Number(budget.core) : null;
+    return { g, c };
+  }
+  function autoPassivePicks() {
+    const picks = [];
+    NODES.forEach(n => {
+      if (n.t !== 'PLAYER_PASSIVE' || (n.mr || 1) <= 1) return;
+      const r = getRank(n.id);
+      if (r <= 0 || r >= n.mr) return;
+      const c0 = getNodeCost(n, r), c1 = getNodeCost(n, r + 1);
+      const dg = c1.gold - c0.gold, dc = c1.core - c0.core;
+      if (dg <= 0 && dc <= 0) return;
+      const gain = Number(n.pa || 0);
+      if (!(gain > 0)) return;
+      const eff = dg > 0 ? (gain / dg * 10000) : 9999;
+      picks.push({ n, r, dg, dc, gain, eff });
+    });
+    picks.sort((a, b) => b.eff - a.eff || a.dg - b.dg);
+    return picks;
+  }
+  function renderAutoModal() {
+    const box = document.getElementById('autoResults');
+    const sum = document.getElementById('autoSummary');
+    if (!box) return;
+    const bn = budgetNums();
+    const bits = [];
+    if (bn.g !== null) bits.push('골드 ' + formatNum(bn.g));
+    if (bn.c !== null) bits.push('코어 ' + formatNum(bn.c));
+    sum.textContent = bits.length
+      ? '보유 재화: ' + bits.join(' · ') + ' — 가능한 것부터 표시했어요.'
+      : '보유 재화가 비어 있어요. 필요량만 보여 줄게요. (재화 탭에서 입력)';
+
+    let html = '<div style="font-size:12px;font-weight:700;color:#FBBF24;margin:10px 0 4px;">추천 루트 — 지금 내 트리 기준 추가 필요</div>';
+    AUTO_ROUTES.forEach(rt => {
+      const p = computeUnlockPlan(rt.ids);
+      const done = p.addedGold === 0 && p.addedCore === 0;
+      const blocked = p.blockedSpecial && p.blockedSpecial.length > 0;
+      let status = '';
+      if (done && !blocked) {
+        status = '<span style="color:#34D399;font-weight:700;">✓ 이미 열려 있어요</span>';
+      } else if (blocked) {
+        status = '<span style="color:#F87171;">특수 해금 필요: ' + blocked.join(', ') + '</span>';
+      } else if (bn.g !== null || bn.c !== null) {
+        const lack = [];
+        if (bn.g !== null && p.addedGold > bn.g) lack.push('골드 ' + formatNum(p.addedGold - bn.g));
+        if (bn.c !== null && p.addedCore > bn.c) lack.push('코어 ' + formatNum(p.addedCore - bn.c));
+        status = lack.length ? '<span style="color:#F87171;">' + lack.join(' · ') + ' 부족</span>'
+                             : '<span style="color:#34D399;font-weight:700;">✓ 가능</span>';
+      }
+      const cost = '골드 ' + formatNum(p.addedGold) + ' · 코어 ' + formatNum(p.addedCore);
+      const btn = (done && !blocked) ? '' :
+        '<button class="btn btn-primary btn-sm" data-auto-target="' + rt.ids.join(',') + '"' + (blocked ? ' disabled' : '') + ' style="flex-shrink:0">경로 해금</button>';
+      html += '<div style="background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:10px 12px;margin-top:6px;display:flex;gap:10px;align-items:center;">'
+        + '<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;">' + rt.label + '</div>'
+        + '<div style="font-size:12px;color:#94A3B8;">' + rt.why + '</div>'
+        + '<div style="font-size:12px;color:#CBD5E1;margin-top:2px;">' + cost + ' ' + status + '</div></div>'
+        + btn + '</div>';
+    });
+
+    const picks = autoPassivePicks();
+    if (picks.length) {
+      html += '<div style="font-size:12px;font-weight:700;color:#FBBF24;margin:14px 0 4px;">가성비 좋은 다음 랭크 (패시브)</div>';
+      picks.slice(0, 3).forEach(p => {
+        const fits = (bn.g === null || p.dg <= bn.g) && (bn.c === null || p.dc <= bn.c);
+        const cost = (p.dg ? '골드 ' + formatNum(p.dg) : '') + (p.dc ? (p.dg ? ' · ' : '') + '코어 ' + formatNum(p.dc) : '');
+        html += '<div style="background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:10px 12px;margin-top:6px;display:flex;gap:10px;align-items:center;">'
+          + '<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:700;">' + p.n.name + ' <span style="font-size:12px;color:#94A3B8;">' + p.r + '→' + (p.r + 1) + '랭크</span></div>'
+          + '<div style="font-size:12px;color:#94A3B8;">+' + (Math.round(p.gain * 10) / 10) + '% · ' + cost + ' · 1만 골드당 ' + (Math.round(p.eff * 100) / 100) + '%p</div>'
+          + '<div style="font-size:12px;margin-top:2px;">' + (fits ? '<span style="color:#34D399;font-weight:700;">✓ 가능</span>' : '<span style="color:#F87171;">보유 재화 부족</span>') + '</div></div>'
+          + '<button class="btn btn-sm" data-auto-passive="' + p.n.id + '" style="flex-shrink:0">+1랭크</button></div>';
+      });
+    }
+    box.innerHTML = html;
+
+    box.querySelectorAll('[data-auto-target]').forEach(btn => {
+      btn.onclick = () => {
+        const p = computeUnlockPlan(btn.dataset.autoTarget.split(','));
+        if (p.blockedSpecial && p.blockedSpecial.length) {
+          showToast('특수 해금이 필요해요: ' + p.blockedSpecial.join(', '));
+          return;
+        }
+        ranks = Object.assign({}, p.plan);
+        saveRanks(); updateHUD(); renderDetail(); draw(); renderAutoModal();
+        showToast('추천 경로를 해금했어요');
+      };
+    });
+    box.querySelectorAll('[data-auto-passive]').forEach(btn => {
+      btn.onclick = () => {
+        const n = NODE_MAP.get(btn.dataset.autoPassive);
+        if (!n) return;
+        const r = getRank(n.id);
+        if (r >= n.mr) return;
+        ranks[n.id] = r + 1;
+        saveRanks(); updateHUD(); renderDetail(); draw(); renderAutoModal();
+        showToast(n.name + ' ' + (r + 1) + '랭크로 올렸어요');
+      };
+    });
+  }
+  document.getElementById('btnOpenAuto').onclick = () => {
+    budget.gold = document.getElementById('inputGold').value.trim();
+    budget.core = document.getElementById('inputCore').value.trim();
+    specialOwned['4008'] = document.getElementById('chk4008').checked;
+    specialOwned['5006'] = document.getElementById('chk5006').checked;
+    specialOwned['5008'] = document.getElementById('chk5008').checked;
+    saveBudget(); saveSpecial(); updateHUD(); renderDetail(); draw();
+    closeModal('budgetModal');
+    renderAutoModal();
+    openModal('autoModal');
+  };
+
+  // 첫 방문 환영 모달 (브라우저에 한 번만)
+  (function () {
+    const KEY_WELCOME = 'rd2_welcome_seen';
+    let seen = false;
+    try { seen = !!localStorage.getItem(KEY_WELCOME); } catch {}
+    if (seen) return;
+    setTimeout(() => {
+      try { localStorage.setItem(KEY_WELCOME, '1'); } catch {}
+      openModal('welcomeModal');
+    }, 500);
+  })();
 
   // Deck Quick Unlock Modal
   let pickedDeck = [];

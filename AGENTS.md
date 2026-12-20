@@ -37,6 +37,9 @@
 | `scripts/build_decks_page.py` | `decks.json` → `decks.html` 생성 |
 | `tips.html` | 팁 페이지(모불뎀 최적 루트). `scripts/build_tips_page.py`로 `data.js` 수치에서 생성, 직접 편집 금지 |
 | `scripts/build_tips_page.py` | `data.js` → `tips.html` 생성 (`pv`·`pa` 수치 사용) |
+| `start.html` · `scripts/build_start_page.py` | 초보 가이드 (추천 루트 비용을 `data.js`에서 계산). 직접 편집 금지 |
+| `updates.html` · `scripts/build_updates_page.py` | 업데이트 기록. `data-src/changelog.json`과 스크립트의 `SUMMARIES`로 생성 |
+| `data-src/changelog.json` | rd2-lab changelog 로컬 사본 |
 | `sitemap.xml` · `robots.txt` | 검색엔진 색인용 |
 | `privacy.html` | 개인정보처리방침 (AdSense 쿠키 고지) |
 | `ads.txt` | AdSense ads.txt 자리 |
@@ -73,6 +76,8 @@ python3 -m http.server 8000   # 저장소 루트에서
 ```bash
 python3 scripts/build_seo_pages.py   # dice/*.html, dice/index.html, sitemap.xml 재생성
 python3 scripts/build_tips_page.py   # tips.html 수치 재계산
+python3 scripts/build_start_page.py  # start.html 초보 루트 비용 재계산
+python3 scripts/build_updates_page.py  # updates.html (changelog 기준)
 ```
 
 ## 커밋 · 배포

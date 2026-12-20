@@ -155,10 +155,12 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image=None, root=".
     og_img = f'<meta property="og:image" content="{esc(og_image)}">\n' if og_image else ""
     home = root or "./"
     nav = (f'<nav class="top"><a href="{home}">← 시뮬레이터</a>'
+           f'<a href="{root}start.html">초보 가이드</a>'
            f'<a href="{root}dice/">주사위 도감</a>'
            f'<a href="{root}guide.html">가이드</a>'
            f'<a href="{root}decks.html">추천덱</a>'
            f'<a href="{root}tips.html">팁</a>'
+           f'<a href="{root}updates.html">업데이트</a>'
            f'<a href="{root}credits.html">출처</a>'
            f'<a href="{root}privacy.html">개인정보</a></nav>')
     foot = (f'<footer>비공식 팬메이드 사이트 · 데이터 기준 랜덤다이스2 v{VERSION} '
@@ -326,7 +328,8 @@ def main():
         (out / f"{n['id']}.html").write_text(dice_page(n), encoding="utf-8")
     (out / "index.html").write_text(dice_index_page(dice), encoding="utf-8")
 
-    urls = [f"{SITE}/", f"{SITE}/guide.html", f"{SITE}/dice/", f"{SITE}/decks.html", f"{SITE}/tips.html", f"{SITE}/credits.html"]
+    urls = [f"{SITE}/", f"{SITE}/start.html", f"{SITE}/guide.html", f"{SITE}/dice/", f"{SITE}/decks.html",
+            f"{SITE}/tips.html", f"{SITE}/updates.html", f"{SITE}/credits.html"]
     urls += [f"{SITE}/dice/{n['id']}.html" for n in dice]
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

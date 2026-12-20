@@ -28,6 +28,8 @@
 | `icons/` | 주사위 47종 아이콘 PNG (파일명 = 노드 ID, rd2-wiki 아이콘 세트) |
 | `decks.json` · `decks.html` | 디시인사이드 갤러리에서 모은 추천덱·뜨는덱 목록과 페이지 (`scripts/build_decks_page.py`로 생성) |
 | `tips.html` | 팁 페이지 — 모불뎀(모든 주사위 불렛 대미지) 최적 루트 (`scripts/build_tips_page.py`로 생성) |
+| `start.html` | 초보 가이드 — 설치한 날 보는 3분 요약 (`scripts/build_start_page.py`로 생성) |
+| `updates.html` | 업데이트 기록 — 버전별 변화 요약 (`scripts/build_updates_page.py`로 생성, `data-src/changelog.json` 사용) |
 | `guide.html` | 사용 가이드 · 5계열 소개 (애드센스 콘텐츠용 정적 페이지) |
 | `credits.html` | 출처·라이선스 안내 페이지 |
 | `404.html` | GitHub Pages 404 → 시뮬레이터 루트로 자동 이동 |
@@ -37,6 +39,9 @@
 | `scripts/build_seo_pages.py` | `data.js` → `dice/*.html` · `sitemap.xml` 생성 스크립트 |
 | `scripts/build_decks_page.py` | `decks.json` → `decks.html` 생성 스크립트 |
 | `scripts/build_tips_page.py` | `data.js` → `tips.html` 생성 스크립트 (모불뎀 최적 루트 수치 계산) |
+| `scripts/build_start_page.py` | `data.js` → `start.html` 초보 가이드 생성 (추천 루트 비용 계산) |
+| `scripts/build_updates_page.py` | `data-src/changelog.json` → `updates.html` 생성 |
+| `data-src/changelog.json` | rd2-lab changelog 로컬 사본 (업데이트 기록 페이지 원천) |
 | `privacy.html` | 개인정보처리방침 (Google AdSense 쿠키 고지 포함) |
 | `ads.txt` | 애드센스 게시자 확인 파일. `pub-XXXXXXXXXXXXXXXX` 자리를 본인 ID로 바꿔 사용 |
 | `vercel.json` | Vercel로 옮길 때 쓰는 설정 (`cleanUrls`) |
