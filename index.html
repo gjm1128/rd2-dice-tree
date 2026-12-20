@@ -304,6 +304,20 @@ html, body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.search-item-cost {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--gold);
+  margin-top: 3px;
+}
+.budget-hint {
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 6px 9px;
+}
+.budget-hint.ok { background: rgba(52, 211, 153, 0.12); color: var(--success); }
+.budget-hint.lack { background: rgba(244, 63, 94, 0.12); color: var(--danger); }
 
 /* Main Workspace */
 .workspace {
@@ -369,11 +383,13 @@ canvas#treeCanvas {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 6px 10px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-dim);
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  max-width: calc(100% - 72px);
   z-index: 10;
   pointer-events: none;
 }
@@ -434,7 +450,7 @@ canvas#treeCanvas {
 }
 
 .badge {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
@@ -473,7 +489,7 @@ canvas#treeCanvas {
 
 .detail-desc {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--text);
   white-space: pre-line;
 }
@@ -483,10 +499,10 @@ canvas#treeCanvas {
   border: 1px solid rgba(251, 191, 36, 0.25);
   border-radius: 10px;
   padding: 9px 11px;
-  font-size: 13px;
+  font-size: 14px;
 }
 .awaken-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--gold);
   margin-bottom: 2px;
@@ -502,8 +518,8 @@ canvas#treeCanvas {
   border-radius: 8px;
   padding: 7px 9px;
 }
-.stat-k { font-size: 11px; color: var(--text-muted); }
-.stat-v { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--text); }
+.stat-k { font-size: 12px; color: var(--text-muted); }
+.stat-v { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: var(--text); }
 
 .prereq-list {
   display: flex;
@@ -515,11 +531,11 @@ canvas#treeCanvas {
   border: 1px solid var(--border);
   background: var(--bg-input);
   color: var(--text-dim);
-  font-size: 12px;
+  font-size: 13px;
   padding: 5px 9px;
   border-radius: 8px;
   cursor: pointer;
-  min-height: 32px;
+  min-height: 36px;
 }
 .prereq-chip.met {
   border-color: rgba(52, 211, 153, 0.4);
@@ -550,7 +566,7 @@ canvas#treeCanvas {
 
 .cost-line {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-dim);
   display: flex;
   align-items: center;
@@ -803,6 +819,7 @@ canvas#treeCanvas {
         <span><a href="./guide.html" style="color:#94A3B8;text-decoration:underline;">가이드</a></span>
         <span><a href="./dice/" style="color:#94A3B8;text-decoration:underline;">주사위 도감</a></span>
         <span><a href="./privacy.html" style="color:#94A3B8;text-decoration:underline;">개인정보</a></span>
+        <span id="verLabel" style="font-family:var(--font-mono); opacity:.8;">v1.2.4</span>
       </div>
       <div class="zoom-controls">
         <button class="zoom-btn" id="btnZoomIn" aria-label="확대">+</button>
@@ -896,6 +913,7 @@ canvas#treeCanvas {
     </div>
     <div class="modal-body">
       <p style="margin:0; color:var(--text-dim);">기본 지급 주사위(불·바람·얼음·철갑·전기)와 보유 체크한 특수 주사위를 제외한 모든 해금과 레벨을 초기화할까요?</p>
+      <p id="resetSummary" style="margin:4px 0 0; font-size:13px; color:var(--gold);"></p>
       <div style="display:flex; gap:8px; margin-top:6px;">
         <button class="btn" data-close="resetModal" style="flex:1">취소</button>
         <button class="btn btn-danger" id="btnConfirmReset" style="flex:1">초기화하기</button>
@@ -1134,6 +1152,23 @@ canvas#treeCanvas {
 
   function formatNum(num) {
     return Number(num || 0).toLocaleString('ko-KR');
+  }
+
+  // 보유 재화(설정한 경우)로 이 해금이 가능한지 안내
+  function budgetHint(addGold, addCore) {
+    const hasG = budget.gold !== '' && !isNaN(Number(budget.gold));
+    const hasC = budget.core !== '' && !isNaN(Number(budget.core));
+    if (!hasG && !hasC) return '';
+    const cur = getTotalResources();
+    const lack = [];
+    let remainG = null, remainC = null;
+    if (hasG) { remainG = Number(budget.gold) - cur.gold - addGold; if (remainG < 0) lack.push(`골드 ${formatNum(-remainG)}`); }
+    if (hasC) { remainC = Number(budget.core) - cur.core - addCore; if (remainC < 0) lack.push(`코어 ${formatNum(-remainC)}`); }
+    if (lack.length) return `<div class="budget-hint lack">보유 재화로 ${lack.join(' · ')} 부족</div>`;
+    const parts = [];
+    if (remainG !== null) parts.push(`골드 ${formatNum(remainG)}`);
+    if (remainC !== null) parts.push(`코어 ${formatNum(remainC)}`);
+    return `<div class="budget-hint ok">✓ 보유 재화로 해금 가능 (남음 ${parts.join(' · ')})</div>`;
   }
 
   function updateHUD() {
@@ -1384,11 +1419,11 @@ canvas#treeCanvas {
       // Labels with outline for high readability
       const showLabel = onPath || cam.scale >= 0.13 || (n.t === 'DICE' && cam.scale >= 0.08);
       if (showLabel) {
-        const fs = Math.max(9.5, Math.min(13, (n.t === 'DICE' ? 58 : 48) * cam.scale));
+        const fs = Math.max(11, Math.min(14, (n.t === 'DICE' ? 58 : 48) * cam.scale));
         ctx.font = `700 ${fs}px Pretendard, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const label = n.name.slice(0, 7);
+        const label = n.name.slice(0, 8);
         if (n.t === 'DICE' && unlocked) {
           ctx.fillStyle = '#0B101B';
           ctx.fillText(n.name.slice(0, 5), p.x, p.y);
@@ -1611,6 +1646,7 @@ canvas#treeCanvas {
             <span>해금 비용</span>
             <span>골드 ${formatNum(singleC.gold)} · ${resLabel} ${formatNum(n.cr === 'NODE_STONE' ? singleC.core : (singleC.special[n.cr] || 0))}</span>
           </div>
+          ${budgetHint(singleC.gold, singleC.core)}
           <button class="btn btn-primary" id="btnUnlockOne">노드 해금하기</button>
         `;
       } else {
@@ -1619,6 +1655,7 @@ canvas#treeCanvas {
             <span>선행 경로 포함 필요 재화</span>
             <span>골드 ${formatNum(plan.addedGold)} · 코어 ${formatNum(plan.addedCore)}</span>
           </div>
+          ${budgetHint(plan.addedGold, plan.addedCore)}
           ${plan.blockedSpecial.length ? `<div style="font-size:12px; color:var(--gold)">※ 특수 해금(${plan.blockedSpecial.join(', ')})은 보유 시 체크 필요</div>` : ''}
           <button class="btn btn-primary" id="btnUnlockPath">경로 포함 일괄 해금</button>
         `;
@@ -1779,15 +1816,25 @@ canvas#treeCanvas {
       return;
     }
 
-    searchResults.innerHTML = list.map(n => `
+    searchResults.innerHTML = list.map(n => {
+      let costLine = '';
+      if (!isUnlocked(n.id)) {
+        const pl = computeUnlockPlan([n.id]);
+        if (pl.addedGold > 0 || pl.addedCore > 0) {
+          costLine = `<div class="search-item-cost">경로 포함 · 골드 ${formatNum(pl.addedGold)} · 코어 ${formatNum(pl.addedCore)}</div>`;
+        }
+      }
+      return `
       <button class="search-item" data-id="${n.id}">
         <div style="min-width:0; flex:1;">
           <div><strong style="color:${BRANCH_INFO[n.b].color}">${BRANCH_INFO[n.b].name}</strong> · ${n.name} ${isUnlocked(n.id) ? '<span style="color:var(--success);font-size:11px;">✓</span>' : ''}</div>
           ${n.desc ? `<div class="search-item-sub">${n.desc}</div>` : ''}
+          ${costLine}
         </div>
         <span class="badge" style="flex-shrink:0;">${TYPE_LABEL[n.t]}</span>
       </button>
-    `).join('');
+    `;
+    }).join('');
   }
 
   document.getElementById('btnOpenSearch').onclick = () => {
@@ -1844,7 +1891,14 @@ canvas#treeCanvas {
   };
 
   // Reset Modal
-  document.getElementById('btnReset').onclick = () => openModal('resetModal');
+  document.getElementById('btnReset').onclick = () => {
+    const cur = getTotalResources();
+    const sumEl = document.getElementById('resetSummary');
+    if (sumEl) sumEl.textContent = cur.gold + cur.core > 0
+      ? `지금까지 투자한 재화: 골드 ${formatNum(cur.gold)} · 코어 ${formatNum(cur.core)}`
+      : '';
+    openModal('resetModal');
+  };
   document.getElementById('btnConfirmReset').onclick = () => {
     ranks = {};
     NODES.forEach(n => { if (n.base) ranks[n.id] = 1; });
@@ -1938,6 +1992,9 @@ canvas#treeCanvas {
   window.addEventListener('resize', resizeCanvas);
   updateHUD();
   resizeCanvas();
+
+  const verEl = document.getElementById('verLabel');
+  if (verEl && DATA.version) verEl.textContent = 'v' + DATA.version;
 
   // Deep link: ?node=3007 → 해당 노드로 이동 (정적 주사위 도감 페이지에서 연결)
   try {
