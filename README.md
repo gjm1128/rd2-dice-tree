@@ -26,11 +26,13 @@
 | `data.js` | 트리 데이터 (`window.RD2_DATA = { nodes, edges, version }`). **자동 생성 파일 — 직접 수정 금지** |
 | `icons/` | 주사위 47종 아이콘 PNG (파일명 = 노드 ID, rd2-wiki 아이콘 세트) |
 | `decks.json` · `decks.html` | 디시인사이드 갤러리에서 모은 추천덱·뜨는덱 목록과 페이지 (`scripts/build_decks_page.py`로 생성) |
+| `tips.html` | 팁 페이지 — 모불뎀(모든 주사위 불렛 대미지) 최적 루트 (`scripts/build_tips_page.py`로 생성) |
 | `guide.html` | 사용 가이드 · 5계열 소개 (애드센스 콘텐츠용 정적 페이지) |
 | `dice/` | 주사위 도감 정적 페이지 47종 + `dice/index.html` (SEO용, `scripts/build_seo_pages.py`로 생성) |
 | `sitemap.xml` · `robots.txt` | 검색엔진 색인용 사이트맵 |
 | `scripts/build_seo_pages.py` | `data.js` → `dice/*.html` · `sitemap.xml` 생성 스크립트 |
 | `scripts/build_decks_page.py` | `decks.json` → `decks.html` 생성 스크립트 |
+| `scripts/build_tips_page.py` | `data.js` → `tips.html` 생성 스크립트 (모불뎀 최적 루트 수치 계산) |
 | `privacy.html` | 개인정보처리방침 (Google AdSense 쿠키 고지 포함) |
 | `ads.txt` | 애드센스 게시자 확인 파일. `pub-XXXXXXXXXXXXXXXX` 자리를 본인 ID로 바꿔 사용 |
 | `vercel.json` | Vercel로 옮길 때 쓰는 설정 (`cleanUrls`) |
@@ -77,6 +79,8 @@ window.RD2_DATA = {
   version: "1.2.4"
 };
 ```
+
+패시브 노드에는 효과 수치 `pv`(1랭크 값) · `pa`(랭크당 증가)가 함께 들어 있습니다 (예: 1109 → `pv: "5"`, `pa: "0.6"`).
 
 ## 데이터 갱신
 

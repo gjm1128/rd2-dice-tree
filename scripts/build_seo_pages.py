@@ -173,7 +173,7 @@ def page_shell(title, desc, canonical, body, jsonld=None, og_image=None):
 </head>
 <body>
 <div class="wrap">
-<nav class="top"><a href="../">← 시뮬레이터</a><a href="./">주사위 도감</a><a href="../guide.html">가이드</a><a href="../privacy.html">개인정보</a></nav>
+<nav class="top"><a href="../">← 시뮬레이터</a><a href="./">주사위 도감</a><a href="../guide.html">가이드</a><a href="../tips.html">팁</a><a href="../privacy.html">개인정보</a></nav>
 {body}
 <footer>비공식 팬메이드 사이트 · 데이터 기준 랜덤다이스2 v{VERSION} (rd2-lab.com) · 111percent와 무관</footer>
 </div>
@@ -314,7 +314,7 @@ def main():
         (out / f"{n['id']}.html").write_text(dice_page(n), encoding="utf-8")
     (out / "index.html").write_text(dice_index_page(dice), encoding="utf-8")
 
-    urls = [f"{SITE}/", f"{SITE}/guide.html", f"{SITE}/dice/", f"{SITE}/decks.html"]
+    urls = [f"{SITE}/", f"{SITE}/guide.html", f"{SITE}/dice/", f"{SITE}/decks.html", f"{SITE}/tips.html"]
     urls += [f"{SITE}/dice/{n['id']}.html" for n in dice]
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

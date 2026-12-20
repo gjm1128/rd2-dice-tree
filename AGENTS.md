@@ -32,6 +32,8 @@
 | `scripts/build_seo_pages.py` | `data.js` → `dice/*.html` + `sitemap.xml` 생성 |
 | `decks.json` · `decks.html` | 디시 갤러리에서 모은 추천덱·뜨는덱. `decks.json`을 고치고 `python3 scripts/build_decks_page.py`로 `decks.html` 재생성 |
 | `scripts/build_decks_page.py` | `decks.json` → `decks.html` 생성 |
+| `tips.html` | 팁 페이지(모불뎀 최적 루트). `scripts/build_tips_page.py`로 `data.js` 수치에서 생성, 직접 편집 금지 |
+| `scripts/build_tips_page.py` | `data.js` → `tips.html` 생성 (`pv`·`pa` 수치 사용) |
 | `sitemap.xml` · `robots.txt` | 검색엔진 색인용 |
 | `privacy.html` | 개인정보처리방침 (AdSense 쿠키 고지) |
 | `ads.txt` | AdSense ads.txt 자리 |
@@ -67,6 +69,7 @@ python3 -m http.server 8000   # 저장소 루트에서
 
 ```bash
 python3 scripts/build_seo_pages.py   # dice/*.html, dice/index.html, sitemap.xml 재생성
+python3 scripts/build_tips_page.py   # tips.html 수치 재계산
 ```
 
 ## 커밋 · 배포

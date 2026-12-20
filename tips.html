@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>랜덤다이스2 모불뎀 최적 루트 — 모든 주사위 불렛 대미지 효율 순서 | 다이스트리 팁</title>
+<meta name="description" content="랜덤다이스2(랜다2) 모불뎀(모든 주사위 불렛 대미지) 노드 15개의 구조와 골드 효율 순서, 0.6%형·1.2%형·3.0%형 구간별 최적 루트를 데이터로 계산해 정리했습니다.">
+<link rel="canonical" href="https://gjm1128.github.io/rd2-dice-tree/tips.html">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="랜덤다이스2 다이스트리 시뮬레이터">
+<meta property="og:title" content="랜덤다이스2 모불뎀 최적 루트 — 모든 주사위 불렛 대미지 효율 순서 | 다이스트리 팁">
+<meta property="og:description" content="랜덤다이스2(랜다2) 모불뎀(모든 주사위 불렛 대미지) 노드 15개의 구조와 골드 효율 순서, 0.6%형·1.2%형·3.0%형 구간별 최적 루트를 데이터로 계산해 정리했습니다.">
+<meta property="og:url" content="https://gjm1128.github.io/rd2-dice-tree/tips.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "랜덤다이스2 모불뎀 최적 루트", "inLanguage": "ko", "url": "https://gjm1128.github.io/rd2-dice-tree/tips.html", "isPartOf": {"@type": "WebSite", "name": "랜덤다이스2 다이스트리 시뮬레이터", "url": "https://gjm1128.github.io/rd2-dice-tree/"}}</script>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0B101B;color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Malgun Gothic',sans-serif;line-height:1.65}
+a{color:#38BDF8;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:760px;margin:0 auto;padding:24px 18px 64px}
+nav.top{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:20px}
+.crumb{font-size:13px;color:#94A3B8;margin:0 0 6px}
+h1{font-size:26px;margin:0 0 4px;line-height:1.3}
+h1 .sub{font-size:15px;color:#94A3B8;font-weight:600}
+h2{font-size:18px;color:#FBBF24;margin:28px 0 8px}
+.lead{color:#94A3B8;font-size:14px;margin:0 0 18px}
+.card{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:16px 18px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stat{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:12px;color:#94A3B8;font-weight:600}
+.stat span{font-size:16px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(148,163,184,.15);text-align:left}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.total{font-weight:700;color:#FBBF24}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.3);margin-right:6px}
+.branch{font-weight:700}
+.cta{display:inline-block;margin-top:16px;padding:11px 16px;border-radius:10px;background:#FBBF24;color:#0B101B;font-weight:700}
+.post{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:12px 14px;margin-top:8px}
+.post .nm{font-weight:700}
+.post .nm img{width:26px;height:26px;border-radius:6px;object-fit:contain;vertical-align:-6px;margin-right:6px}
+.dice-art{float:right;width:92px;height:92px;border-radius:16px;border:1px solid #263450;background:#16203a;object-fit:contain;margin:0 0 8px 14px}
+.post .ds{font-size:13px;color:#94A3B8;margin-top:2px}
+footer{margin-top:40px;font-size:12px;color:#64748B}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../">← 시뮬레이터</a><a href="./">주사위 도감</a><a href="../guide.html">가이드</a><a href="../tips.html">팁</a><a href="../privacy.html">개인정보</a></nav>
+
+
+<style>
+.tip-sec{margin-top:28px}
+.tip-sec h2{font-size:20px}
+.tbl-note{font-size:12px;color:#94A3B8;margin:6px 0 0}
+.small-chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.3);margin:2px 4px 2px 0;color:#CBD5E1}
+</style>
+
+<p class="crumb"><a href="./">시뮬레이터</a> › 팁</p>
+<h1>랜덤다이스2 다이스트리 팁</h1>
+<p class="lead">데이터 v1.2.4 기준 · 수치는 rd2-lab 데이터로 직접 계산했습니다.</p>
+
+<div class="tip-sec" id="mobuldam">
+<h2>모불뎀(모든 주사위 불렛 대미지) 최적 루트</h2>
+<p>모불뎀은 이름이 <b>‘모든 주사위 대미지’</b>인 패시브 노드예요. 5계열에 3종씩, 총 <b>15개</b>가 있고, 이름은 같아도 랭크 구조와 가성비가 다릅니다. 같은 골드를 써도 어느 것부터 찍느냐에 따라 오르는 퍼센트가 몇 배 차이 나요.</p>
+
+<h3>① 모불뎀 3종류</h3>
+<div class="card" style="overflow-x:auto">
+<table>
+<thead><tr><th>형태</th><th class="r">최대 랭크</th><th class="r">1랭크</th><th class="r">랭크당</th><th class="r">만렙 합계</th><th class="r">만렙 총골드</th><th class="r">만렙 코어</th></tr></thead>
+<tbody>
+<tr><td><b>0.6%형</b></td><td class='r'>100</td><td class='r'>5.0%</td><td class='r'>+0.6%</td><td class='r'>+64.4%</td><td class='r'>2,317,000</td><td class='r'>100</td></tr><tr><td><b>1.2%형</b></td><td class='r'>50</td><td class='r'>10.0%</td><td class='r'>+1.2%</td><td class='r'>+68.8%</td><td class='r'>500,000</td><td class='r'>50</td></tr><tr><td><b>3.0%형</b></td><td class='r'>20</td><td class='r'>15.0%</td><td class='r'>+3.0%</td><td class='r'>+72.0%</td><td class='r'>322,000</td><td class='r'>20</td></tr>
+</tbody>
+</table>
+</div>
+<p class="tbl-note">1랭크만 보면 0.6%형이 3,000골드·5%(1%당 600골드)로 가장 싸요. 다만 랭크가 올라갈수록 단가가 뛰어서 만렙까지의 평균 단가는 1%당 0.6%형 약 36,000골드 · 1.2%형 약 7,270골드 · 3.0%형 약 4,470골드로 역전됩니다.</p>
+
+<h3>② 골드 효율 순서 (최적 루트)</h3>
+<p>골드 10,000당 모불뎀이 얼마나 오르는지로 구간을 줄 세우면 아래 순서예요. 위에서부터 찍는 게 골드 효율이 가장 좋습니다. (1랭크~5랭크 구간은 첫 랭크 해금 골드와 1랭크의 큰 값까지 포함해 계산했어요.)</p>
+<div class="card" style="overflow-x:auto">
+<table>
+<thead><tr><th class="r">순서</th><th>형태</th><th class="r">랭크 구간</th><th class="r">오르는 양</th><th class="r">골드</th><th class="r">코어</th><th class="r">1만 골드당</th></tr></thead>
+<tbody>
+<tr><td class='r'>1</td><td>0.6%형</td><td class='r'>1~5랭크</td><td class='r'>+7.4%p</td><td class='r'>7,000</td><td class='r'>0</td><td class='r'><b>10.57</b></td></tr><tr><td class='r'>2</td><td>1.2%형</td><td class='r'>1~5랭크</td><td class='r'>+14.8%p</td><td class='r'>20,000</td><td class='r'>0</td><td class='r'><b>7.40</b></td></tr><tr><td class='r'>3</td><td>3.0%형</td><td class='r'>1~5랭크</td><td class='r'>+27.0%p</td><td class='r'>47,000</td><td class='r'>0</td><td class='r'><b>5.74</b></td></tr><tr><td class='r'>4</td><td>3.0%형</td><td class='r'>6~10랭크</td><td class='r'>+15.0%p</td><td class='r'>50,000</td><td class='r'>5</td><td class='r'><b>3.00</b></td></tr><tr><td class='r'>5</td><td>1.2%형</td><td class='r'>6~10랭크</td><td class='r'>+6.0%p</td><td class='r'>20,000</td><td class='r'>2</td><td class='r'><b>3.00</b></td></tr><tr><td class='r'>6</td><td>0.6%형</td><td class='r'>6~10랭크</td><td class='r'>+3.0%p</td><td class='r'>10,000</td><td class='r'>1</td><td class='r'><b>3.00</b></td></tr><tr><td class='r'>7</td><td>1.2%형</td><td class='r'>11~15랭크</td><td class='r'>+6.0%p</td><td class='r'>25,000</td><td class='r'>2</td><td class='r'><b>2.40</b></td></tr><tr><td class='r'>8</td><td>3.0%형</td><td class='r'>11~15랭크</td><td class='r'>+15.0%p</td><td class='r'>75,000</td><td class='r'>5</td><td class='r'><b>2.00</b></td></tr><tr><td class='r'>9</td><td>0.6%형</td><td class='r'>11~15랭크</td><td class='r'>+3.0%p</td><td class='r'>15,000</td><td class='r'>1</td><td class='r'><b>2.00</b></td></tr><tr><td class='r'>10</td><td>1.2%형</td><td class='r'>16~20랭크</td><td class='r'>+6.0%p</td><td class='r'>35,000</td><td class='r'>4</td><td class='r'><b>1.71</b></td></tr><tr><td class='r'>11</td><td>1.2%형</td><td class='r'>21~25랭크</td><td class='r'>+6.0%p</td><td class='r'>40,000</td><td class='r'>4</td><td class='r'><b>1.50</b></td></tr><tr><td class='r'>12</td><td>0.6%형</td><td class='r'>16~20랭크</td><td class='r'>+3.0%p</td><td class='r'>20,000</td><td class='r'>2</td><td class='r'><b>1.50</b></td></tr><tr><td class='r'>13</td><td>1.2%형</td><td class='r'>26~30랭크</td><td class='r'>+6.0%p</td><td class='r'>50,000</td><td class='r'>6</td><td class='r'><b>1.20</b></td></tr><tr><td class='r'>14</td><td>0.6%형</td><td class='r'>21~25랭크</td><td class='r'>+3.0%p</td><td class='r'>25,000</td><td class='r'>2</td><td class='r'><b>1.20</b></td></tr><tr><td class='r'>15</td><td>3.0%형</td><td class='r'>16~20랭크</td><td class='r'>+15.0%p</td><td class='r'>150,000</td><td class='r'>10</td><td class='r'><b>1.00</b></td></tr><tr><td class='r'>16</td><td>1.2%형</td><td class='r'>31~35랭크</td><td class='r'>+6.0%p</td><td class='r'>60,000</td><td class='r'>6</td><td class='r'><b>1.00</b></td></tr><tr><td class='r'>17</td><td>1.2%형</td><td class='r'>36~40랭크</td><td class='r'>+6.0%p</td><td class='r'>70,000</td><td class='r'>8</td><td class='r'><b>0.86</b></td></tr><tr><td class='r'>18</td><td>0.6%형</td><td class='r'>26~30랭크</td><td class='r'>+3.0%p</td><td class='r'>35,000</td><td class='r'>3</td><td class='r'><b>0.86</b></td></tr>
+</tbody>
+</table>
+</div>
+<p class="tbl-note">18순위 아래로는 0.6%형을 더 올리거나(26~30랭크부터 1만 골드당 0.86% 이하), 1.2%형·3.0%형의 남은 구간이 이어집니다. DC 갤러리 ‘모불뎀 효율 비교’ 글의 표와 같은 계산이에요.</p>
+
+<h3>③ 실전 정리: 어디부터 찍나</h3>
+<ol class="route-list">
+<li><b>0.6%형 5개를 1~5랭크까지</b> — 1만 골드당 10.6%p로 가장 효율이 좋아요. 계열마다 3,000골드로 시작하고 코어는 기어 5 · 공포 8만 듭니다. (자연 1109 · 공학 2109 · 마법 3109 · 질서 4109 · 혼돈 5109)</li>
+<li><b>1.2%형 5개를 1~5랭크까지</b> — 1만 골드당 7.4%p. 혼돈 5101(탐욕)은 코어 0으로 10%라 제일 먼저, 나머지는 선행 코어가 5~21개(자연 1102 · 마법 3101 · 질서 4101 · 공학 2102).</li>
+<li><b>3.0%형을 1~5랭크까지</b> — 1만 골드당 5.7%p. 여는 길의 코어가 16~48개로 무거워서(마법 3111 16 → 자연 1111 23 → 공학 2111 38 → 혼돈 5111 42 → 질서 4111 48) 코어가 모일 때 하세요.</li>
+<li><b>그다음은 위 표 순서대로</b> — 세 형태 6~10랭크(3.0) → 1.2%형 11~15(2.4) → 0.6%형·3.0%형 11~15(2.0) → 1.2%형 16~20(1.71) …</li>
+</ol>
+
+<h3>④ 노드별 1랭크까지 비용 (아무것도 안 찍은 상태 기준)</h3>
+<div class="card" style="overflow-x:auto">
+<table>
+<thead><tr><th>계열(진입 주사위)</th><th>형태</th><th class="r">1랭크</th><th class="r">골드</th><th class="r">코어</th><th></th></tr></thead>
+<tbody>
+<tr><td>자연 · 불</td><td>0.6%형</td><td class='r'>+5.0%</td><td class='r'>3,000</td><td class='r'>0</td><td><a href='../?node=1109'>경로 보기</a></td></tr><tr><td>마법 · 전기</td><td>0.6%형</td><td class='r'>+5.0%</td><td class='r'>3,000</td><td class='r'>0</td><td><a href='../?node=3109'>경로 보기</a></td></tr><tr><td>질서 · 태극</td><td>0.6%형</td><td class='r'>+5.0%</td><td class='r'>3,000</td><td class='r'>0</td><td><a href='../?node=4109'>경로 보기</a></td></tr><tr><td>공학 · 철갑</td><td>0.6%형</td><td class='r'>+5.0%</td><td class='r'>3,000</td><td class='r'>5</td><td><a href='../?node=2109'>경로 보기</a></td></tr><tr><td>혼돈 · 공포</td><td>0.6%형</td><td class='r'>+5.0%</td><td class='r'>3,000</td><td class='r'>8</td><td><a href='../?node=5109'>경로 보기</a></td></tr><tr><td>혼돈 · 탐욕</td><td>1.2%형</td><td class='r'>+10.0%</td><td class='r'>8,000</td><td class='r'>0</td><td><a href='../?node=5101'>경로 보기</a></td></tr><tr><td>공학 · 철갑</td><td>1.2%형</td><td class='r'>+10.0%</td><td class='r'>8,000</td><td class='r'>21</td><td><a href='../?node=2102'>경로 보기</a></td></tr><tr><td>자연 · 불</td><td>1.2%형</td><td class='r'>+10.0%</td><td class='r'>11,000</td><td class='r'>5</td><td><a href='../?node=1102'>경로 보기</a></td></tr><tr><td>마법 · 전기</td><td>1.2%형</td><td class='r'>+10.0%</td><td class='r'>11,000</td><td class='r'>5</td><td><a href='../?node=3101'>경로 보기</a></td></tr><tr><td>질서 · 봉인</td><td>1.2%형</td><td class='r'>+10.0%</td><td class='r'>11,000</td><td class='r'>16</td><td><a href='../?node=4101'>경로 보기</a></td></tr><tr><td>자연 · 바람</td><td>3.0%형</td><td class='r'>+15.0%</td><td class='r'>15,000</td><td class='r'>23</td><td><a href='../?node=1111'>경로 보기</a></td></tr><tr><td>혼돈 · 탐욕</td><td>3.0%형</td><td class='r'>+15.0%</td><td class='r'>33,000</td><td class='r'>42</td><td><a href='../?node=5111'>경로 보기</a></td></tr><tr><td>마법 · 전기</td><td>3.0%형</td><td class='r'>+15.0%</td><td class='r'>34,000</td><td class='r'>16</td><td><a href='../?node=3111'>경로 보기</a></td></tr><tr><td>공학 · 광산</td><td>3.0%형</td><td class='r'>+15.0%</td><td class='r'>52,000</td><td class='r'>38</td><td><a href='../?node=2111'>경로 보기</a></td></tr><tr><td>질서 · 심판</td><td>3.0%형</td><td class='r'>+15.0%</td><td class='r'>52,000</td><td class='r'>48</td><td><a href='../?node=4111'>경로 보기</a></td></tr>
+</tbody>
+</table>
+</div>
+<p class="tbl-note">선행 노드를 포함한 비용이에요. 이미 찍어 둔 노드가 있으면 시뮬레이터에서 그만큼 줄어든 금액을 볼 수 있어요.</p>
+
+<h3>⑤ 주의할 점</h3>
+<div class="card">
+<p class="tbl-note" style="margin:0 0 6px">· <b>포식 스택에는 불릿 대미지가 안 붙는다</b>는 커뮤니티 실측이 있어요. 포식덱이면 모불뎀 우선순위를 낮춰도 됩니다. (아레나까지 볼 거면 150% 이상을 권한다는 글도 있어요.)</p>
+<p class="tbl-note" style="margin:0 0 6px">· 태극(7일 임무) · 탐욕(토벌 보상) · 공포(협동 처치 900 + 코어 8) · 공허(아레나 패스)는 특수 해금이라, 해당 조건이 안 되어 있으면 그 계열 모불뎀은 잠겨 있어요.</p>
+<p class="tbl-note" style="margin:0">· 랭크를 올리면 일정 구간마다 다이스 코어가 붙습니다(위 표의 코어 열). 골드만 보고 달리다 코어에서 막히지 않게 확인하세요.</p>
+</div>
+</div>
+
+<p style="margin-top:24px"><a class="cta" href="./">시뮬레이터에서 내 트리로 계산하기 →</a></p>
+
+<footer>비공식 팬메이드 사이트 · 데이터 기준 랜덤다이스2 v1.2.4 (rd2-lab.com) · 111percent와 무관</footer>
+</div>
+</body>
+</html>
