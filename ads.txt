@@ -1,0 +1,2 @@
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# 위 줄의 # 을 지우고 본인의 애드센스 게시자 ID(pub-숫자)를 입력해 주세요.
