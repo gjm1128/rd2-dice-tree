@@ -78,7 +78,7 @@
       'sim.wiz.items': '분배 항목 ({n})', 'sim.wiz.apply': '추천 분배 일괄 적용', 'sim.wiz.applied': '추천 분배를 트리에 적용했습니다',
       'sim.wiz.appliedLeft': '적용 완료 · 남은 재화: 골드 {g} · 코어 {c}',
       'sim.wiz.empty': '배분할 수 있는 데미지 패시브가 없거나 남은 재화가 부족합니다.',
-      'sim.wiz.specialSkip': '특수 해금이 필요한 노드는 건너뜁니다.',
+      'sim.wiz.specialSkip': '특수 해금이 필요한 노드는 건너뜁니다.', 'sim.wiz.specialCheckHint': '위 특수 해금 체크를 켜면 계산합니다.',
       // 상세
       'sim.detail.base': '기본 지급', 'sim.detail.special': '특수 해금', 'sim.detail.atk': '공격력', 'sim.detail.spd': '공격 간격',
       'sim.detail.tgt': '타겟', 'sim.detail.awk': '✨ 7눈 각성', 'sim.detail.prereq': '선행 조건', 'sim.detail.baseOwned': '기본 지급 (항상 해금)',
@@ -267,7 +267,7 @@
       'sim.wiz.items': 'Allocations ({n})', 'sim.wiz.apply': 'Apply allocation', 'sim.wiz.applied': 'Allocation applied to the tree',
       'sim.wiz.appliedLeft': 'Applied · left: Gold {g} · Cores {c}',
       'sim.wiz.empty': 'No affordable damage passives left to allocate.',
-      'sim.wiz.specialSkip': 'Nodes that need a special unlock are skipped.',
+      'sim.wiz.specialSkip': 'Nodes that need a special unlock are skipped.', 'sim.wiz.specialCheckHint': 'Tick the special unlock above to include it.',
       'sim.detail.base': 'Base', 'sim.detail.special': 'Special unlock', 'sim.detail.atk': 'Attack', 'sim.detail.spd': 'Interval',
       'sim.detail.tgt': 'Target', 'sim.detail.awk': '✨ 7-dot awakening', 'sim.detail.prereq': 'Prerequisites', 'sim.detail.baseOwned': 'Base dice (always unlocked)',
       'sim.detail.specialLine': 'Special unlock ({cond})', 'sim.detail.noCost': 'No cost', 'sim.detail.markOwned': 'Mark owned (unlock)', 'sim.detail.unmarkOwned': 'Unmark owned',
@@ -447,7 +447,7 @@
       'sim.wiz.items': '分配項目 ({n})', 'sim.wiz.apply': 'おすすめ分配を一括適用', 'sim.wiz.applied': 'おすすめ分配をツリーに適用しました',
       'sim.wiz.appliedLeft': '適用完了 · 残り: ゴールド {g} · コア {c}',
       'sim.wiz.empty': '分配できるダメージパッシブがないか、残り資源が足りません。',
-      'sim.wiz.specialSkip': '特殊解放が必要なノードはスキップします。',
+      'sim.wiz.specialSkip': '特殊解放が必要なノードはスキップします。', 'sim.wiz.specialCheckHint': '上の特殊解放にチェックすると計算できます。',
       'sim.detail.base': '基本支給', 'sim.detail.special': '特殊解放', 'sim.detail.atk': '攻撃力', 'sim.detail.spd': '攻撃間隔',
       'sim.detail.tgt': '対象', 'sim.detail.awk': '✨ 7出目覚醒', 'sim.detail.prereq': '前提条件', 'sim.detail.baseOwned': '基本支給 (常に解放)',
       'sim.detail.specialLine': '特殊解放 ({cond})', 'sim.detail.noCost': '資源 0', 'sim.detail.markOwned': '所持チェック (解放)', 'sim.detail.unmarkOwned': '所持チェック解除',
@@ -627,7 +627,7 @@
       'sim.wiz.items': '分配項目（{n}）', 'sim.wiz.apply': '一鍵套用推薦分配', 'sim.wiz.applied': '已將推薦分配套用到樹上',
       'sim.wiz.appliedLeft': '套用完成 · 剩餘：金幣 {g} · 核心 {c}',
       'sim.wiz.empty': '沒有可分配的傷害被動，或剩餘資源不足。',
-      'sim.wiz.specialSkip': '需要特殊解鎖的節點會略過。',
+      'sim.wiz.specialSkip': '需要特殊解鎖的節點會略過。', 'sim.wiz.specialCheckHint': '勾選上方的特殊解鎖即可計算。',
       'sim.detail.base': '基本配發', 'sim.detail.special': '特殊解鎖', 'sim.detail.atk': '攻擊力', 'sim.detail.spd': '攻擊間隔',
       'sim.detail.tgt': '目標', 'sim.detail.awk': '✨ 7 點覺醒', 'sim.detail.prereq': '前置條件', 'sim.detail.baseOwned': '基本配發（永久解鎖）',
       'sim.detail.specialLine': '特殊解鎖（{cond}）', 'sim.detail.noCost': '資源 0', 'sim.detail.markOwned': '勾選持有（解鎖）', 'sim.detail.unmarkOwned': '取消勾選持有',
@@ -1020,7 +1020,7 @@
 
   function mountDrawer() {
     if (document.getElementById('rd2Drawer')) return;
-    var links = '<a class="rd2-drawer-home" href="' + ROOT + '" data-i18n="nav.sim">시뮬레이터</a>';
+    var links = '<a class="rd2-drawer-home" href="' + (ROOT || './') + '" data-i18n="nav.sim">시뮬레이터</a>';
     DRAWER_MAIN.forEach(function (it) {
       links += '<a href="' + ROOT + it[0] + '" data-i18n="' + it[1] + '">' + it[2] + '</a>';
     });

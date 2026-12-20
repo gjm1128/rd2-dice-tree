@@ -158,6 +158,10 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
 /* Wizard */
 .wiz-budget { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .wiz-hint { font-size: 12px; color: var(--text-muted); margin: -4px 0 0; }
+.wiz-special { display: flex; flex-direction: column; gap: 6px; }
+.wiz-special-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.wiz-check { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; background: var(--bg); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.wiz-check input { accent-color: var(--blue); width: 16px; height: 16px; }
 .wiz-steps { display: flex; gap: 6px; }
 .wiz-step { flex: 1; text-align: center; padding: 9px 6px; border-radius: 12px; background: var(--bg); color: var(--text-muted); font-size: 12.5px; font-weight: 700; }
 .wiz-step.on { background: var(--blue-soft); color: var(--blue-dark); }
@@ -1333,18 +1337,26 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
     }).join('');
   }
   function wizBudgetRow() {
+    const specs = SPECIAL_IDS.map(id =>
+      `<label class="wiz-check"><input type="checkbox" id="wiz${id}"${specialOwned[id] ? ' checked' : ''}><span>${esc(t('sim.budget.chk' + id))}</span></label>`).join('');
     return `<div class="wiz-budget">
       <label class="field-group"><span class="field-label">${esc(t('sim.wiz.budgetGold'))}</span>
         <input class="field-input" id="wizGold" type="number" inputmode="numeric" placeholder="0" value="${esc(budget.gold)}"></label>
       <label class="field-group"><span class="field-label">${esc(t('sim.wiz.budgetCore'))}</span>
         <input class="field-input" id="wizCore" type="number" inputmode="numeric" placeholder="0" value="${esc(budget.core)}"></label>
-    </div><p class="wiz-hint">${esc(t('sim.wiz.budgetHint'))}</p>`;
+    </div><p class="wiz-hint">${esc(t('sim.wiz.budgetHint'))}</p>
+    <div class="wiz-special"><span class="field-label">${esc(t('sim.budget.special'))}</span><div class="wiz-special-row">${specs}</div></div>`;
   }
   function bindWizBudget(box) {
     [['wizGold', 'gold'], ['wizCore', 'core']].forEach(([id, key]) => {
       const el = box.querySelector('#' + id);
       if (!el) return;
       el.onchange = () => { budget[key] = el.value.trim(); saveBudget(); updateHUD(); wizApplied = null; renderWizard(); };
+    });
+    SPECIAL_IDS.forEach(id => {
+      const el = box.querySelector('#wiz' + id);
+      if (!el) return;
+      el.onchange = () => { specialOwned[id] = el.checked; saveSpecial(); updateHUD(); renderDetail(); draw(); wizApplied = null; renderWizard(); };
     });
   }
   function wizStepBar() {
@@ -1384,6 +1396,7 @@ canvas#treeCanvas { display: block; width: 100%; height: 100%; }
       const done = p.addedGold === 0 && p.addedCore === 0 && !p.blockedSpecial.length;
       html += `<div class="wiz-actions"><button type="button" class="btn btn-primary" id="btnWizUnlock"${done || p.blockedSpecial.length ? ' disabled' : ''}>`
         + `${esc(done ? t('sim.auto.done') : t('sim.wiz.unlockDeck'))}</button></div>`;
+      if (p.blockedSpecial.length) html += `<p class="wiz-hint">${esc(t('sim.auto.needSpecial', { names: blockedNames(p.blockedSpecial).join(', ') }))} · ${esc(t('sim.wiz.specialCheckHint'))}</p>`;
     }
     box.innerHTML = html;
     bindWizBudget(box);
