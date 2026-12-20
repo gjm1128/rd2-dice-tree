@@ -1174,7 +1174,7 @@ canvas#treeCanvas {
     const blockedSpecial = [];
     for (const [id, minR] of needed.entries()) {
       const n = NODE_MAP.get(id);
-      if (n.free && !specialOwned[id]) {
+      if (n.free && !n.base && !specialOwned[id]) {
         blockedSpecial.push(n.name);
       }
       if (!n.base && !n.free) {
