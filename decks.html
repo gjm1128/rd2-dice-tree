@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>랜덤다이스2 추천덱 · 뜨는덱 (디시 갤러리 정리)</title>
+<meta name="description" content="랜덤다이스2(랜다2) 디시인사이드 마이너 갤러리에서 화제인 추천덱·뜨는덱을 모은 목록입니다. 덱별 주사위 구성과 해금 경로를 시뮬레이터에서 바로 계산합니다.">
+<link rel="canonical" href="https://gjm1128.github.io/rd2-dice-tree/decks.html">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="랜덤다이스2 다이스트리 시뮬레이터">
+<meta property="og:title" content="랜덤다이스2 추천덱 · 뜨는덱 (디시 갤러리 정리)">
+<meta property="og:description" content="랜덤다이스2(랜다2) 디시인사이드 마이너 갤러리에서 화제인 추천덱·뜨는덱을 모은 목록입니다. 덱별 주사위 구성과 해금 경로를 시뮬레이터에서 바로 계산합니다.">
+<meta property="og:url" content="https://gjm1128.github.io/rd2-dice-tree/decks.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "랜덤다이스2 추천덱 · 뜨는덱 (디시 갤러리 정리)", "url": "https://gjm1128.github.io/rd2-dice-tree/decks.html", "inLanguage": "ko", "isPartOf": {"@type": "WebSite", "name": "랜덤다이스2 다이스트리 시뮬레이터", "url": "https://gjm1128.github.io/rd2-dice-tree/"}}</script>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0B101B;color:#F1F5F9;font-family:-apple-system,BlinkMacSystemFont,'Pretendard','Malgun Gothic',sans-serif;line-height:1.65}
+a{color:#38BDF8;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:760px;margin:0 auto;padding:24px 18px 64px}
+nav.top{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-bottom:20px}
+.crumb{font-size:13px;color:#94A3B8;margin:0 0 6px}
+h1{font-size:26px;margin:0 0 4px;line-height:1.3}
+h1 .sub{font-size:15px;color:#94A3B8;font-weight:600}
+h2{font-size:18px;color:#FBBF24;margin:28px 0 8px}
+.lead{color:#94A3B8;font-size:14px;margin:0 0 18px}
+.card{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:14px;padding:16px 18px;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.stat{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:12px;color:#94A3B8;font-weight:600}
+.stat span{font-size:16px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(148,163,184,.15);text-align:left}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.total{font-weight:700;color:#FBBF24}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(148,163,184,.3);margin-right:6px}
+.branch{font-weight:700}
+.cta{display:inline-block;margin-top:16px;padding:11px 16px;border-radius:10px;background:#FBBF24;color:#0B101B;font-weight:700}
+.post{background:#121A2B;border:1px solid rgba(148,163,184,.18);border-radius:12px;padding:12px 14px;margin-top:8px}
+.post .nm{font-weight:700}
+.post .nm img{width:26px;height:26px;border-radius:6px;object-fit:contain;vertical-align:-6px;margin-right:6px}
+.dice-art{float:right;width:92px;height:92px;border-radius:16px;border:1px solid #263450;background:#16203a;object-fit:contain;margin:0 0 8px 14px}
+.post .ds{font-size:13px;color:#94A3B8;margin-top:2px}
+footer{margin-top:40px;font-size:12px;color:#64748B}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../">← 시뮬레이터</a><a href="./">주사위 도감</a><a href="../guide.html">가이드</a><a href="../privacy.html">개인정보</a></nav>
+
+<style>
+.deck-card{margin-top:12px}
+.deck-head{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700}
+.deck-head .role{font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;border:1px solid rgba(148,163,184,.4);color:#CBD5E1}
+.dice-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.dice-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px;border-radius:999px;border:1px solid rgba(148,163,184,.3);color:#F1F5F9;font-size:14px;text-decoration:none}
+.dice-chip:hover{text-decoration:none;border-color:#38BDF8}
+.dice-chip img{width:26px;height:26px;border-radius:6px;object-fit:contain}
+.deck-note{font-size:13px;color:#94A3B8;margin:6px 0}
+.deck-links{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.deck-links .cta{margin-top:0;padding:8px 12px;font-size:13px}
+.deck-src{font-size:12px;color:#94A3B8}
+.deck-src a{color:#94A3B8}
+</style>
+
+<p class="crumb"><a href="./">시뮬레이터</a> › 추천덱</p>
+<h1>랜덤다이스2 추천덱 · 뜨는덱</h1>
+<p class="lead">디시인사이드 랜덤 다이스 2 마이너 갤러리에서 화제인 덱을 모았습니다 · 2026-12-20 정리 · 데이터 v1.2.4 기준</p>
+<p class="lead" style="font-size:13px">갤러리 글에서 옮긴 것이라 패치에 따라 달라질 수 있어요. 각 덱의 원문 링크를 함께 확인하세요. 매일 오전 9시·오후 1시에 갤러리를 다시 보고 갱신합니다.</p>
+<h2>서폿 덱 (4)</h2>
+<div class="card deck-card"><div class="deck-head">정공축<span class="role">서폿</span></div><div class="dice-row"><a class="dice-chip" href="dice/3002.html"><img src="icons/3002.png" alt="" width="26" height="26" loading="lazy">공명</a><a class="dice-chip" href="dice/4007.html"><img src="icons/4007.png" alt="" width="26" height="26" loading="lazy">정렬</a><a class="dice-chip" href="dice/4006.html"><img src="icons/4006.png" alt="" width="26" height="26" loading="lazy">축복</a><a class="dice-chip" href="dice/3006.html"><img src="icons/3006.png" alt="" width="26" height="26" loading="lazy">적응</a><a class="dice-chip" href="dice/4004.html"><img src="icons/4004.png" alt="" width="26" height="26" loading="lazy">성장</a></div><p class="deck-note">공명을 7성으로 도배해 풀공을 뽑는 서폿 덱. 정렬은 4~5눈금만 써도 되고, 축복은 2배 특성만 찍어도 충분하다고 해요.</p><div class="deck-links"><a class="cta" href="./?deck=3002,4007,4006,3006,4004">시뮬레이터에서 경로 계산 →</a><div class="deck-src">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=randomdice2&no=53501" target="_blank" rel="noopener">얘들아 꽃 말고 공정축해라</a> (2026-11-08 · 추천 8 · 조회 1,063)</div></div></div>
+<div class="card deck-card"><div class="deck-head">꽃축소<span class="role">서폿</span></div><div class="dice-row"><a class="dice-chip" href="dice/1003.html"><img src="icons/1003.png" alt="" width="26" height="26" loading="lazy">꽃</a><a class="dice-chip" href="dice/4006.html"><img src="icons/4006.png" alt="" width="26" height="26" loading="lazy">축복</a><a class="dice-chip" href="dice/3004.html"><img src="icons/3004.png" alt="" width="26" height="26" loading="lazy">소환</a><a class="dice-chip" href="dice/4004.html"><img src="icons/4004.png" alt="" width="26" height="26" loading="lazy">성장</a><a class="dice-chip" href="dice/3006.html"><img src="icons/3006.png" alt="" width="26" height="26" loading="lazy">적응</a></div><p class="deck-note">꽃을 축소해 쓰는 서폿 덱. 손이 바쁘지만 딜러 입장에서는 편하다는 평.</p><div class="deck-links"><a class="cta" href="./?deck=1003,4006,3004,4004,3006">시뮬레이터에서 경로 계산 →</a><div class="deck-src">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=randomdice2&no=52727" target="_blank" rel="noopener">덱 종류</a> (2026-11-02 · 추천 5 · 조회 780)</div></div></div>
+<div class="card deck-card"><div class="deck-head">축탐정<span class="role">서폿</span></div><div class="dice-row"><a class="dice-chip" href="dice/4006.html"><img src="icons/4006.png" alt="" width="26" height="26" loading="lazy">축복</a><a class="dice-chip" href="dice/5006.html"><img src="icons/5006.png" alt="" width="26" height="26" loading="lazy">탐욕</a><a class="dice-chip" href="dice/4007.html"><img src="icons/4007.png" alt="" width="26" height="26" loading="lazy">정렬</a><a class="dice-chip" href="dice/4004.html"><img src="icons/4004.png" alt="" width="26" height="26" loading="lazy">성장</a><a class="dice-chip" href="dice/3006.html"><img src="icons/3006.png" alt="" width="26" height="26" loading="lazy">적응</a></div><p class="deck-note">축복·탐욕·정렬 조합의 서폿 덱.</p><div class="deck-links"><a class="cta" href="./?deck=4006,5006,4007,4004,3006">시뮬레이터에서 경로 계산 →</a><div class="deck-src">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=randomdice2&no=52727" target="_blank" rel="noopener">덱 종류</a> (2026-11-02 · 추천 5 · 조회 780)</div></div></div>
+<div class="card deck-card"><div class="deck-head">초월 연성덱<span class="role">서폿</span></div><div class="dice-row"><a class="dice-chip" href="dice/3507.html"><img src="icons/3507.png" alt="" width="26" height="26" loading="lazy">무한 연성</a><a class="dice-chip" href="dice/4004.html"><img src="icons/4004.png" alt="" width="26" height="26" loading="lazy">성장</a><a class="dice-chip" href="dice/3006.html"><img src="icons/3006.png" alt="" width="26" height="26" loading="lazy">적응</a><a class="dice-chip" href="dice/4007.html"><img src="icons/4007.png" alt="" width="26" height="26" loading="lazy">정렬</a><a class="dice-chip" href="dice/5006.html"><img src="icons/5006.png" alt="" width="26" height="26" loading="lazy">탐욕</a></div><p class="deck-note">초월 연성 서폿. 정렬·탐욕·공명 중 둘을 고르는 식이라고 해요.</p><div class="deck-links"><a class="cta" href="./?deck=3507,4004,3006,4007,5006">시뮬레이터에서 경로 계산 →</a><div class="deck-src">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=randomdice2&no=52727" target="_blank" rel="noopener">덱 종류</a> (2026-11-02 · 추천 5 · 조회 780)</div></div></div>
+<h2>딜러 덱 (9)</h2>
+<div class="card deck-card"><div class="deck-head">초월 태양덱<span class="role">딜러</span></div><div class="dice-row"><a class="dice-chip" href="dice/1501.html"><img src="icons/1501.png" alt="" width="26" height="26" loading="lazy">태양</a><a class="dice-chip" href="dice/1006.html"><img src="icons/1006.png" alt="" width="26" height="26" loading="lazy">빛</a><a class="dice-chip" href="dice/5009.html"><img src="icons/5009.png" alt="" width="26" height="26" loading="lazy">부패</a><a class="dice-chip" href="dice/4004.html"><img src="icons/4004.png" alt="" width="26" height="26" loading="lazy">성장</a><a class="dice-chip" href="dice/3006.html"><img src="icons/3006.png" alt="" width="26" height="26" loading="lazy">적응</a></div><p class="deck-note">부패 대신 버블을 쓰기도 한다고 해요.</p><div class="deck-links"><a class="cta" href="./?deck=1501,1006,5009,4004,3006">시뮬레이터에서 경로 계산 →</a><div class="deck-src">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=randomdice2&no=52727" target="_blank" rel="noopener">덱 종류</a> (2026-11-02 · 추천 5 · 조회 780)</div></div></div>
+<div class="card deck-card"><div class="deck-head">초월 기어 세컨드덱<span class="role">딜러</span></div><div class="dice-row"><a class="dice-chip" href="dice/2503.html"><img src="icons/2503.png" alt="" width="26" height="26" loading="lazy">기어 세컨드</a><a class="dice-chip" href="dice/5009.html"><img src="icons/5009.png" alt="" width="26" height="26" loading="lazy">부패</a><a class="dice-chip" href="dice/4001.html"><img src="icons/4001.png" alt="" width="26" height="26" loading="lazy">버블</a><a class="dice-chip" href="dice/4004.html"><img src="icons/4004.png" alt="" width="26" height="26" loading="lazy">성장</a><a class="dice-chip" href="dice/3006.html"><img src="icons/3006.png" alt="" width="26" height="26" loading="lazy">적응</a></div><div class="deck-links"><a class="cta" href="./?deck=2503,5009,4001,4004,3006">시뮬레이터에서 경로 계산 →</a><div class="deck-src">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=randomdice2&no=52727" target="_blank" rel="noopener">덱 종류</a> (2026-11-02 · 추천 5 · 조회 780)</div></div></div>
+<div class="card deck-card"><div class="deck-head">초월 극한덱<span class="role">딜러</span></div><div class="dice-row"><a class="dice-chip" href="dice/3505.html"><img src="icons/3505.png" alt="" width="26" height="26" loading="lazy">극한</a><a class="dice-chip" href="dice/4004.html"><img src="icons/4004.png" alt="" width="26" height="26" loading="lazy">성장</a><a class="dice-chip" href="dice/3004.html"><img src="icons/3004.png" alt="" width="26" height="26" loading="lazy">소환</a><a class="dice-chip" href="dice/4006.html"><img src="icons/4006.png" alt="" width="26" height="26" loading="lazy">축복</a><a class="dice-chip" href="dice/5009.html"><img src="icons/5009.png" alt="" width="26" height="26" loading="lazy">부패</a></div><p class="deck-note">축복·부패·버블·파멸 중 둘을 고르는 식이라고 해요.</p><div class="deck-links"><a class="cta" href="./?deck=3505,4004,3004,4006,5009">시뮬레이터에서 경로 계산 →</a><div class="deck-src">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=randomdice2&no=52727" target="_blank" rel="noopener">덱 종류</a> (2026-11-02 · 추천 5 · 조회 780)</div></div></div>
+<div class="card deck-card"><div class="deck-head">태극덱<span class="role">딜러</span></div><div class="dice-row"><a class="dice-chip" href="dice/4008.html"><img src="icons/4008.png" alt="" width="26" height="26" loading="lazy">태극</a><a class="dice-chip" href="dice/4004.html"><img src="icons/4004.png" alt="" width="26" height="26" loading="lazy">성장</a><a class="dice-chip" href="dice/3004.html"><img src="icons/3004.png" alt="" width="26" height="26" loading="lazy">소환</a><a class="dice-chip" href="dice/3006.html"><img src="icons/3006.png" alt="" width="26" height="26" loading="lazy">적응</a><a class="dice-chip" href="dice/2006.html"><img src="icons/2006.png" alt="" width="26" height="26" loading="lazy">톱날</a></div><p class="deck-note">톱날은 버티기용이라 다른 주사위로 바꿔도 된다고 해요.</p><div class="deck-links"><a class="cta" href="./?deck=4008,4004,3004,3006,2006">시뮬레이터에서 경로 계산 →</a><div class="deck-src">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=randomdice2&no=52727" target="_blank" rel="noopener">덱 종류</a> (2026-11-02 · 추천 5 · 조회 780)</div></div></div>
+<div class="card deck-card"><div class="deck-head">콤보덱<span class="role">딜러</span></div><div class="dice-row"><a class="dice-chip" href="dice/3005.html"><img src="icons/3005.png" alt="" width="26" height="26" loading="lazy">콤보</a><a class="dice-chip" href="dice/4004.html"><img src="icons/4004.png" alt="" width="26" height="26" loading="lazy">성장</a><a class="dice-chip" href="dice/3004.html"><img src="icons/3004.png" alt="" width="26" height="26" loading="lazy">소환</a><a class="dice-chip" href="dice/3006.html"><img src="icons/3006.png" alt="" width="26" height="26" loading="lazy">적응</a><a class="dice-chip" href="dice/4006.html"><img src="icons/4006.png" alt="" width="26" height="26" loading="lazy">축복</a></div><div class="deck-links"><a class="cta" href="./?deck=3005,4004,3004,3006,4006">시뮬레이터에서 경로 계산 →</a><div class="deck-src">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=randomdice2&no=52727" target="_blank" rel="noopener">덱 종류</a> (2026-11-02 · 추천 5 · 조회 780)</div></div></div>
+<div class="card deck-card"><div class="deck-head">1성 포식덱<span class="role">딜러</span></div><div class="dice-row"><a class="dice-chip" href="dice/5007.html"><img src="icons/5007.png" alt="" width="26" height="26" loading="lazy">포식</a><a class="dice-chip" href="dice/1006.html"><img src="icons/1006.png" alt="" width="26" height="26" loading="lazy">빛</a><a class="dice-chip" href="dice/3002.html"><img src="icons/3002.png" alt="" width="26" height="26" loading="lazy">공명</a><a class="dice-chip" href="dice/4001.html"><img src="icons/4001.png" alt="" width="26" height="26" loading="lazy">버블</a><a class="dice-chip" href="dice/2002.html"><img src="icons/2002.png" alt="" width="26" height="26" loading="lazy">스위치</a></div><div class="deck-links"><a class="cta" href="./?deck=5007,1006,3002,4001,2002">시뮬레이터에서 경로 계산 →</a><div class="deck-src">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=randomdice2&no=52727" target="_blank" rel="noopener">덱 종류</a> (2026-11-02 · 추천 5 · 조회 780)</div></div></div>
+<div class="card deck-card"><div class="deck-head">바람 집행덱<span class="role">딜러</span></div><div class="dice-row"><a class="dice-chip" href="dice/1005.html"><img src="icons/1005.png" alt="" width="26" height="26" loading="lazy">바람</a><a class="dice-chip" href="dice/4005.html"><img src="icons/4005.png" alt="" width="26" height="26" loading="lazy">집행</a><a class="dice-chip" href="dice/1006.html"><img src="icons/1006.png" alt="" width="26" height="26" loading="lazy">빛</a><a class="dice-chip" href="dice/2002.html"><img src="icons/2002.png" alt="" width="26" height="26" loading="lazy">스위치</a><a class="dice-chip" href="dice/4004.html"><img src="icons/4004.png" alt="" width="26" height="26" loading="lazy">성장</a></div><div class="deck-links"><a class="cta" href="./?deck=1005,4005,1006,2002,4004">시뮬레이터에서 경로 계산 →</a><div class="deck-src">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=randomdice2&no=52727" target="_blank" rel="noopener">덱 종류</a> (2026-11-02 · 추천 5 · 조회 780)</div></div></div>
+<div class="card deck-card"><div class="deck-head">1성 철갑 공허덱<span class="role">딜러</span></div><div class="dice-row"><a class="dice-chip" href="dice/2001.html"><img src="icons/2001.png" alt="" width="26" height="26" loading="lazy">철갑</a><a class="dice-chip" href="dice/5008.html"><img src="icons/5008.png" alt="" width="26" height="26" loading="lazy">공허</a><a class="dice-chip" href="dice/1006.html"><img src="icons/1006.png" alt="" width="26" height="26" loading="lazy">빛</a><a class="dice-chip" href="dice/3002.html"><img src="icons/3002.png" alt="" width="26" height="26" loading="lazy">공명</a><a class="dice-chip" href="dice/2002.html"><img src="icons/2002.png" alt="" width="26" height="26" loading="lazy">스위치</a></div><div class="deck-links"><a class="cta" href="./?deck=2001,5008,1006,3002,2002">시뮬레이터에서 경로 계산 →</a><div class="deck-src">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=randomdice2&no=52727" target="_blank" rel="noopener">덱 종류</a> (2026-11-02 · 추천 5 · 조회 780)</div></div></div>
+<div class="card deck-card"><div class="deck-head">치피 전기덱<span class="role">딜러</span></div><div class="dice-row"><a class="dice-chip" href="dice/3001.html"><img src="icons/3001.png" alt="" width="26" height="26" loading="lazy">전기</a><a class="dice-chip" href="dice/4004.html"><img src="icons/4004.png" alt="" width="26" height="26" loading="lazy">성장</a><a class="dice-chip" href="dice/3006.html"><img src="icons/3006.png" alt="" width="26" height="26" loading="lazy">적응</a><a class="dice-chip" href="dice/4007.html"><img src="icons/4007.png" alt="" width="26" height="26" loading="lazy">정렬</a></div><p class="deck-note">치명타 피해용 전기덱. 나머지 한 자리는 자유(공명 등).</p><div class="deck-links"><a class="cta" href="./?deck=3001,4004,3006,4007">시뮬레이터에서 경로 계산 →</a><div class="deck-src">출처: <a href="https://gall.dcinside.com/mgallery/board/view/?id=randomdice2&no=52727" target="_blank" rel="noopener">덱 종류</a> (2026-11-02 · 추천 5 · 조회 780)</div></div></div>
+<p style="margin-top:24px"><a class="cta" href="./">시뮬레이터 열기 →</a></p>
+<footer>비공식 팬메이드 사이트 · 데이터 기준 랜덤다이스2 v1.2.4 (rd2-lab.com) · 111percent와 무관</footer>
+</div>
+</body>
+</html>

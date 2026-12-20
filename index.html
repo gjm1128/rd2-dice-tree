@@ -848,6 +848,7 @@ canvas#treeCanvas {
         <span>● 패시브</span>
         <span><a href="./guide.html" style="color:#94A3B8;text-decoration:underline;">가이드</a></span>
         <span><a href="./dice/" style="color:#94A3B8;text-decoration:underline;">주사위 도감</a></span>
+        <span><a href="./decks.html" style="color:#94A3B8;text-decoration:underline;">추천덱</a></span>
         <span><a href="./privacy.html" style="color:#94A3B8;text-decoration:underline;">개인정보</a></span>
         <span id="verLabel" style="font-family:var(--font-mono); opacity:.8;">v1.2.4</span>
       </div>
@@ -2071,6 +2072,19 @@ canvas#treeCanvas {
     const nodeParam = new URLSearchParams(location.search).get('node');
     if (nodeParam && NODE_MAP.has(nodeParam)) {
       setTimeout(() => focusNode(nodeParam, 0.24), 60);
+    }
+  } catch {}
+
+  // Deep link: ?deck=3002,4007,... → 덱 선택 모달에 그 주사위들을 미리 담아 연다 (추천덱 페이지에서 연결)
+  try {
+    const deckParam = new URLSearchParams(location.search).get('deck');
+    if (deckParam) {
+      const ids = deckParam.split(',').map(s => s.trim())
+        .filter(id => NODE_MAP.has(id) && NODE_MAP.get(id).t === 'DICE').slice(0, 5);
+      if (ids.length) {
+        pickedDeck = ids;
+        setTimeout(() => { renderDeckModal(); openModal('deckModal'); }, 80);
+      }
     }
   } catch {}
 })();

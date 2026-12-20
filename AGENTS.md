@@ -30,6 +30,8 @@
 | `guide.html` | 사용 가이드 · 5계열 소개 정적 페이지 |
 | `dice/` | 주사위 도감 정적 페이지 (`dice/index.html` + `dice/<id>.html` 47종) — `scripts/build_seo_pages.py`로 생성, 직접 편집 금지 |
 | `scripts/build_seo_pages.py` | `data.js` → `dice/*.html` + `sitemap.xml` 생성 |
+| `decks.json` · `decks.html` | 디시 갤러리에서 모은 추천덱·뜨는덱. `decks.json`을 고치고 `python3 scripts/build_decks_page.py`로 `decks.html` 재생성 |
+| `scripts/build_decks_page.py` | `decks.json` → `decks.html` 생성 |
 | `sitemap.xml` · `robots.txt` | 검색엔진 색인용 |
 | `privacy.html` | 개인정보처리방침 (AdSense 쿠키 고지) |
 | `ads.txt` | AdSense ads.txt 자리 |
@@ -43,6 +45,7 @@
 - 해금 계산: `computeUnlockPlan(targetIds)` — 선행 경로 포함 일괄 해금
 - 경로 강조: `getAncestorPath(targetId)` → `{nodeSet, edgeSet}` (금색 `#FBBF24` 발광)
 - 딥링크: `?node=<id>`로 열면 `focusNode(id, 0.24)`로 해당 노드로 이동 (JS 마지막 부분)
+- 덱 딥링크: `?deck=3002,4007,...`로 열면 덱 선택 모달에 그 주사위들이 채워진 채로 열린다 (추천덱 페이지의 "경로 계산" 버튼이 사용)
 - 상세 시트: `selectNode(id)` · `renderDetail()` · `focusNode(id)` (모바일에서는 시트에 가리지 않게 카메라 오프셋)
 - 계열 색: 1자연 `#34D399` · 2공학 `#F59E0B` · 3마법 `#A78BFA` · 4질서 `#38BDF8` · 5혼돈 `#F43F5E`
 - 주사위 아이콘: `ICONS` 맵에 `icons/<id>.png`를 미리 불러 두고, 캔버스에서는 노드 크기가 충분할 때(짧은 변 13px 이상) 둥근 사각형 클립으로 그림. 아이콘이 있으면 이름은 노드 아래, 없으면 예전처럼 안쪽에 표시

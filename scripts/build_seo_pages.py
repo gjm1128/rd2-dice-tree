@@ -314,7 +314,7 @@ def main():
         (out / f"{n['id']}.html").write_text(dice_page(n), encoding="utf-8")
     (out / "index.html").write_text(dice_index_page(dice), encoding="utf-8")
 
-    urls = [f"{SITE}/", f"{SITE}/guide.html", f"{SITE}/dice/"]
+    urls = [f"{SITE}/", f"{SITE}/guide.html", f"{SITE}/dice/", f"{SITE}/decks.html"]
     urls += [f"{SITE}/dice/{n['id']}.html" for n in dice]
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
