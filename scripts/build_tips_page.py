@@ -47,9 +47,7 @@ def main():
     dice_names = {n["id"]: n["name"] for n in B.NODES}
 
     def entry_label(n):
-        plan = B.unlock_plan(n["id"])
-        first = next((r["n"]["name"] for r in plan["rows"] if r["n"]["t"] == "DICE"), "")
-        return f"{BRANCH.get(n['b'], '?')} · {first}"
+        return BRANCH.get(n['b'], '?')
 
     # 1) 형태별 요약 (pa 값으로 묶는다: 0.6 / 1.2 / 3.0)
     groups = {}
@@ -153,7 +151,7 @@ def main():
 <h3>④ 노드별 1랭크까지 비용 (아무것도 안 찍은 상태 기준)</h3>
 <div class="card" style="overflow-x:auto">
 <table>
-<thead><tr><th>계열(진입 주사위)</th><th>형태</th><th class="r">1랭크</th><th class="r">골드</th><th class="r">코어</th><th></th></tr></thead>
+<thead><tr><th>계열</th><th>형태</th><th class="r">1랭크</th><th class="r">골드</th><th class="r">코어</th><th></th></tr></thead>
 <tbody>
 {''.join(first_rows)}
 </tbody>
