@@ -3,7 +3,7 @@
 랜덤다이스2 다이스트리(주사위 트리)를 미리 계산해 보는 비공식 팬메이드 정적 웹사이트.
 
 - 사이트: https://gjm1128.github.io/rd2-dice-tree/
-- 데이터: **v1.2.4** (258개 노드 · 270개 엣지) · [rd2-lab.com](https://rd2-lab.com) 공개 JSON
+- 데이터: **v1.2.5** (258개 노드 · 270개 엣지) · [rd2-lab.com](https://rd2-lab.com) 공개 JSON
 - 아이콘: [rd2-wiki](https://github.com/NatsuYukiowob/rd2-wiki) `data/icons` (원저작권 111percent)
 - 111percent와 무관한 비공식 팬 프로젝트.
 
@@ -66,7 +66,7 @@ window.RD2_DATA = {
             in:["3101"], next:[], mr:1, gc:[], cc:[], ug:0, ucore:8, cr:"NODE_STONE",
             rr:[], free:false, atk:"50", spd:"1.5" /* pv·pa: 패시브 수치 */ }],
   edges: [{ from:"3101", to:"3007" }],
-  version: "1.2.4"
+  version: "1.2.5"
 };
 ```
 

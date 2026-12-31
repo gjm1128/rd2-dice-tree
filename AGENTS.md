@@ -9,9 +9,9 @@
 3. **UI 문구는 4개 언어(`ko`·`en`·`ja`·`zh-tw`).** 새 문구는 `i18n.js`의 `STR` 4개 언어에 같은 키로 추가하고, HTML에는 `data-i18n="key"`로 연결한다. 루트 `<html lang="ko">` 기본값 유지. 노드 문구는 `nodeText(n)`·`branchName(b)`로만 읽는다.
 4. **버전 문자열** — 데이터 갱신 시 함께 바꾼다 (`update_pipeline.py`가 처리):
    - `data.js`의 `"version"` · `i18n-data.js`
-   - `index.html`의 `<title>`·`<meta name="description">` (`v1.2.4`, `258개`), `#sumNodes` 초기값 `` `5/258` ``
-   - `guide.html`의 `게임 v1.2.4 기준` 문구
-   - `i18n.js`의 버전 문구 · `README.md`의 `(`v1.2.4`, `258개`)`, `**v1.2.4** (258개 노드 · 270개 엣지)`
+   - `index.html`의 `<title>`·`<meta name="description">` (`v1.2.5`, `258개`), `#sumNodes` 초기값 `` `5/258` ``
+   - `guide.html`의 `게임 v1.2.5 기준` 문구
+   - `i18n.js`의 버전 문구 · `README.md`의 `(`v1.2.5`, `258개`)`, `**v1.2.4** (258개 노드 · 270개 엣지)`
 5. **`ads.txt`의 `pub-...`는 사용자 애드센스 ID로만 바꾼다.** AdSense 스크립트는 `index.html`·`guide.html`의 주석 자리.
 6. **개인정보를 수집하지 않는다.** 저장은 브라우저 `localStorage`만.
 
